@@ -228,6 +228,14 @@ def main():
         squelch_in = KTB_12K5 + 3.0 + SQUELCH_OFFSET_DB
         near_ok = ul_near_at_bda <= hw["max_input_dbm"] - NEAR_OP_MARGIN
         near_dmg = ul_near_at_bda <= hw["damaging_dbm"] - NEAR_DMG_MARGIN
+        # when a branch loss is specified, check the AGC threshold and the
+        # damage lines WITH it (the balanced-plate case); the raw tests above
+        # stay as the zero-branch worst case
+        nb = a.near_branch_loss_db
+        near_eff = ul_near_at_bda - nb if nb else ul_near_at_bda
+        near_branch_pass = (near_eff <= hw["max_input_dbm"] - NEAR_OP_MARGIN
+                            and near_eff <= hw["damaging_dbm"] - NEAR_DMG_MARGIN
+                            ) if nb is not None else None
         # gain-ceiling fold (owner question 2026-11-28: "does near-far fail at
         # a certain area of antenna?"): the near arrival does not change with
         # antenna area, but the far-edge required gain does. The near signal
@@ -364,6 +372,10 @@ def main():
             "far_below_donor_level_because_of_agc": bool(
                 (hw["ul_out_cap_dbm"] - NEAR_OP_MARGIN) < g_rec
                 and (hw.get("gain_floor_db") or 0.0) > (hw["ul_out_cap_dbm"] - NEAR_OP_MARGIN - ul_near_at_bda)),
+            "near_input_after_branch_dbm": (round(near_eff, 2)
+                                            if nb is not None else None),
+            "near_branch_loss_specified_db": nb,
+            "near_branch_pass": near_branch_pass,
             "gain_ceiling_ok": bool(ceiling_ok),
             "gain_ceiling_headroom_db": headroom,
             "critical_antenna_area_sqft": crit_area,
