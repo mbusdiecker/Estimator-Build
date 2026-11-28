@@ -134,6 +134,10 @@ def main():
     a.add_argument("--ue-tx", type=float, default=34.8)
     a.add_argument("--body-loss", type=float, default=5.0)
     a.add_argument("--arrival-margin", type=float, default=18.0)
+    a.add_argument("--ul-out-cap-db", type=float, default=30.0,
+                   help="booster UL composite output cap for the AGC fold "
+                        "(30 dBm the FiRe/PSR owner figure; the CS45/V3 are "
+                        "the 27 class: pass per run)")
     a.add_argument("--ul-gain", type=float, default=None,
                    help="recommended UL gain dB (from ps_ul); default recomputed")
     a.add_argument("--caps-area-sqft", type=float, default=None,
@@ -399,6 +403,49 @@ def main():
                             "y_m": round(ants[j // 4][2] / ppm, 1),
                             "near_ring_dl_dbm": round(lvl, 1),
                             "near_input_bda_dbm": round(near_in, 1)})
+        # the folded near-far verdict on the floor-plan chain (owner build
+        # 2026-11-28): the near arrival is the radio under the nearest
+        # antenna (eirp_ue minus the 1.5 m air loss, the grid-chain
+        # convention: eirp_ue - port + ring_level), the far requirement is
+        # the worst-cell gain solve above. AGC check: the near signal times
+        # the required gain must stay under the composite cap with the 5 dB
+        # operating margin; the critical per-antenna area is where the
+        # headroom reaches zero. Both the zero-branch and the DL-balanced
+        # (the band's own spread as the equalization) cases emit.
+        f0 = float(getattr(b, "f", 772.0))
+        ring_lvl = args.port - (32.45 + 20.0 * math.log10(f0)
+                                + 20.0 * math.log10(0.0015))
+        fl_area0 = (float(floor.get("w_px", 0)) * float(floor.get("h_px", 0))
+                    / (ppm ** 2) * 10.7639 / max(args.design_n, 1))
+        max_in = args.near_max_input_db
+        near_arr_fp = eirp_ue - args.port + ring_lvl
+        spread_b = spread if spread is not None else 0.0
+        near_out0 = near_arr_fp + args.ul_gain
+        near_out_b = (near_arr_fp - spread_b) + args.ul_gain
+        def _crit_area(h):
+            if fl_area0 <= 0:
+                return None
+            return round(fl_area0 * (10.0 ** (h / 10.0)), 0)
+        h0 = args.ul_out_cap_db - 5.0 - near_out0
+        hb = args.ul_out_cap_db - 5.0 - near_out_b
+        near_line = None
+        if max_in is not None:
+            near_line = max_in - 5.0
+        fold_fp = {
+            "near_arrival_bda_dbm": round(near_arr_fp, 2),
+            "far_gain_required_db": round(args.ul_gain, 1),
+            "donor_target_dbm": round(target_arr, 2),
+            "near_out_unbalanced_dbm": round(near_out0, 2),
+            "gain_ceiling_headroom_unbalanced_db": round(h0, 1),
+            "critical_antenna_area_unbalanced_sqft": _crit_area(h0),
+            "equalization_db": round(spread_b, 1),
+            "near_out_balanced_dbm": round(near_out_b, 2),
+            "gain_ceiling_headroom_balanced_db": round(hb, 1),
+            "critical_antenna_area_balanced_sqft": _crit_area(hb),
+            "gain_ceiling_ok_balanced": bool(hb >= 0),
+            "near_threshold_line_dbm": near_line,
+            "near_threshold_ok_balanced": (bool(near_arr_fp - spread_b <= near_line)
+                                           if near_line is not None else None)}
         band_out[bid] = {"cells": cells, "n_cells": len(cells), "n_fail": nfails,
                          "floor_pass": nfails <= 1,
                          "fail_breakdown": {"dl": ndl_fail, "sinr": nsinr_fail,
@@ -410,7 +457,8 @@ def main():
                                     "max_dbm": round(smax, 1) if smax is not None else None,
                                     "spread_db": round(spread, 1) if spread is not None else None},
                          "near_ring": per_ant,
-                         "floor_plan": fp_design}
+                         "floor_plan": fp_design,
+                         "near_far_fold_fp": fold_fp}
 
     # critical areas: the floor model's zones if it carries them
     crit = None

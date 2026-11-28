@@ -298,6 +298,21 @@
      "d_3d_m": 1.66,
      "near_in_dbm": -4.8
     }
+   },
+   "near_far_fold_fp": {
+    "near_arrival_bda_dbm": -3.92,
+    "far_gain_required_db": 44.6,
+    "donor_target_dbm": -109.03,
+    "near_out_unbalanced_dbm": 40.71,
+    "gain_ceiling_headroom_unbalanced_db": -15.7,
+    "critical_antenna_area_unbalanced_sqft": 73.0,
+    "equalization_db": 24.9,
+    "near_out_balanced_dbm": 15.85,
+    "gain_ceiling_headroom_balanced_db": 9.1,
+    "critical_antenna_area_balanced_sqft": 22252.0,
+    "gain_ceiling_ok_balanced": true,
+    "near_threshold_line_dbm": -25.0,
+    "near_threshold_ok_balanced": true
    }
   },
   "PS800": {
@@ -564,6 +579,21 @@
      "d_3d_m": 1.66,
      "near_in_dbm": -5.73
     }
+   },
+   "near_far_fold_fp": {
+    "near_arrival_bda_dbm": -4.86,
+    "far_gain_required_db": 45.5,
+    "donor_target_dbm": -109.03,
+    "near_out_unbalanced_dbm": 40.61,
+    "gain_ceiling_headroom_unbalanced_db": -15.6,
+    "critical_antenna_area_unbalanced_sqft": 74.0,
+    "equalization_db": 24.7,
+    "near_out_balanced_dbm": 15.88,
+    "gain_ceiling_headroom_balanced_db": 9.1,
+    "critical_antenna_area_balanced_sqft": 22102.0,
+    "gain_ceiling_ok_balanced": true,
+    "near_threshold_line_dbm": -25.0,
+    "near_threshold_ok_balanced": true
    }
   }
  },

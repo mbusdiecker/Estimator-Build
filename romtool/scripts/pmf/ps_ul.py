@@ -447,5 +447,28 @@ def main():
                   r["ul_gain_recommended_db"], r["squelch_threshold_dbm"],
                   "PASS" if r["passes"] else "FAIL",
                   "" if r["passes"] else "  <- see bands for the failing constraint"))
+        # the full near-and-far verdict on one line each (the owner reads
+        # BOTH sides: the near AGC-threshold test and the far donor test)
+        agc = "no" if not r.get("agc_gain_reduction_needed") else (
+            "%.1f dB" % r.get("agc_reduced_gain_db", 0.0))
+        print("             far: need G %.1f dB | donor arrival %.2f vs required "
+              "%.2f -> %s | AGC reduction engaged: %s%s"
+              % (r["ul_gain_far_min_db"], r["arrival_at_donor_dbm"],
+                 r["donor_required_dbm"],
+                 "PASS" if r["arrival_at_donor_dbm"] + 0.51
+                 >= r["donor_required_dbm"] else "FAIL",
+                 agc,
+                 ": far drops below the donor level" if
+                 r["far_below_donor_level_because_of_agc"] else ""))
+        print("             near: %.2f dBm at BDA vs line %.1f -> %s"
+              " (branch %s: -> %s | branch need %.1f dB)"
+              % (r.get("near_input_bda_dbm") or 0.0,
+                 r["max_input_dbm"] - 5.0,
+                 "PASS" if r["near_test_operating_pass"] else "FAIL",
+                 ("%.1f dB" % r["near_branch_loss_specified_db"])
+                 if r.get("near_branch_loss_specified_db") is not None else "none",
+                 ("PASS" if r["near_branch_pass"] else "FAIL")
+                 if r.get("near_branch_pass") is not None else "n/a",
+                 r["near_levers"]["branch_loss_needed_db"]))
 if __name__ == "__main__":
     main()
