@@ -77,14 +77,14 @@
    ],
    "plate_lines": [
     {
-     "item": "service antennas (design plate 4 per floor)",
-     "qty": 180,
+     "item": "service antennas (design plate 1 per floor)",
+     "qty": 45,
      "unit": "ea",
      "role": "plate_service_antennas"
     },
     {
      "item": "tap plates / splitter devices (1/2 in trunk)",
-     "qty": 179,
+     "qty": 44,
      "unit": "ea",
      "role": "plate_splitters"
     },
@@ -177,14 +177,14 @@
    ],
    "plate_lines": [
     {
-     "item": "service antennas (design plate 4 per floor)",
-     "qty": 180,
+     "item": "service antennas (design plate 1 per floor)",
+     "qty": 45,
      "unit": "ea",
      "role": "plate_service_antennas"
     },
     {
      "item": "tap plates / splitter devices (1/2 in trunk)",
-     "qty": 178,
+     "qty": 44,
      "unit": "ea",
      "role": "plate_splitters"
     },
@@ -193,12 +193,6 @@
      "qty": "per design",
      "unit": "ft",
      "role": "plate_riser_coax"
-    },
-    {
-     "item": "REBALANCE PER REMOTE (equal split): antennas [90, 90], splitters [89, 89], floors [23, 22]",
-     "qty": 2,
-     "unit": "group",
-     "role": "rebalance"
     }
    ]
   },
@@ -259,14 +253,14 @@
    ],
    "plate_lines": [
     {
-     "item": "service antennas (design plate 4 per floor)",
-     "qty": 180,
+     "item": "service antennas (design plate 1 per floor)",
+     "qty": 45,
      "unit": "ea",
      "role": "plate_service_antennas"
     },
     {
      "item": "tap plates / splitter devices (1/2 in trunk)",
-     "qty": 179,
+     "qty": 44,
      "unit": "ea",
      "role": "plate_splitters"
     },
@@ -335,14 +329,14 @@
    ],
    "plate_lines": [
     {
-     "item": "service antennas (design plate 4 per floor)",
-     "qty": 180,
+     "item": "service antennas (design plate 1 per floor)",
+     "qty": 45,
      "unit": "ea",
      "role": "plate_service_antennas"
     },
     {
      "item": "tap plates / splitter devices (1/2 in trunk)",
-     "qty": 179,
+     "qty": 44,
      "unit": "ea",
      "role": "plate_splitters"
     },

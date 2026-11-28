@@ -38,6 +38,10 @@ ap.add_argument("--floors", type=int, default=45); ap.add_argument("--cov", type
 ap.add_argument("--thr", type=float, default=-103.0); ap.add_argument("--off", type=float, default=-30.8)
 ap.add_argument("--ops", type=float, default=3.0); ap.add_argument("--res", type=float, default=0.25); ap.add_argument("--span", type=float, default=20.0)
 ap.add_argument("--out"); ap.add_argument("--bands")
+ap.add_argument("--advance", choices=["on", "off"], default="on",
+                help="carrier ROI advance (the owner's 2026-11-25 rule). "
+                     "off: the plate stays the coverage minimum at the "
+                     "search floor; public safety runs '--advance off'")
 a = ap.parse_args()
 if a.bands: BANDS = a.bands.split(",")
 cfg = load_config()
@@ -74,11 +78,20 @@ for N in range(a.nmin, a.nmax + 1):
     P_min = None
     if cov_at >= a.cov:
         lo, hi = a.port_dbm - a.span, a.port_dbm
-        while hi - lo > a.res:
-            m = 0.5 * (lo + hi)
-            if run(N, m)[0] >= a.cov: hi = m
-            else: lo = m
-        P_min = round(hi, 2)
+        if run(N, lo)[0] >= a.cov:
+            # the coverage never fails anywhere in the search span: the
+            # plate needs no port power from the bisection. The honest
+            # reading is "P_min at or below the span floor" and the plate
+            # is valid; the old code left P_min None and silently skipped
+            # exactly these plates (Kimi audit + owner check 2026-11-28)
+            P_min = round(lo, 2)
+            cov_unbounded = True
+        else:
+            while hi - lo > a.res:
+                m = 0.5 * (lo + hi)
+                if run(N, m)[0] >= a.cov: hi = m
+                else: lo = m
+            P_min = round(hi, 2)
     P_mw = 10 ** (P_min / 10) if P_min is not None else None
     gain = None if prev_cov is None else cov_at - prev_cov
     five = prev_cov is None or gain >= 5.0 or prev_cov < a.cov
@@ -113,6 +126,9 @@ for r in rows:
     if r["P_min"] is None or not r["area_ok"]: continue
     if d is None:
         d = r  # first N with coverage and area is the base
+    elif a.advance == "off":
+        break  # owner 2026-11-28: the PS plate is the coverage minimum at
+               # the search floor; the ROI advance is carrier behavior only
     elif (r["gain_vs_prev"] is not None and r["gain_vs_prev"] >= 5.0) or (r["k_fit"] >= d["k_fit"] + 1):
         d = r  # the next N buys 5+ coverage points or one more floor per port
         if d["floors_per_remote"] >= a.floors: break  # a design that feeds the whole building needs no more antennas

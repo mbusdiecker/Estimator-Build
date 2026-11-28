@@ -31,15 +31,15 @@
     "port_composite_dbm": 33.0,
     "channels": 32,
     "port_per_channel_dbm": 17.95,
-    "design_N": 4,
-    "p_min_dbm": -12.99,
-    "headroom_db": 30.94,
-    "k": 47,
-    "cov_pct": 97.3,
-    "antennas_per_floor": 4,
-    "antennas_bldg": 180,
+    "design_N": 1,
+    "p_min_dbm": -14.63,
+    "headroom_db": 32.58,
+    "k": 48,
+    "cov_pct": 100.0,
+    "antennas_per_floor": 1,
+    "antennas_bldg": 45,
     "remotes_bldg": 1,
-    "floors_per_port": 47,
+    "floors_per_port": 48,
     "erp_per_channel_dbm": 22.9,
     "erp_pass_5w": true
    },
@@ -64,15 +64,15 @@
     "port_composite_dbm": 33.0,
     "channels": 32,
     "port_per_channel_dbm": 17.95,
-    "design_N": 4,
-    "p_min_dbm": -12.99,
-    "headroom_db": 30.94,
-    "k": 47,
-    "cov_pct": 97.3,
-    "antennas_per_floor": 4,
-    "antennas_bldg": 180,
+    "design_N": 1,
+    "p_min_dbm": -12.05,
+    "headroom_db": 30.0,
+    "k": 45,
+    "cov_pct": 99.2,
+    "antennas_per_floor": 1,
+    "antennas_bldg": 45,
     "remotes_bldg": 1,
-    "floors_per_port": 47,
+    "floors_per_port": 45,
     "erp_per_channel_dbm": 22.9,
     "erp_pass_5w": true
    },
@@ -97,15 +97,15 @@
     "port_composite_dbm": 30.0,
     "channels": 32,
     "port_per_channel_dbm": 14.95,
-    "design_N": 4,
-    "p_min_dbm": -13.17,
-    "headroom_db": 28.12,
-    "k": 40,
-    "cov_pct": 95.2,
-    "antennas_per_floor": 4,
-    "antennas_bldg": 180,
+    "design_N": 1,
+    "p_min_dbm": -14.82,
+    "headroom_db": 29.77,
+    "k": 45,
+    "cov_pct": 98.2,
+    "antennas_per_floor": 1,
+    "antennas_bldg": 45,
     "remotes_bldg": 1,
-    "floors_per_port": 40,
+    "floors_per_port": 45,
     "erp_per_channel_dbm": 19.9,
     "erp_pass_5w": true
    },
@@ -130,15 +130,15 @@
     "port_composite_dbm": 28.0,
     "channels": 32,
     "port_per_channel_dbm": 12.95,
-    "design_N": 4,
-    "p_min_dbm": -13.07,
-    "headroom_db": 26.02,
-    "k": 35,
-    "cov_pct": 96.7,
-    "antennas_per_floor": 4,
-    "antennas_bldg": 180,
-    "remotes_bldg": 2,
-    "floors_per_port": 35,
+    "design_N": 1,
+    "p_min_dbm": -39.32,
+    "headroom_db": 52.27,
+    "k": 48,
+    "cov_pct": 100.0,
+    "antennas_per_floor": 1,
+    "antennas_bldg": 45,
+    "remotes_bldg": 1,
+    "floors_per_port": 48,
     "erp_per_channel_dbm": 17.9,
     "erp_pass_5w": true
    },
@@ -150,20 +150,8 @@
     "min_remotes_required": 2
    },
    "bom_rebalance": {
-    "remotes": 2,
-    "antennas_per_remote": [
-     90,
-     90
-    ],
-    "floors_per_remote": [
-     23,
-     22
-    ],
-    "splitters_per_remote": [
-     89,
-     89
-    ],
-    "note": "antennas, tap plates, splitters and riser coax balanced equally per remote in the emitted BOM; day 3 may re-run the antennas needed by splitting the square footage and floors equally per remote to reduce the count; this balances the current design"
+    "remotes": 1,
+    "note": "single remote: no rebalance needed"
    }
   },
   {
@@ -175,13 +163,13 @@
     "port_composite_dbm": 37.0,
     "channels": 32,
     "port_per_channel_dbm": 21.95,
-    "design_N": 3,
-    "p_min_dbm": -11.57,
-    "headroom_db": 33.52,
+    "design_N": 1,
+    "p_min_dbm": -24.69,
+    "headroom_db": 46.64,
     "k": 48,
-    "cov_pct": 98.8,
-    "antennas_per_floor": 3,
-    "antennas_bldg": 135,
+    "cov_pct": 100.0,
+    "antennas_per_floor": 1,
+    "antennas_bldg": 45,
     "remotes_bldg": 1,
     "floors_per_port": 48,
     "erp_per_channel_dbm": 26.9,
@@ -208,13 +196,13 @@
     "port_composite_dbm": 34.0,
     "channels": 32,
     "port_per_channel_dbm": 18.95,
-    "design_N": 4,
-    "p_min_dbm": -13.16,
-    "headroom_db": 32.11,
+    "design_N": 1,
+    "p_min_dbm": -14.57,
+    "headroom_db": 33.52,
     "k": 48,
-    "cov_pct": 97.7,
-    "antennas_per_floor": 4,
-    "antennas_bldg": 180,
+    "cov_pct": 100.0,
+    "antennas_per_floor": 1,
+    "antennas_bldg": 45,
     "remotes_bldg": 1,
     "floors_per_port": 48,
     "erp_per_channel_dbm": 23.9,
@@ -241,13 +229,13 @@
     "port_composite_dbm": 34.0,
     "channels": 32,
     "port_per_channel_dbm": 18.95,
-    "design_N": 4,
-    "p_min_dbm": -13.16,
-    "headroom_db": 32.11,
+    "design_N": 1,
+    "p_min_dbm": -12.22,
+    "headroom_db": 31.17,
     "k": 48,
-    "cov_pct": 97.7,
-    "antennas_per_floor": 4,
-    "antennas_bldg": 180,
+    "cov_pct": 98.2,
+    "antennas_per_floor": 1,
+    "antennas_bldg": 45,
     "remotes_bldg": 1,
     "floors_per_port": 48,
     "erp_per_channel_dbm": 23.9,
@@ -274,15 +262,15 @@
     "port_composite_dbm": 33.0,
     "channels": 32,
     "port_per_channel_dbm": 17.95,
-    "design_N": 4,
-    "p_min_dbm": -12.99,
-    "headroom_db": 30.94,
-    "k": 47,
-    "cov_pct": 97.3,
-    "antennas_per_floor": 4,
-    "antennas_bldg": 180,
+    "design_N": 1,
+    "p_min_dbm": -14.63,
+    "headroom_db": 32.58,
+    "k": 48,
+    "cov_pct": 100.0,
+    "antennas_per_floor": 1,
+    "antennas_bldg": 45,
     "remotes_bldg": 1,
-    "floors_per_port": 47,
+    "floors_per_port": 48,
     "erp_per_channel_dbm": 22.9,
     "erp_pass_5w": true
    },
@@ -307,15 +295,15 @@
     "port_composite_dbm": 33.0,
     "channels": 32,
     "port_per_channel_dbm": 17.95,
-    "design_N": 4,
-    "p_min_dbm": -12.99,
-    "headroom_db": 30.94,
-    "k": 47,
-    "cov_pct": 97.3,
-    "antennas_per_floor": 4,
-    "antennas_bldg": 180,
+    "design_N": 1,
+    "p_min_dbm": -12.05,
+    "headroom_db": 30.0,
+    "k": 45,
+    "cov_pct": 99.2,
+    "antennas_per_floor": 1,
+    "antennas_bldg": 45,
     "remotes_bldg": 1,
-    "floors_per_port": 47,
+    "floors_per_port": 45,
     "erp_per_channel_dbm": 22.9,
     "erp_pass_5w": true
    },
@@ -351,52 +339,47 @@
   "oem": "ADRF FiRe-78-8-U1 (ADXV-R-3378P-U2 remotes)",
   "site_nf_db": 6.0,
   "site_floor_dbm": -127.03,
-  "trunk_loss_at_k_db": 30.47,
+  "trunk_loss_at_k_db": 31.14,
   "bands": [
    {
     "band": "PS700",
     "freq_mhz": 772.0,
-    "delivered_far_dl_dbm": -12.52,
-    "ul_port_far_dbm": -0.67,
+    "delivered_far_dl_dbm": -13.19,
+    "ul_port_far_dbm": -1.34,
     "near_ring_dl_dbm": -15.78,
     "near_input_bda_dbm": -3.92,
-    "ul_gain_recommended_db": 11.1,
-    "ul_gain_far_min_db": 11.1,
+    "ul_gain_recommended_db": 11.8,
+    "ul_gain_far_min_db": 11.8,
     "ul_gain_noise_max_db": 106.0,
     "site_arrival_far_dbm": -109.03,
     "site_arrival_target_dbm": -109.03,
-    "site_noise_active_dbm": -236.89,
+    "site_noise_active_dbm": -236.23,
     "site_noise_limit_dbm": -142.03,
-    "noise_margin_db": 94.86,
+    "noise_margin_db": 94.19,
     "squelch_threshold_dbm": -125.03,
     "input_pad_recommendation_db": 11.1,
     "ul_erp_donor_per_channel_dbm": 25.97,
     "ul_erp_donor_cap_dbm": 24.0,
     "ul_erp_donor_pass": false,
     "ul_out_cap_composite_dbm": 30.0,
+    "max_input_dbm": -10.0,
+    "max_input_source": "unpublished placeholder, grade D",
     "ul_out_cap_per_channel_dbm": 14.95,
     "ul_out_cap_binds": false,
     "near_test_operating_pass": false,
     "near_test_damage_pass": false,
     "near_levers": {
      "branch_loss_needed_db": 11.08,
-     "branch_loss_passes_when_specified": true,
-     "branch_loss_specified_db": 12.0,
+     "branch_loss_passes_when_specified": false,
+     "branch_loss_specified_db": null,
      "pad_db": 11.1,
-     "density_route": true
+     "density_route": false
     },
     "density_solve": {
-     "solve": true,
-     "antennas_per_floor": 7,
-     "antennas_bldg": 315,
-     "near_input_at_density_dbm": -15.38,
-     "near_pass_at_density": true,
-     "cap_hit": false,
-     "near_chain_db": 3.0,
-     "note": "the splitter-tree density route: 10log10(N) of branch attenuation builds in the tree; the tap-plate route reaches the same pass with the near tap ratio at >= 11.1 dB instead"
+     "solve": false
     },
     "near_far_pair": {
-     "far_in_at_bda_dbm": -0.67,
+     "far_in_at_bda_dbm": -1.34,
      "near_in_pre_pad_dbm": -3.92,
      "pad_applied_db": 11.1,
      "near_in_post_pad_dbm": -15.02,
@@ -407,52 +390,47 @@
      "class_a_recommended": false,
      "load_case": "pair"
     },
-    "passes": true
+    "passes": false
    },
    {
     "band": "PS800",
     "freq_mhz": 860.0,
-    "delivered_far_dl_dbm": -12.52,
-    "ul_port_far_dbm": -0.67,
+    "delivered_far_dl_dbm": -13.19,
+    "ul_port_far_dbm": -1.34,
     "near_ring_dl_dbm": -16.71,
     "near_input_bda_dbm": -4.86,
-    "ul_gain_recommended_db": 11.1,
-    "ul_gain_far_min_db": 11.1,
+    "ul_gain_recommended_db": 11.8,
+    "ul_gain_far_min_db": 11.8,
     "ul_gain_noise_max_db": 106.0,
     "site_arrival_far_dbm": -109.03,
     "site_arrival_target_dbm": -109.03,
-    "site_noise_active_dbm": -236.89,
+    "site_noise_active_dbm": -236.23,
     "site_noise_limit_dbm": -142.03,
-    "noise_margin_db": 94.86,
+    "noise_margin_db": 94.19,
     "squelch_threshold_dbm": -125.03,
     "input_pad_recommendation_db": 10.1,
     "ul_erp_donor_per_channel_dbm": 25.97,
     "ul_erp_donor_cap_dbm": 24.0,
     "ul_erp_donor_pass": false,
     "ul_out_cap_composite_dbm": 30.0,
+    "max_input_dbm": -10.0,
+    "max_input_source": "unpublished placeholder, grade D",
     "ul_out_cap_per_channel_dbm": 14.95,
     "ul_out_cap_binds": false,
     "near_test_operating_pass": false,
     "near_test_damage_pass": false,
     "near_levers": {
      "branch_loss_needed_db": 10.14,
-     "branch_loss_passes_when_specified": true,
-     "branch_loss_specified_db": 12.0,
+     "branch_loss_passes_when_specified": false,
+     "branch_loss_specified_db": null,
      "pad_db": 10.1,
-     "density_route": true
+     "density_route": false
     },
     "density_solve": {
-     "solve": true,
-     "antennas_per_floor": 6,
-     "antennas_bldg": 270,
-     "near_input_at_density_dbm": -15.64,
-     "near_pass_at_density": true,
-     "cap_hit": false,
-     "near_chain_db": 3.0,
-     "note": "the splitter-tree density route: 10log10(N) of branch attenuation builds in the tree; the tap-plate route reaches the same pass with the near tap ratio at >= 10.1 dB instead"
+     "solve": false
     },
     "near_far_pair": {
-     "far_in_at_bda_dbm": -0.67,
+     "far_in_at_bda_dbm": -1.34,
      "near_in_pre_pad_dbm": -4.86,
      "pad_applied_db": 10.1,
      "near_in_post_pad_dbm": -14.96,
@@ -463,7 +441,7 @@
      "class_a_recommended": false,
      "load_case": "pair"
     },
-    "passes": true
+    "passes": false
    }
   ]
  },
@@ -482,7 +460,7 @@
    "channels": 32,
    "n": 4,
    "k": 48,
-   "ul_gain_db": 45.5,
+   "ul_gain_db": 44.5,
    "sites": 1,
    "placement": {
     "returned": 1,
@@ -490,11 +468,11 @@
     "note": "planner would not place the full design plate; grid uses the pruned placement"
    },
    "ahj_profile": "dc_ouc",
-   "ul_gain_trunk_model_db": 11.8
+   "ul_gain_trunk_model_db": 25.8
   },
   "uplink": {
    "site_floor_dbm": -127.03,
-   "target_arrival_dbm": -109.03,
+   "target_arrival_dbm": -95.0,
    "site_erp": 50.0,
    "site_nf": 6.0,
    "ambient": -85.0,
@@ -513,7 +491,7 @@
       "dl_pass": true,
       "sinr_db_est": 94.2,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -108.9,
+      "calc_ul_site_dbm": -94.8,
       "ul_pass": true
      },
      {
@@ -524,7 +502,7 @@
       "dl_pass": true,
       "sinr_db_est": 96.2,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -106.9,
+      "calc_ul_site_dbm": -92.9,
       "ul_pass": true
      },
      {
@@ -535,7 +513,7 @@
       "dl_pass": true,
       "sinr_db_est": 100.7,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -102.4,
+      "calc_ul_site_dbm": -88.4,
       "ul_pass": true
      },
      {
@@ -546,7 +524,7 @@
       "dl_pass": true,
       "sinr_db_est": 96.2,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -106.9,
+      "calc_ul_site_dbm": -92.8,
       "ul_pass": true
      },
      {
@@ -557,7 +535,7 @@
       "dl_pass": true,
       "sinr_db_est": 94.1,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -109.0,
+      "calc_ul_site_dbm": -95.0,
       "ul_pass": true
      },
      {
@@ -568,7 +546,7 @@
       "dl_pass": true,
       "sinr_db_est": 94.7,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -108.4,
+      "calc_ul_site_dbm": -94.4,
       "ul_pass": true
      },
      {
@@ -579,7 +557,7 @@
       "dl_pass": true,
       "sinr_db_est": 97.1,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -106.0,
+      "calc_ul_site_dbm": -92.0,
       "ul_pass": true
      },
      {
@@ -590,7 +568,7 @@
       "dl_pass": true,
       "sinr_db_est": 109.7,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -93.4,
+      "calc_ul_site_dbm": -79.3,
       "ul_pass": true
      },
      {
@@ -601,7 +579,7 @@
       "dl_pass": true,
       "sinr_db_est": 96.9,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -106.2,
+      "calc_ul_site_dbm": -92.1,
       "ul_pass": true
      },
      {
@@ -612,7 +590,7 @@
       "dl_pass": true,
       "sinr_db_est": 94.5,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -108.6,
+      "calc_ul_site_dbm": -94.5,
       "ul_pass": true
      },
      {
@@ -623,7 +601,7 @@
       "dl_pass": true,
       "sinr_db_est": 94.5,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -108.6,
+      "calc_ul_site_dbm": -94.6,
       "ul_pass": true
      },
      {
@@ -634,7 +612,7 @@
       "dl_pass": true,
       "sinr_db_est": 97.0,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -106.1,
+      "calc_ul_site_dbm": -92.0,
       "ul_pass": true
      },
      {
@@ -645,7 +623,7 @@
       "dl_pass": true,
       "sinr_db_est": 107.9,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -95.2,
+      "calc_ul_site_dbm": -81.2,
       "ul_pass": true
      },
      {
@@ -656,7 +634,7 @@
       "dl_pass": true,
       "sinr_db_est": 96.9,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -106.2,
+      "calc_ul_site_dbm": -92.2,
       "ul_pass": true
      },
      {
@@ -667,7 +645,7 @@
       "dl_pass": true,
       "sinr_db_est": 94.5,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -108.6,
+      "calc_ul_site_dbm": -94.6,
       "ul_pass": true
      },
      {
@@ -678,7 +656,7 @@
       "dl_pass": true,
       "sinr_db_est": 94.1,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -109.0,
+      "calc_ul_site_dbm": -95.0,
       "ul_pass": true
      },
      {
@@ -689,7 +667,7 @@
       "dl_pass": true,
       "sinr_db_est": 96.3,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -106.8,
+      "calc_ul_site_dbm": -92.8,
       "ul_pass": true
      },
      {
@@ -700,7 +678,7 @@
       "dl_pass": true,
       "sinr_db_est": 100.2,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -102.9,
+      "calc_ul_site_dbm": -88.9,
       "ul_pass": true
      },
      {
@@ -711,7 +689,7 @@
       "dl_pass": true,
       "sinr_db_est": 96.4,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -106.7,
+      "calc_ul_site_dbm": -92.7,
       "ul_pass": true
      },
      {
@@ -722,7 +700,7 @@
       "dl_pass": true,
       "sinr_db_est": 94.1,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -109.0,
+      "calc_ul_site_dbm": -94.9,
       "ul_pass": true
      }
     ],
@@ -767,6 +745,21 @@
       "d_3d_m": 1.66,
       "near_in_dbm": -4.8
      }
+    },
+    "near_far_fold_fp": {
+     "near_arrival_bda_dbm": -3.92,
+     "far_gain_required_db": 43.6,
+     "donor_target_dbm": -95.0,
+     "near_out_unbalanced_dbm": 39.68,
+     "gain_ceiling_headroom_unbalanced_db": -14.7,
+     "critical_antenna_area_unbalanced_sqft": 368.0,
+     "near_branch_db": 21.1,
+     "near_out_balanced_dbm": 18.58,
+     "gain_ceiling_headroom_balanced_db": 6.4,
+     "critical_antenna_area_balanced_sqft": 47445.0,
+     "gain_ceiling_ok_balanced": true,
+     "near_threshold_line_dbm": -25.0,
+     "near_threshold_ok_balanced": true
     }
    },
    "PS800": {
@@ -779,7 +772,7 @@
       "dl_pass": true,
       "sinr_db_est": 93.4,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -108.9,
+      "calc_ul_site_dbm": -94.8,
       "ul_pass": true
      },
      {
@@ -790,7 +783,7 @@
       "dl_pass": true,
       "sinr_db_est": 95.3,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -107.0,
+      "calc_ul_site_dbm": -93.0,
       "ul_pass": true
      },
      {
@@ -801,7 +794,7 @@
       "dl_pass": true,
       "sinr_db_est": 99.8,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -102.5,
+      "calc_ul_site_dbm": -88.4,
       "ul_pass": true
      },
      {
@@ -812,7 +805,7 @@
       "dl_pass": true,
       "sinr_db_est": 95.3,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -106.9,
+      "calc_ul_site_dbm": -92.9,
       "ul_pass": true
      },
      {
@@ -823,7 +816,7 @@
       "dl_pass": true,
       "sinr_db_est": 93.2,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -109.0,
+      "calc_ul_site_dbm": -95.0,
       "ul_pass": true
      },
      {
@@ -834,7 +827,7 @@
       "dl_pass": true,
       "sinr_db_est": 93.9,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -108.4,
+      "calc_ul_site_dbm": -94.4,
       "ul_pass": true
      },
      {
@@ -845,7 +838,7 @@
       "dl_pass": true,
       "sinr_db_est": 96.2,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -106.1,
+      "calc_ul_site_dbm": -92.0,
       "ul_pass": true
      },
      {
@@ -856,7 +849,7 @@
       "dl_pass": true,
       "sinr_db_est": 108.8,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -93.5,
+      "calc_ul_site_dbm": -79.4,
       "ul_pass": true
      },
      {
@@ -867,7 +860,7 @@
       "dl_pass": true,
       "sinr_db_est": 96.0,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -106.2,
+      "calc_ul_site_dbm": -92.2,
       "ul_pass": true
      },
      {
@@ -878,7 +871,7 @@
       "dl_pass": true,
       "sinr_db_est": 93.7,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -108.6,
+      "calc_ul_site_dbm": -94.5,
       "ul_pass": true
      },
      {
@@ -889,7 +882,7 @@
       "dl_pass": true,
       "sinr_db_est": 93.7,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -108.6,
+      "calc_ul_site_dbm": -94.6,
       "ul_pass": true
      },
      {
@@ -900,7 +893,7 @@
       "dl_pass": true,
       "sinr_db_est": 96.1,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -106.1,
+      "calc_ul_site_dbm": -92.1,
       "ul_pass": true
      },
      {
@@ -911,7 +904,7 @@
       "dl_pass": true,
       "sinr_db_est": 107.0,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -95.3,
+      "calc_ul_site_dbm": -81.3,
       "ul_pass": true
      },
      {
@@ -922,7 +915,7 @@
       "dl_pass": true,
       "sinr_db_est": 96.0,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -106.2,
+      "calc_ul_site_dbm": -92.2,
       "ul_pass": true
      },
      {
@@ -933,7 +926,7 @@
       "dl_pass": true,
       "sinr_db_est": 93.6,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -108.6,
+      "calc_ul_site_dbm": -94.6,
       "ul_pass": true
      },
      {
@@ -944,7 +937,7 @@
       "dl_pass": true,
       "sinr_db_est": 93.2,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -109.0,
+      "calc_ul_site_dbm": -95.0,
       "ul_pass": true
      },
      {
@@ -955,7 +948,7 @@
       "dl_pass": true,
       "sinr_db_est": 95.4,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -106.9,
+      "calc_ul_site_dbm": -92.8,
       "ul_pass": true
      },
      {
@@ -966,7 +959,7 @@
       "dl_pass": true,
       "sinr_db_est": 99.3,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -103.0,
+      "calc_ul_site_dbm": -88.9,
       "ul_pass": true
      },
      {
@@ -977,7 +970,7 @@
       "dl_pass": true,
       "sinr_db_est": 95.5,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -106.7,
+      "calc_ul_site_dbm": -92.7,
       "ul_pass": true
      },
      {
@@ -988,7 +981,7 @@
       "dl_pass": true,
       "sinr_db_est": 93.3,
       "sinr_pass": true,
-      "calc_ul_site_dbm": -109.0,
+      "calc_ul_site_dbm": -94.9,
       "ul_pass": true
      }
     ],
@@ -1033,6 +1026,21 @@
       "d_3d_m": 1.66,
       "near_in_dbm": -5.73
      }
+    },
+    "near_far_fold_fp": {
+     "near_arrival_bda_dbm": -4.86,
+     "far_gain_required_db": 44.5,
+     "donor_target_dbm": -95.0,
+     "near_out_unbalanced_dbm": 39.59,
+     "gain_ceiling_headroom_unbalanced_db": -14.6,
+     "critical_antenna_area_unbalanced_sqft": 376.0,
+     "near_branch_db": 21.1,
+     "near_out_balanced_dbm": 18.49,
+     "gain_ceiling_headroom_balanced_db": 6.5,
+     "critical_antenna_area_balanced_sqft": 48489.0,
+     "gain_ceiling_ok_balanced": true,
+     "near_threshold_line_dbm": -25.0,
+     "near_threshold_ok_balanced": true
     }
    }
   },
@@ -1054,8 +1062,8 @@
   "density_loop": {
    "solve": true,
    "spread_target_db": 20.0,
-   "branch_baseline_db": 11.08,
-   "branch_baseline_source": "ps_ul solve (balanced model)",
+   "branch_baseline_db": 21.1,
+   "branch_baseline_source": "explicit --near-branch-db 21.1",
    "recommended_n": 1,
    "first_pass_by_band": {
     "PS700": 1,
@@ -1075,7 +1083,7 @@
        "cell_spread_median_db": 30.8,
        "near_walk_dist_m": 0.35,
        "near_3d_dist_m": 1.54,
-       "near_input_at_bda_dbm": -15.24,
+       "near_input_at_bda_dbm": -25.26,
        "near_pass": true,
        "coverage_min_ok": true
       },
@@ -1087,7 +1095,7 @@
        "cell_spread_median_db": 30.6,
        "near_walk_dist_m": 0.35,
        "near_3d_dist_m": 1.54,
-       "near_input_at_bda_dbm": -16.18,
+       "near_input_at_bda_dbm": -26.2,
        "near_pass": true,
        "coverage_min_ok": true
       }
@@ -1104,7 +1112,7 @@
        "cell_spread_median_db": 28.8,
        "near_walk_dist_m": 0.28,
        "near_3d_dist_m": 1.53,
-       "near_input_at_bda_dbm": -18.16,
+       "near_input_at_bda_dbm": -28.18,
        "near_pass": true,
        "coverage_min_ok": true
       },
@@ -1116,7 +1124,7 @@
        "cell_spread_median_db": 28.7,
        "near_walk_dist_m": 0.28,
        "near_3d_dist_m": 1.53,
-       "near_input_at_bda_dbm": -19.1,
+       "near_input_at_bda_dbm": -29.12,
        "near_pass": true,
        "coverage_min_ok": true
       }
@@ -1133,7 +1141,7 @@
        "cell_spread_median_db": 23.9,
        "near_walk_dist_m": 0.26,
        "near_3d_dist_m": 1.52,
-       "near_input_at_bda_dbm": -19.91,
+       "near_input_at_bda_dbm": -29.93,
        "near_pass": true,
        "coverage_min_ok": true
       },
@@ -1145,7 +1153,7 @@
        "cell_spread_median_db": 23.8,
        "near_walk_dist_m": 0.26,
        "near_3d_dist_m": 1.52,
-       "near_input_at_bda_dbm": -20.84,
+       "near_input_at_bda_dbm": -30.86,
        "near_pass": true,
        "coverage_min_ok": true
       }
@@ -1162,7 +1170,7 @@
        "cell_spread_median_db": 22.9,
        "near_walk_dist_m": 0.18,
        "near_3d_dist_m": 1.51,
-       "near_input_at_bda_dbm": -21.08,
+       "near_input_at_bda_dbm": -31.1,
        "near_pass": true,
        "coverage_min_ok": true
       },
@@ -1174,7 +1182,7 @@
        "cell_spread_median_db": 22.7,
        "near_walk_dist_m": 0.18,
        "near_3d_dist_m": 1.51,
-       "near_input_at_bda_dbm": -22.02,
+       "near_input_at_bda_dbm": -32.04,
        "near_pass": true,
        "coverage_min_ok": true
       }
@@ -1191,7 +1199,7 @@
        "cell_spread_median_db": 21.4,
        "near_walk_dist_m": 0.35,
        "near_3d_dist_m": 1.54,
-       "near_input_at_bda_dbm": -22.23,
+       "near_input_at_bda_dbm": -32.25,
        "near_pass": true,
        "coverage_min_ok": true
       },
@@ -1203,7 +1211,7 @@
        "cell_spread_median_db": 21.4,
        "near_walk_dist_m": 0.35,
        "near_3d_dist_m": 1.54,
-       "near_input_at_bda_dbm": -23.17,
+       "near_input_at_bda_dbm": -33.19,
        "near_pass": true,
        "coverage_min_ok": true
       }
@@ -1220,7 +1228,7 @@
        "cell_spread_median_db": 20.9,
        "near_walk_dist_m": 0.15,
        "near_3d_dist_m": 1.51,
-       "near_input_at_bda_dbm": -22.83,
+       "near_input_at_bda_dbm": -32.85,
        "near_pass": true,
        "coverage_min_ok": true
       },
@@ -1232,7 +1240,7 @@
        "cell_spread_median_db": 20.8,
        "near_walk_dist_m": 0.15,
        "near_3d_dist_m": 1.51,
-       "near_input_at_bda_dbm": -23.77,
+       "near_input_at_bda_dbm": -33.79,
        "near_pass": true,
        "coverage_min_ok": true
       }
@@ -1249,7 +1257,7 @@
        "cell_spread_median_db": 20.0,
        "near_walk_dist_m": 0.25,
        "near_3d_dist_m": 1.52,
-       "near_input_at_bda_dbm": -23.58,
+       "near_input_at_bda_dbm": -33.6,
        "near_pass": true,
        "coverage_min_ok": true
       },
@@ -1261,7 +1269,7 @@
        "cell_spread_median_db": 19.9,
        "near_walk_dist_m": 0.25,
        "near_3d_dist_m": 1.52,
-       "near_input_at_bda_dbm": -24.51,
+       "near_input_at_bda_dbm": -34.53,
        "near_pass": true,
        "coverage_min_ok": true
       }
@@ -1278,7 +1286,7 @@
        "cell_spread_median_db": 18.5,
        "near_walk_dist_m": 0.14,
        "near_3d_dist_m": 1.51,
-       "near_input_at_bda_dbm": -24.07,
+       "near_input_at_bda_dbm": -34.09,
        "near_pass": true,
        "coverage_min_ok": true
       },
@@ -1290,7 +1298,7 @@
        "cell_spread_median_db": 18.5,
        "near_walk_dist_m": 0.14,
        "near_3d_dist_m": 1.51,
-       "near_input_at_bda_dbm": -25.01,
+       "near_input_at_bda_dbm": -35.03,
        "near_pass": true,
        "coverage_min_ok": true
       }
@@ -1307,7 +1315,7 @@
        "cell_spread_median_db": 18.2,
        "near_walk_dist_m": 0.12,
        "near_3d_dist_m": 1.5,
-       "near_input_at_bda_dbm": -24.57,
+       "near_input_at_bda_dbm": -34.59,
        "near_pass": true,
        "coverage_min_ok": true
       },
@@ -1319,7 +1327,7 @@
        "cell_spread_median_db": 18.1,
        "near_walk_dist_m": 0.12,
        "near_3d_dist_m": 1.5,
-       "near_input_at_bda_dbm": -25.51,
+       "near_input_at_bda_dbm": -35.53,
        "near_pass": true,
        "coverage_min_ok": true
       }
@@ -1336,7 +1344,7 @@
        "cell_spread_median_db": 19.7,
        "near_walk_dist_m": 0.28,
        "near_3d_dist_m": 1.53,
-       "near_input_at_bda_dbm": -25.15,
+       "near_input_at_bda_dbm": -35.17,
        "near_pass": true,
        "coverage_min_ok": true
       },
@@ -1348,7 +1356,7 @@
        "cell_spread_median_db": 19.7,
        "near_walk_dist_m": 0.28,
        "near_3d_dist_m": 1.53,
-       "near_input_at_bda_dbm": -26.09,
+       "near_input_at_bda_dbm": -36.11,
        "near_pass": true,
        "coverage_min_ok": true
       }
@@ -1365,7 +1373,7 @@
        "cell_spread_median_db": 18.0,
        "near_walk_dist_m": 0.25,
        "near_3d_dist_m": 1.52,
-       "near_input_at_bda_dbm": -25.53,
+       "near_input_at_bda_dbm": -35.55,
        "near_pass": true,
        "coverage_min_ok": true
       },
@@ -1377,7 +1385,7 @@
        "cell_spread_median_db": 18.0,
        "near_walk_dist_m": 0.25,
        "near_3d_dist_m": 1.52,
-       "near_input_at_bda_dbm": -26.47,
+       "near_input_at_bda_dbm": -36.49,
        "near_pass": true,
        "coverage_min_ok": true
       }
@@ -1394,7 +1402,7 @@
        "cell_spread_median_db": 16.3,
        "near_walk_dist_m": 0.1,
        "near_3d_dist_m": 1.5,
-       "near_input_at_bda_dbm": -25.82,
+       "near_input_at_bda_dbm": -35.84,
        "near_pass": true,
        "coverage_min_ok": true
       },
@@ -1406,13 +1414,19 @@
        "cell_spread_median_db": 16.2,
        "near_walk_dist_m": 0.1,
        "near_3d_dist_m": 1.5,
-       "near_input_at_bda_dbm": -26.75,
+       "near_input_at_bda_dbm": -36.77,
        "near_pass": true,
        "coverage_min_ok": true
       }
      }
     }
    ]
+  },
+  "spread_gate": {
+   "rule": "Class B variation window 20-30 dB (owner rule 2026-11-28); Class A channelized AGC should achieve it, check per unit",
+   "model_spread_db": 24.9,
+   "max_delta_db": 30.0,
+   "pass": true
   }
  },
  "compliance": {

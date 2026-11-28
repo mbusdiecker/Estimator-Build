@@ -11,14 +11,13 @@
   "port_composite_dbm": 33.0,
   "port_per_channel_dbm": 17.95,
   "channels": 32,
-  "n": 4,
+  "n": 1,
   "k": 48,
   "ul_gain_db": 44.5,
   "sites": 1,
   "placement": {
    "returned": 1,
-   "forced": false,
-   "note": "planner would not place the full design plate; grid uses the pruned placement"
+   "forced": false
   },
   "ahj_profile": "dc_ouc",
   "ul_gain_trunk_model_db": 25.8
