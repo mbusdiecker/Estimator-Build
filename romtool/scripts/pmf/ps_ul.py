@@ -55,13 +55,16 @@ OEM_HW = {
                            "UL output cap assumed the common 0.5 W class "
                            "(grade D); max/damaging input placeholders"},
     "adrf_vu": {"label": "ADRF PSR-VU-9537-X",
-                "ul_gain_max": 95.0, "ul_nf": 3.5, "ul_out_cap_dbm": 0.0,
+                "ul_gain_max": 95.0, "ul_nf": 3.5, "ul_out_cap_dbm": 30.0,
                 "max_input_dbm": -10.0, "damaging_dbm": 0.0,
                 "gain_floor_db": 45.0,
-                "spec_note": "gain range bottom 45 dB OWNER-PROVIDED "
-                             "(2026-11-28); NF under 3.5 dB without duplexing "
-                             "per the PSR-VU DS; UL output cap and input "
-                             "limits placeholders grade D"},
+                "spec_note": "system gain 95 dB and max composite output "
+                             "30 dBm OWNER-PROVIDED for the PSR (2026-11-28; "
+                             "tool plate carries PSR-VU-9537-X: correct if "
+                             "9533 is a separate unit); gain range bottom 45 "
+                             "dB owner-provided; NF under 3.5 dB without "
+                             "duplexing per the PSR-VU DS; input limits "
+                             "computed by the owner formula"},
 }
 # FSPL in dB at 1.5 m (the near ring) per band frequency
 def fspl_150(f_mhz):
@@ -225,6 +228,29 @@ def main():
         squelch_in = KTB_12K5 + 3.0 + SQUELCH_OFFSET_DB
         near_ok = ul_near_at_bda <= hw["max_input_dbm"] - NEAR_OP_MARGIN
         near_dmg = ul_near_at_bda <= hw["damaging_dbm"] - NEAR_DMG_MARGIN
+        # gain-ceiling fold (owner question 2026-11-28: "does near-far fail at
+        # a certain area of antenna?"): the near arrival does not change with
+        # antenna area, but the far-edge required gain does. The near signal
+        # times the required gain must stay under the composite output cap
+        # with the op margin. The critical per-antenna area is where they
+        # meet: area_crit = floor area x 10^(headroom/10). Above it the
+        # near-far fails however you balance the branches.
+        near_out = ul_near_at_bda + g_rec
+        ceiling_ok = near_out <= hw["ul_out_cap_dbm"] - NEAR_OP_MARGIN
+        headroom = round((hw["ul_out_cap_dbm"] - NEAR_OP_MARGIN) - near_out, 1)
+        try:
+            _fl = json.load(open(a.floor))
+            _ol = _fl.get("outline") or []
+            if len(_ol) >= 3:
+                xs = [p[0] for p in _ol]
+                ys = [p[1] for p in _ol]
+                fl_area = abs(max(xs) - min(xs)) * abs(max(ys) - min(ys)) * 10.7639
+            else:
+                fl_area = 0.0
+        except Exception:
+            fl_area = 0.0
+        crit_area = (round(fl_area * (10.0 ** (headroom / 10.0)), 0)
+                     if fl_area and headroom is not None else None)
         pad_db = max(0.0, round(ul_near_at_bda - (hw["max_input_dbm"] - NEAR_OP_MARGIN), 1))
         # near-far levers (owner correction 2026-11-26: "the coupler is
         # essentially an attenuator for that path back to the remote"). Three
@@ -329,6 +355,9 @@ def main():
             "max_input_dbm": hw["max_input_dbm"],
             "max_input_source": hw.get("max_input_source",
                                        "unpublished placeholder, grade D"),
+            "gain_ceiling_ok": bool(ceiling_ok),
+            "gain_ceiling_headroom_db": headroom,
+            "critical_antenna_area_sqft": crit_area,
             "ul_out_cap_per_channel_dbm": round(out_cap_ch, 2),
             "ul_out_cap_binds": bool(cap_binds),
             "near_test_operating_pass": bool(near_ok),
