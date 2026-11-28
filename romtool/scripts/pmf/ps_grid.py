@@ -580,6 +580,9 @@ def main():
             "--caps-k to see what they would require; the runs themselves "
             "never change until the owner makes them the build rule"}
 
+    _spreads = [bo.get("spread") for bo in band_out.values()]
+    _spreads = [s for s in _spreads if s is not None]
+    spread_g = max(_spreads) if _spreads else None
     doc = {"basis": "IFC 510.5.4 grid-method self-check from the floor model "
                     "(grade E): 20 cells honoring the 80 ft max grid dimension, "
                     "cell-center predictions with the planner's propagation "
@@ -607,7 +610,14 @@ def main():
            "uplink": {"site_floor_dbm": round(site_floor, 2),
                       "target_arrival_dbm": round(target_arr, 2), **ahj},
            "bands": band_out, "critical_areas": crit, "caps_report": caps,
-           "density_loop": density_loop}
+           "density_loop": density_loop,
+           "spread_gate": {
+               "rule": "Class B variation window 20-30 dB (owner rule "
+                       "2026-11-28); Class A channelized AGC should achieve "
+                       "it, check per unit",
+               "model_spread_db": spread_g,
+               "max_delta_db": 30.0,
+               "pass": bool(spread_g is not None and spread_g <= 30.0)}}
     json.dump(doc, open(args.out, "w"), indent=1)
     for bid, bo in band_out.items():
         sp = bo["spread"]

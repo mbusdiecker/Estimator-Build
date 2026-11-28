@@ -36,35 +36,55 @@ KTB_12K5 = -174.0 + 10.0 * math.log10(12500.0)  # -133.03 dBm
 OEM_HW = {
     "adrf_fire": {"label": "ADRF FiRe-78-8-U1 (ADXV-R-3378P-U2 remotes)",
                   "ul_gain_max": 85.0, "ul_nf": 4.5, "ul_out_cap_dbm": 30.0,
-                  "max_input_dbm": -10.0, "damaging_dbm": 0.0,
-                  "spec_note": "UL composite output 30 dBm and total system "
-                               "gain 85 dB are OWNER-PROVIDED figures "
-                               "(2026-11-26); UL NF 4.5 dB at max gain from "
-                               "the FiRe-78 SS; max/damaging input not "
-                               "published: placeholders flagged grade D"},
+                  "max_input_dbm": -20.0, "damaging_dbm": 10.0,
+                  "gain_floor_db": 45.0, "gain_dynamic_range_db": 40.0,
+                  "max_input_published": True,
+                  "agc_behavior": "AGC per time slot, fast response",
+                  "spec_note": "PUBLISHED FiRe-78-8-U1 SS: Max RF input w/o "
+                               "overdrive -20 dBm, no-damage +10 dBm, gain "
+                               "dynamic range >= 40 dB (floor 45 at 85 max), "
+                               "AGC per time slot; UL composite 30 dBm owner-"
+                               "provided; UL NF 4.5 dB at max gain"},
     "westell": {"label": "Westell CS45-734-834-A0",
                 "ul_gain_max": 80.0, "ul_nf": 7.0, "ul_out_cap_dbm": 27.0,
-                "max_input_dbm": -10.0, "damaging_dbm": 0.0,
-                "spec_note": "80 dB UL gain, 0.5 W UL output, NF under 7 dB "
-                             "(CS40 figure) per the CS45 DS; max/damaging "
-                             "input placeholders flagged grade D"},
+                "max_input_dbm": 10.0, "damaging_dbm": 20.0,
+                "gain_floor_db": 20.0, "gain_dynamic_range_db": 60.0,
+                "max_input_published": True,
+                "agc_behavior": "P25 phase 2 AGC",
+                "spec_note": "PUBLISHED CS45 PS DS: UL max input +10 dBm, "
+                             "AGC dynamic range 60 dB (floor 20 at 80 gain), "
+                             "P25 phase 2 AGC; UL NF under 7 (CS40 figure); "
+                             "damage NOT published: +20 by the clip+10 "
+                             "convention"},
     "comba": {"label": "Comba ComFlex NG V3 PS BDA",
               "ul_gain_max": 90.0, "ul_nf": 5.0, "ul_out_cap_dbm": 27.0,
               "max_input_dbm": -10.0, "damaging_dbm": 0.0,
-              "spec_note": "UL NF under 5 dB at 90 dB gain per the V3 manual; "
-                           "UL output cap assumed the common 0.5 W class "
-                           "(grade D); max/damaging input placeholders"},
+              "gain_floor_db": 60.0, "gain_dynamic_range_db": 30.0,
+              "max_input_published": True,
+              "agc_behavior": "Class A: downlink and uplink AGC per channel "
+                              "plus wideband ALC",
+              "spec_note": "PUBLISHED RxxxV3 PS manual: Max RF input w/o "
+                           "overdrive -10 dBm, no-damage 0 dBm, UL out 27 "
+                           "dBm, gain 90, gain adjustment range 1 dB steps "
+                           "60-90 / 35-65 / 10-40 by gain-limit mode (to 10 "
+                           "dB but no longer FCC compliant for NF); UL NF "
+                           "<5 at 90 gain"},
     "adrf_vu": {"label": "ADRF PSR-VU-9537-X",
                 "ul_gain_max": 95.0, "ul_nf": 3.5, "ul_out_cap_dbm": 30.0,
                 "max_input_dbm": -10.0, "damaging_dbm": 0.0,
-                "gain_floor_db": 45.0,
-                "spec_note": "system gain 95 dB and max composite output "
-                             "30 dBm OWNER-PROVIDED for the PSR (2026-11-28; "
-                             "tool plate carries PSR-VU-9537-X: correct if "
-                             "9533 is a separate unit); gain range bottom 45 "
-                             "dB owner-provided; NF under 3.5 dB without "
-                             "duplexing per the PSR-VU DS; input limits "
-                             "computed by the owner formula"},
+                "gain_floor_db": 50.0, "gain_dynamic_range_db": 45.0,
+                "max_input_published": False,
+                "agc_behavior": "Class B wideband AGC (treated per owner)",
+                "spec_note": "OWNER-FILLED 2026-11-28: system gain 95 dB, "
+                             "max composite out 30 dBm (plate carries "
+                             "PSR-VU-9537-X; correct if 9533 is separate); "
+                             "gain dynamic range 45 dB published (floor "
+                             "50); sibling PSR-9533-X v8 SS publishes max "
+                             "input w/o overdrive -20 dBm and no-damage "
+                             "+10 dBm; NF <3.5 without duplexing per the "
+                             "PSR-VU DS; input limits derived by the "
+                             "owner formula, cross-checked against the "
+                             "7533 sibling sheet"},
 }
 # FSPL in dB at 1.5 m (the near ring) per band frequency
 def fspl_150(f_mhz):
@@ -157,7 +177,10 @@ def main():
     for _hw in OEM_HW.values():
         _cap = _hw.get("ul_out_cap_dbm") or 0.0
         _floor = _hw.get("gain_floor_db")
-        if _cap > 0 and _floor:
+        # the published values win; the formula only fills units whose sheets
+        # publish no input limits (the owner rule: a vendor's tighter published
+        # figure replaces the clip-line estimate)
+        if _cap > 0 and _floor and not _hw.get("max_input_published"):
             _computed = round(_cap - max(_floor, 0.0), 1)
             _hw["max_input_dbm"] = _computed
             _hw["max_input_source"] = ("owner formula: UL composite output "
@@ -361,6 +384,9 @@ def main():
             "ul_erp_donor_pass": erp_ok,
             "ul_out_cap_composite_dbm": hw["ul_out_cap_dbm"],
             "max_input_dbm": hw["max_input_dbm"],
+            "damaging_dbm": hw["damaging_dbm"],
+            "agc_behavior": hw.get("agc_behavior", ""),
+            "gain_dynamic_range_db": hw.get("gain_dynamic_range_db"),
             "max_input_source": hw.get("max_input_source",
                                        "unpublished placeholder, grade D"),
             "ul_gain_floor_db": hw.get("gain_floor_db"),
