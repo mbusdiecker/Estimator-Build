@@ -397,12 +397,19 @@ these groups and then hands off to the budget workbook.
 Vendor spec list still missing (grade D placeholders in the tool until they
 land):
 - All four units: UL composite output cap AND minimum available gain
-  (gain-floor) per unit. The max operating input follows from the owner
-  formula (2026-11-28): max input = UL composite output - gain floor (the
-  AGC clamp model; the operating line, not damage). The PSR already has the
-  floor (45 dB, owner-provided); its ceiling computes the moment its UL
-  output cap lands. The AGC behavior mode (the active vs programmed channel
-  sharing) still asked.
+  (gain-floor or attenuation span) per unit. The max operating input
+  follows from the owner formula (2026-11-28): max input = UL composite
+  output - gain floor. Owner decision: the clipping line IS the maximum
+  input unless a vendor publishes a tighter spec; the damage threshold
+  stands at clip + 10 by convention until a vendor figure lands. The damage
+  leg guards the unrecoverable front-end state against close-keyed
+  transients (a 3 W portable at about 20 cm arrives 17-18 dB hotter than at
+  the 1.5 m ring at 770 MHz, and P25 phase 2 bursts peak over average),
+  which is why the near test carries both limbs: -5 dB from max operating
+  for the AGC's sustained headroom, -10 dB from damage for the burst. The
+  PSR already has the floor (45 dB, owner-provided); its ceiling computes
+  the moment its UL output cap lands. The AGC behavior mode (the active vs
+  programmed channel sharing) still asked.
 - ADRF FiRe-78-8-U1: UL gain range per band, UL composite output confirmation
   at other gains, the squelch capability and threshold range.
 - ADRF ADXV-R-3378P-U2: per-band UL gain, per-band PSU draw split (102 W total

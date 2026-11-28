@@ -160,6 +160,15 @@ def main():
             _hw["max_input_source"] = ("owner formula: UL composite output "
                                        "%.1f dBm - gain floor %.0f dB"
                                        % (_cap, _floor))
+            # owner decision 2026-11-28: treat the clipping line as the
+            # maximum input (no vendor-published figure assumed unless one
+            # lands tighter). The damage threshold then stands at clip + 10
+            # by convention (placeholder, flagged) until a vendor figure
+            # replaces it.
+            _hw["damaging_dbm"] = round(_computed + 10.0, 1)
+            _hw["damaging_source"] = ("convention: clipping line + 10 dB "
+                                      "placeholder until a vendor figure "
+                                      "lands")
     SQUELCH_OFFSET_DB = RESOLVED["squelch_offset"]
     UL_ERP_DONOR_CAP = RESOLVED["ul_erp_donor_cap"]
     cfg_path = None
