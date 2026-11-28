@@ -1,5 +1,16 @@
 # Sugar House 26-01038: mW power-budget multi-floor check (pmf.py)
 
+Owner rule 2026-11-28 (verbatim): "we're not supposed to be hard-coding
+anything... we want physics to match reality and if it doesn't, modify our
+physics engine, not hard code it so it 'feels' right." Consequences for this
+tool: no plate-search floors (the pmf --nmin default is now 1, was 3, which
+is why carrier plates could never come out below three per floor), no design
+constants that pre-select an antenna count, and the level conventions must be
+calibrated so the coverage thresholds bind. Kimi K3.1 Pro audits cover both
+sides: the near-far fold audit (2026-11-28: found the 15.05 dB port-reference
+mix, the area normalization, and the fictitious spread-as-equalization; all
+fixed) and the carrier physics audit (in flight at the same time).
+
 Scripts are in this folder (pmf.py, ibwloss.py, combine_oems.py). The floor trace and run outputs are in sugarhouse-26-01038/. Example: `uv run python scripts/pmf/pmf.py scripts/pmf/sugarhouse-26-01038/floor4_soup.json adxv_mid_high 37 --bands B2_1900,B66_2100 --kmax 24 --span 30` from the romtool folder.
 Outputs: pmf_{q4000c,signalmax,5xmax,adxv_mid33,adxv_mid37,adxv_low33,adxv_high37,adxv_lpr_lo,adxv_lpr_hi,adxv_hpr_lo,adxv_hpr_hi,comba_mruc,jma_t19awe,sdrc_only}.json/.log plus oem_results.json. Floor 4 soup (10,831 sq ft), iBwave drywall table, thr -103, offset -30.8, ops 3, target 98% min band, 45 floors, even seed capped at N.
 

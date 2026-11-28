@@ -29,7 +29,10 @@ A._Planner.prune = lambda self: None  # fixed-layout design: the even seed IS th
 BANDS = ["B12_700", "B5_850", "B2_1900", "B66_2100"]
 ap = argparse.ArgumentParser()
 ap.add_argument("floor"); ap.add_argument("oem"); ap.add_argument("port_dbm", type=float)
-ap.add_argument("--ports", type=int, default=1); ap.add_argument("--nmin", type=int, default=3)
+ap.add_argument("--ports", type=int, default=1); ap.add_argument("--nmin", type=int, default=1,
+                   help="plate search floor: 1 (owner rule 2026-11-28: the "
+                        "physics decides the count; never hard-code a "
+                        "minimum to make results feel right)")
 ap.add_argument("--nmax", type=int, default=8); ap.add_argument("--kmax", type=int, default=4)
 ap.add_argument("--floors", type=int, default=45); ap.add_argument("--cov", type=float, default=98.0)
 ap.add_argument("--thr", type=float, default=-103.0); ap.add_argument("--off", type=float, default=-30.8)

@@ -1,0 +1,341 @@
+{
+ "basis": "IFC 510.5.4 grid-method self-check from the floor model (grade E): 20 cells honoring the 80 ft max grid dimension, cell-center predictions with the planner's propagation engine, AHJ thresholds (RSSI -95 dBm, SINR 18 dB), the calculated uplink per cell (LA County method) to the site target (floor -127.0 + 18 dB), critical-area discrete points when the floor carries zones, spread and near-ring metrics per band. Design estimate, not a substitute for the field walk.",
+ "grid": {
+  "rows": 4,
+  "cols": 5,
+  "worst_cell_dim_m": 11.5,
+  "max_dim_rule_m": 24.4,
+  "dimension_rule_ok": true
+ },
+ "design": {
+  "port_composite_dbm": 33.0,
+  "port_per_channel_dbm": 17.95,
+  "channels": 32,
+  "n": 4,
+  "k": 48,
+  "ul_gain_db": 43.6,
+  "sites": 1,
+  "placement": {
+   "returned": 1,
+   "forced": false,
+   "note": "planner would not place the full design plate; grid uses the pruned placement"
+  },
+  "ahj_profile": "dc_ouc",
+  "ul_gain_trunk_model_db": 25.8
+ },
+ "uplink": {
+  "site_floor_dbm": -127.03,
+  "target_arrival_dbm": -95.0,
+  "site_erp": 50.0,
+  "site_nf": 6.0,
+  "ambient": -85.0,
+  "g_donor": 15.5,
+  "arrival_margin": 18.0,
+  "noise_rule": "la"
+ },
+ "bands": {
+  "PS700": {
+   "cells": [
+    {
+     "cell": 1,
+     "x_m": 5.8,
+     "y_m": 2.2,
+     "dl_dbm": -30.8,
+     "dl_pass": true,
+     "sinr_db_est": 94.2,
+     "sinr_pass": true,
+     "calc_ul_site_dbm": -94.8,
+     "ul_pass": true
+    },
+    {
+     "cell": 2,
+     "x_m": 17.2,
+     "y_m": 2.2,
+     "dl_dbm": -28.9,
+     "dl_pass": true,
+     "sinr_db_est": 96.2,
+     "sinr_pass": true,
+     "calc_ul_site_dbm": -92.9,
+     "ul_pass": true
+    },
+    {
+     "cell": 3,
+     "x_m": 28.8,
+     "y_m": 2.2,
+     "dl_dbm": -24.3,
+     "dl_pass": true,
+     "sinr_db_est": 100.7,
+     "sinr_pass": true,
+     "calc_ul_site_dbm": -88.4,
+     "ul_pass": true
+    },
+    {
+     "cell": 4,
+     "x_m": 40.2,
+     "y_m": 2.2,
+     "dl_dbm": -28.8,
+     "dl_pass": true,
+     "sinr_db_est": 96.2,
+     "sinr_pass": true,
+     "calc_ul_site_dbm": -92.8,
+     "ul_pass": true
+    },
+    {
+     "cell": 5,
+     "x_m": 51.8,
+     "y_m": 2.2,
+     "dl_dbm": -31.0,
+     "dl_pass": true,
+     "sinr_db_est": 94.1,
+     "sinr_pass": true,
+     "calc_ul_site_dbm": -95.0,
+     "ul_pass": true
+    },
+    {
+     "cell": 6,
+     "x_m": 5.8,
+     "y_m": 6.6,
+     "dl_dbm": -30.3,
+     "dl_pass": true,
+     "sinr_db_est": 94.7,
+     "sinr_pass": true,
+     "calc_ul_site_dbm": -94.4,
+     "ul_pass": true
+    },
+    {
+     "cell": 7,
+     "x_m": 17.2,
+     "y_m": 6.6,
+     "dl_dbm": -28.0,
+     "dl_pass": true,
+     "sinr_db_est": 97.1,
+     "sinr_pass": true,
+     "calc_ul_site_dbm": -92.0,
+     "ul_pass": true
+    },
+    {
+     "cell": 8,
+     "x_m": 28.8,
+     "y_m": 6.6,
+     "dl_dbm": -15.3,
+     "dl_pass": true,
+     "sinr_db_est": 109.7,
+     "sinr_pass": true,
+     "calc_ul_site_dbm": -79.3,
+     "ul_pass": true
+    },
+    {
+     "cell": 9,
+     "x_m": 40.2,
+     "y_m": 6.6,
+     "dl_dbm": -28.1,
+     "dl_pass": true,
+     "sinr_db_est": 96.9,
+     "sinr_pass": true,
+     "calc_ul_site_dbm": -92.1,
+     "ul_pass": true
+    },
+    {
+     "cell": 10,
+     "x_m": 51.8,
+     "y_m": 6.6,
+     "dl_dbm": -30.5,
+     "dl_pass": true,
+     "sinr_db_est": 94.5,
+     "sinr_pass": true,
+     "calc_ul_site_dbm": -94.5,
+     "ul_pass": true
+    },
+    {
+     "cell": 11,
+     "x_m": 5.8,
+     "y_m": 10.9,
+     "dl_dbm": -30.5,
+     "dl_pass": true,
+     "sinr_db_est": 94.5,
+     "sinr_pass": true,
+     "calc_ul_site_dbm": -94.6,
+     "ul_pass": true
+    },
+    {
+     "cell": 12,
+     "x_m": 17.2,
+     "y_m": 10.9,
+     "dl_dbm": -28.0,
+     "dl_pass": true,
+     "sinr_db_est": 97.0,
+     "sinr_pass": true,
+     "calc_ul_site_dbm": -92.0,
+     "ul_pass": true
+    },
+    {
+     "cell": 13,
+     "x_m": 28.8,
+     "y_m": 10.9,
+     "dl_dbm": -17.1,
+     "dl_pass": true,
+     "sinr_db_est": 107.9,
+     "sinr_pass": true,
+     "calc_ul_site_dbm": -81.2,
+     "ul_pass": true
+    },
+    {
+     "cell": 14,
+     "x_m": 40.2,
+     "y_m": 10.9,
+     "dl_dbm": -28.1,
+     "dl_pass": true,
+     "sinr_db_est": 96.9,
+     "sinr_pass": true,
+     "calc_ul_site_dbm": -92.2,
+     "ul_pass": true
+    },
+    {
+     "cell": 15,
+     "x_m": 51.8,
+     "y_m": 10.9,
+     "dl_dbm": -30.6,
+     "dl_pass": true,
+     "sinr_db_est": 94.5,
+     "sinr_pass": true,
+     "calc_ul_site_dbm": -94.6,
+     "ul_pass": true
+    },
+    {
+     "cell": 16,
+     "x_m": 5.8,
+     "y_m": 15.3,
+     "dl_dbm": -31.0,
+     "dl_pass": true,
+     "sinr_db_est": 94.1,
+     "sinr_pass": true,
+     "calc_ul_site_dbm": -95.0,
+     "ul_pass": true
+    },
+    {
+     "cell": 17,
+     "x_m": 17.2,
+     "y_m": 15.3,
+     "dl_dbm": -28.7,
+     "dl_pass": true,
+     "sinr_db_est": 96.3,
+     "sinr_pass": true,
+     "calc_ul_site_dbm": -92.8,
+     "ul_pass": true
+    },
+    {
+     "cell": 18,
+     "x_m": 28.8,
+     "y_m": 15.3,
+     "dl_dbm": -24.8,
+     "dl_pass": true,
+     "sinr_db_est": 100.2,
+     "sinr_pass": true,
+     "calc_ul_site_dbm": -88.9,
+     "ul_pass": true
+    },
+    {
+     "cell": 19,
+     "x_m": 40.2,
+     "y_m": 15.3,
+     "dl_dbm": -28.6,
+     "dl_pass": true,
+     "sinr_db_est": 96.4,
+     "sinr_pass": true,
+     "calc_ul_site_dbm": -92.7,
+     "ul_pass": true
+    },
+    {
+     "cell": 20,
+     "x_m": 51.8,
+     "y_m": 15.3,
+     "dl_dbm": -30.9,
+     "dl_pass": true,
+     "sinr_db_est": 94.1,
+     "sinr_pass": true,
+     "calc_ul_site_dbm": -94.9,
+     "ul_pass": true
+    }
+   ],
+   "n_cells": 20,
+   "n_fail": 0,
+   "floor_pass": true,
+   "fail_breakdown": {
+    "dl": 0,
+    "sinr": 0,
+    "calc_ul": 0
+   },
+   "retest_zone": false,
+   "spread": {
+    "min_dbm": -31.7,
+    "p5_dbm": -31.1,
+    "p95_dbm": -21.4,
+    "max_dbm": -6.8,
+    "spread_db": 24.9
+   },
+   "near_ring": [
+    {
+     "antenna": "L04_auto_auto_a1",
+     "x_m": 28.5,
+     "y_m": 8.5,
+     "near_ring_dl_dbm": -13.1,
+     "near_input_bda_dbm": -1.3
+    }
+   ],
+   "floor_plan": {
+    "union_cov_pct": 100.0,
+    "best_server_cells": [
+     {
+      "antenna": "L04_auto_auto_a1",
+      "best_server_area_sqft": 11238.0,
+      "cell_spread_db": 24.9
+     }
+    ],
+    "cell_spread_median_db": 24.9,
+    "cell_spread_max_db": 24.9,
+    "near_worst": {
+     "d_planar_m": 0.71,
+     "d_3d_m": 1.66,
+     "near_in_dbm": -4.8
+    }
+   },
+   "near_far_fold_fp": {
+    "near_arrival_bda_dbm": -3.92,
+    "far_gain_required_db": 43.6,
+    "donor_target_dbm": -95.0,
+    "near_out_unbalanced_dbm": 39.68,
+    "gain_ceiling_headroom_unbalanced_db": -14.7,
+    "critical_antenna_area_unbalanced_sqft": 368.0,
+    "near_branch_db": 21.1,
+    "near_out_balanced_dbm": 18.58,
+    "gain_ceiling_headroom_balanced_db": 6.4,
+    "critical_antenna_area_balanced_sqft": 47445.0,
+    "gain_ceiling_ok_balanced": true,
+    "near_threshold_line_dbm": -25.0,
+    "near_threshold_ok_balanced": true
+   }
+  }
+ },
+ "critical_areas": null,
+ "caps_report": {
+  "enabled": false,
+  "floor_area_sqft": 10831.0,
+  "area_sqft_per_antenna_now": 10831.2,
+  "floors_per_port_now": 48,
+  "area_cap_sqft": null,
+  "k_cap": null,
+  "would_require_min_antennas": null,
+  "remote_sqft_cap": null,
+  "total_building_sqft_at_cap": null,
+  "would_require_remotes_at_cap": null,
+  "would_require_min_ports": null,
+  "note": "caps are off (the owner default): pass --caps-area-sqft or --caps-k to see what they would require; the runs themselves never change until the owner makes them the build rule"
+ },
+ "density_loop": null,
+ "spread_gate": {
+  "rule": "Class B variation window 20-30 dB (owner rule 2026-11-28); Class A channelized AGC should achieve it, check per unit",
+  "model_spread_db": 24.9,
+  "max_delta_db": 30.0,
+  "pass": true
+ }
+}
