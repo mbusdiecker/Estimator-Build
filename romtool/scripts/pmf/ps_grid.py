@@ -422,15 +422,28 @@ def main():
     density_loop = None
     firsts = {}
     if args.solve_density:
-        # DEFAULT: the balanced model. The plate carries the branch loss the
-        # near-far solve said it needs (the tap/pad lever); density then only
-        # tops it up if the floor plan still fails. An explicit --branch-
-        # baseline-db 0 isolates the density-only worst case.
+        # DEFAULT: the balanced model, and the baseline is the plate's own
+        # DL equalization (owner 2026-11-28: balancing the DL delivery per
+        # antenna simultaneously balances the UL return, because the same
+        # passive network carries both directions: their DL power equal is
+        # their UL loss equal). The baseline therefore takes the LARGER of
+        # the near-far solve's branch need and the design plate's own DL
+        # spread; density only tops it up if the floor plan still fails. An
+        # explicit --branch-baseline-db 0 isolates the density-only worst
+        # case.
+        _sp0 = []
+        for _bo in band_out.values():
+            _s = _bo.get("spread")
+            if isinstance(_s, dict):
+                _s = _s.get("spread_db")
+            if _s is not None:
+                _sp0.append(_s)
+        pl_spread = max(_sp0) if _sp0 else 0.0
         branch_base = args.branch_baseline_db
         branch_src = "explicit"
         if branch_base is None:
-            branch_base = 0.0
-            branch_src = "0 (no ps_ul artifact found)"
+            branch_base = max(0.0, pl_spread)
+            branch_src = ("plate DL spread equalization %.1f dB" % pl_spread)
             try:
                 base_dir = (os.path.dirname(os.path.abspath(args.out))
                             or ".")
@@ -438,9 +451,11 @@ def main():
                 vals = [b.get("near_levers", {}).get("branch_loss_needed_db")
                         for b in uj.get("bands", [])]
                 vals = [v for v in vals if v is not None]
-                if vals:
+                if vals and max(vals) > branch_base:
                     branch_base = max(vals)
-                    branch_src = "ps_ul solve (balanced model)"
+                    branch_src = ("near-far solve requirement %.2f dB (the "
+                                  "larger of the DL spread and the branch "
+                                  "need)" % max(vals))
             except (FileNotFoundError, json.JSONDecodeError):
                 pass
         from ps_profiles import resolve as resolve_profile

@@ -585,8 +585,8 @@
  "density_loop": {
   "solve": true,
   "spread_target_db": 20.0,
-  "branch_baseline_db": 11.08,
-  "branch_baseline_source": "ps_ul solve (balanced model)",
+  "branch_baseline_db": 24.9,
+  "branch_baseline_source": "plate DL spread equalization 24.9 dB",
   "recommended_n": 1,
   "first_pass_by_band": {
    "PS700": 1,
@@ -606,7 +606,7 @@
       "cell_spread_median_db": 30.8,
       "near_walk_dist_m": 0.35,
       "near_3d_dist_m": 1.54,
-      "near_input_at_bda_dbm": -15.24,
+      "near_input_at_bda_dbm": -29.06,
       "near_pass": true,
       "coverage_min_ok": true
      },
@@ -618,7 +618,7 @@
       "cell_spread_median_db": 30.6,
       "near_walk_dist_m": 0.35,
       "near_3d_dist_m": 1.54,
-      "near_input_at_bda_dbm": -16.18,
+      "near_input_at_bda_dbm": -30.0,
       "near_pass": true,
       "coverage_min_ok": true
      }
@@ -635,7 +635,7 @@
       "cell_spread_median_db": 28.8,
       "near_walk_dist_m": 0.28,
       "near_3d_dist_m": 1.53,
-      "near_input_at_bda_dbm": -18.16,
+      "near_input_at_bda_dbm": -31.98,
       "near_pass": true,
       "coverage_min_ok": true
      },
@@ -647,7 +647,7 @@
       "cell_spread_median_db": 28.7,
       "near_walk_dist_m": 0.28,
       "near_3d_dist_m": 1.53,
-      "near_input_at_bda_dbm": -19.1,
+      "near_input_at_bda_dbm": -32.92,
       "near_pass": true,
       "coverage_min_ok": true
      }
@@ -664,7 +664,7 @@
       "cell_spread_median_db": 23.9,
       "near_walk_dist_m": 0.26,
       "near_3d_dist_m": 1.52,
-      "near_input_at_bda_dbm": -19.91,
+      "near_input_at_bda_dbm": -33.73,
       "near_pass": true,
       "coverage_min_ok": true
      },
@@ -676,7 +676,7 @@
       "cell_spread_median_db": 23.8,
       "near_walk_dist_m": 0.26,
       "near_3d_dist_m": 1.52,
-      "near_input_at_bda_dbm": -20.84,
+      "near_input_at_bda_dbm": -34.66,
       "near_pass": true,
       "coverage_min_ok": true
      }
@@ -693,7 +693,7 @@
       "cell_spread_median_db": 22.9,
       "near_walk_dist_m": 0.18,
       "near_3d_dist_m": 1.51,
-      "near_input_at_bda_dbm": -21.08,
+      "near_input_at_bda_dbm": -34.9,
       "near_pass": true,
       "coverage_min_ok": true
      },
@@ -705,7 +705,7 @@
       "cell_spread_median_db": 22.7,
       "near_walk_dist_m": 0.18,
       "near_3d_dist_m": 1.51,
-      "near_input_at_bda_dbm": -22.02,
+      "near_input_at_bda_dbm": -35.84,
       "near_pass": true,
       "coverage_min_ok": true
      }
@@ -722,7 +722,7 @@
       "cell_spread_median_db": 21.4,
       "near_walk_dist_m": 0.35,
       "near_3d_dist_m": 1.54,
-      "near_input_at_bda_dbm": -22.23,
+      "near_input_at_bda_dbm": -36.05,
       "near_pass": true,
       "coverage_min_ok": true
      },
@@ -734,7 +734,7 @@
       "cell_spread_median_db": 21.4,
       "near_walk_dist_m": 0.35,
       "near_3d_dist_m": 1.54,
-      "near_input_at_bda_dbm": -23.17,
+      "near_input_at_bda_dbm": -36.99,
       "near_pass": true,
       "coverage_min_ok": true
      }
@@ -751,7 +751,7 @@
       "cell_spread_median_db": 20.9,
       "near_walk_dist_m": 0.15,
       "near_3d_dist_m": 1.51,
-      "near_input_at_bda_dbm": -22.83,
+      "near_input_at_bda_dbm": -36.65,
       "near_pass": true,
       "coverage_min_ok": true
      },
@@ -763,7 +763,7 @@
       "cell_spread_median_db": 20.8,
       "near_walk_dist_m": 0.15,
       "near_3d_dist_m": 1.51,
-      "near_input_at_bda_dbm": -23.77,
+      "near_input_at_bda_dbm": -37.59,
       "near_pass": true,
       "coverage_min_ok": true
      }
@@ -780,7 +780,7 @@
       "cell_spread_median_db": 20.0,
       "near_walk_dist_m": 0.25,
       "near_3d_dist_m": 1.52,
-      "near_input_at_bda_dbm": -23.58,
+      "near_input_at_bda_dbm": -37.4,
       "near_pass": true,
       "coverage_min_ok": true
      },
@@ -792,7 +792,7 @@
       "cell_spread_median_db": 19.9,
       "near_walk_dist_m": 0.25,
       "near_3d_dist_m": 1.52,
-      "near_input_at_bda_dbm": -24.51,
+      "near_input_at_bda_dbm": -38.33,
       "near_pass": true,
       "coverage_min_ok": true
      }
@@ -809,7 +809,7 @@
       "cell_spread_median_db": 18.5,
       "near_walk_dist_m": 0.14,
       "near_3d_dist_m": 1.51,
-      "near_input_at_bda_dbm": -24.07,
+      "near_input_at_bda_dbm": -37.89,
       "near_pass": true,
       "coverage_min_ok": true
      },
@@ -821,7 +821,7 @@
       "cell_spread_median_db": 18.5,
       "near_walk_dist_m": 0.14,
       "near_3d_dist_m": 1.51,
-      "near_input_at_bda_dbm": -25.01,
+      "near_input_at_bda_dbm": -38.83,
       "near_pass": true,
       "coverage_min_ok": true
      }
@@ -838,7 +838,7 @@
       "cell_spread_median_db": 18.2,
       "near_walk_dist_m": 0.12,
       "near_3d_dist_m": 1.5,
-      "near_input_at_bda_dbm": -24.57,
+      "near_input_at_bda_dbm": -38.39,
       "near_pass": true,
       "coverage_min_ok": true
      },
@@ -850,7 +850,7 @@
       "cell_spread_median_db": 18.1,
       "near_walk_dist_m": 0.12,
       "near_3d_dist_m": 1.5,
-      "near_input_at_bda_dbm": -25.51,
+      "near_input_at_bda_dbm": -39.33,
       "near_pass": true,
       "coverage_min_ok": true
      }
@@ -867,7 +867,7 @@
       "cell_spread_median_db": 19.7,
       "near_walk_dist_m": 0.28,
       "near_3d_dist_m": 1.53,
-      "near_input_at_bda_dbm": -25.15,
+      "near_input_at_bda_dbm": -38.97,
       "near_pass": true,
       "coverage_min_ok": true
      },
@@ -879,7 +879,7 @@
       "cell_spread_median_db": 19.7,
       "near_walk_dist_m": 0.28,
       "near_3d_dist_m": 1.53,
-      "near_input_at_bda_dbm": -26.09,
+      "near_input_at_bda_dbm": -39.91,
       "near_pass": true,
       "coverage_min_ok": true
      }
@@ -896,7 +896,7 @@
       "cell_spread_median_db": 18.0,
       "near_walk_dist_m": 0.25,
       "near_3d_dist_m": 1.52,
-      "near_input_at_bda_dbm": -25.53,
+      "near_input_at_bda_dbm": -39.35,
       "near_pass": true,
       "coverage_min_ok": true
      },
@@ -908,7 +908,7 @@
       "cell_spread_median_db": 18.0,
       "near_walk_dist_m": 0.25,
       "near_3d_dist_m": 1.52,
-      "near_input_at_bda_dbm": -26.47,
+      "near_input_at_bda_dbm": -40.29,
       "near_pass": true,
       "coverage_min_ok": true
      }
@@ -925,7 +925,7 @@
       "cell_spread_median_db": 16.3,
       "near_walk_dist_m": 0.1,
       "near_3d_dist_m": 1.5,
-      "near_input_at_bda_dbm": -25.82,
+      "near_input_at_bda_dbm": -39.64,
       "near_pass": true,
       "coverage_min_ok": true
      },
@@ -937,7 +937,7 @@
       "cell_spread_median_db": 16.2,
       "near_walk_dist_m": 0.1,
       "near_3d_dist_m": 1.5,
-      "near_input_at_bda_dbm": -26.75,
+      "near_input_at_bda_dbm": -40.57,
       "near_pass": true,
       "coverage_min_ok": true
      }
