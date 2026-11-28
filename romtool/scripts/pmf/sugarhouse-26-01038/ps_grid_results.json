@@ -13,7 +13,7 @@
   "channels": 32,
   "n": 4,
   "k": 48,
-  "ul_gain_db": 45.5,
+  "ul_gain_db": 59.5,
   "sites": 1,
   "placement": {
    "returned": 1,
@@ -21,11 +21,11 @@
    "note": "planner would not place the full design plate; grid uses the pruned placement"
   },
   "ahj_profile": "dc_ouc",
-  "ul_gain_trunk_model_db": 11.8
+  "ul_gain_trunk_model_db": 25.8
  },
  "uplink": {
   "site_floor_dbm": -127.03,
-  "target_arrival_dbm": -109.03,
+  "target_arrival_dbm": -95.0,
   "site_erp": 50.0,
   "site_nf": 6.0,
   "ambient": -85.0,
@@ -44,7 +44,7 @@
      "dl_pass": true,
      "sinr_db_est": 94.2,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -108.9,
+     "calc_ul_site_dbm": -94.8,
      "ul_pass": true
     },
     {
@@ -55,7 +55,7 @@
      "dl_pass": true,
      "sinr_db_est": 96.2,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -106.9,
+     "calc_ul_site_dbm": -92.9,
      "ul_pass": true
     },
     {
@@ -66,7 +66,7 @@
      "dl_pass": true,
      "sinr_db_est": 100.7,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -102.4,
+     "calc_ul_site_dbm": -88.4,
      "ul_pass": true
     },
     {
@@ -77,7 +77,7 @@
      "dl_pass": true,
      "sinr_db_est": 96.2,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -106.9,
+     "calc_ul_site_dbm": -92.8,
      "ul_pass": true
     },
     {
@@ -88,7 +88,7 @@
      "dl_pass": true,
      "sinr_db_est": 94.1,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -109.0,
+     "calc_ul_site_dbm": -95.0,
      "ul_pass": true
     },
     {
@@ -99,7 +99,7 @@
      "dl_pass": true,
      "sinr_db_est": 94.7,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -108.4,
+     "calc_ul_site_dbm": -94.4,
      "ul_pass": true
     },
     {
@@ -110,7 +110,7 @@
      "dl_pass": true,
      "sinr_db_est": 97.1,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -106.0,
+     "calc_ul_site_dbm": -92.0,
      "ul_pass": true
     },
     {
@@ -121,7 +121,7 @@
      "dl_pass": true,
      "sinr_db_est": 109.7,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -93.4,
+     "calc_ul_site_dbm": -79.3,
      "ul_pass": true
     },
     {
@@ -132,7 +132,7 @@
      "dl_pass": true,
      "sinr_db_est": 96.9,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -106.2,
+     "calc_ul_site_dbm": -92.1,
      "ul_pass": true
     },
     {
@@ -143,7 +143,7 @@
      "dl_pass": true,
      "sinr_db_est": 94.5,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -108.6,
+     "calc_ul_site_dbm": -94.5,
      "ul_pass": true
     },
     {
@@ -154,7 +154,7 @@
      "dl_pass": true,
      "sinr_db_est": 94.5,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -108.6,
+     "calc_ul_site_dbm": -94.6,
      "ul_pass": true
     },
     {
@@ -165,7 +165,7 @@
      "dl_pass": true,
      "sinr_db_est": 97.0,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -106.1,
+     "calc_ul_site_dbm": -92.0,
      "ul_pass": true
     },
     {
@@ -176,7 +176,7 @@
      "dl_pass": true,
      "sinr_db_est": 107.9,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -95.2,
+     "calc_ul_site_dbm": -81.2,
      "ul_pass": true
     },
     {
@@ -187,7 +187,7 @@
      "dl_pass": true,
      "sinr_db_est": 96.9,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -106.2,
+     "calc_ul_site_dbm": -92.2,
      "ul_pass": true
     },
     {
@@ -198,7 +198,7 @@
      "dl_pass": true,
      "sinr_db_est": 94.5,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -108.6,
+     "calc_ul_site_dbm": -94.6,
      "ul_pass": true
     },
     {
@@ -209,7 +209,7 @@
      "dl_pass": true,
      "sinr_db_est": 94.1,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -109.0,
+     "calc_ul_site_dbm": -95.0,
      "ul_pass": true
     },
     {
@@ -220,7 +220,7 @@
      "dl_pass": true,
      "sinr_db_est": 96.3,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -106.8,
+     "calc_ul_site_dbm": -92.8,
      "ul_pass": true
     },
     {
@@ -231,7 +231,7 @@
      "dl_pass": true,
      "sinr_db_est": 100.2,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -102.9,
+     "calc_ul_site_dbm": -88.9,
      "ul_pass": true
     },
     {
@@ -242,7 +242,7 @@
      "dl_pass": true,
      "sinr_db_est": 96.4,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -106.7,
+     "calc_ul_site_dbm": -92.7,
      "ul_pass": true
     },
     {
@@ -253,7 +253,7 @@
      "dl_pass": true,
      "sinr_db_est": 94.1,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -109.0,
+     "calc_ul_site_dbm": -94.9,
      "ul_pass": true
     }
    ],
@@ -301,16 +301,16 @@
    },
    "near_far_fold_fp": {
     "near_arrival_bda_dbm": -3.92,
-    "far_gain_required_db": 44.6,
-    "donor_target_dbm": -109.03,
-    "near_out_unbalanced_dbm": 40.71,
-    "gain_ceiling_headroom_unbalanced_db": -15.7,
-    "critical_antenna_area_unbalanced_sqft": 73.0,
+    "far_gain_required_db": 58.7,
+    "donor_target_dbm": -95.0,
+    "near_out_unbalanced_dbm": 54.74,
+    "gain_ceiling_headroom_unbalanced_db": -29.7,
+    "critical_antenna_area_unbalanced_sqft": 3.0,
     "equalization_db": 24.9,
-    "near_out_balanced_dbm": 15.85,
-    "gain_ceiling_headroom_balanced_db": 9.1,
-    "critical_antenna_area_balanced_sqft": 22252.0,
-    "gain_ceiling_ok_balanced": true,
+    "near_out_balanced_dbm": 29.88,
+    "gain_ceiling_headroom_balanced_db": -4.9,
+    "critical_antenna_area_balanced_sqft": 880.0,
+    "gain_ceiling_ok_balanced": false,
     "near_threshold_line_dbm": -25.0,
     "near_threshold_ok_balanced": true
    }
@@ -325,7 +325,7 @@
      "dl_pass": true,
      "sinr_db_est": 93.4,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -108.9,
+     "calc_ul_site_dbm": -94.8,
      "ul_pass": true
     },
     {
@@ -336,7 +336,7 @@
      "dl_pass": true,
      "sinr_db_est": 95.3,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -107.0,
+     "calc_ul_site_dbm": -93.0,
      "ul_pass": true
     },
     {
@@ -347,7 +347,7 @@
      "dl_pass": true,
      "sinr_db_est": 99.8,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -102.5,
+     "calc_ul_site_dbm": -88.4,
      "ul_pass": true
     },
     {
@@ -358,7 +358,7 @@
      "dl_pass": true,
      "sinr_db_est": 95.3,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -106.9,
+     "calc_ul_site_dbm": -92.9,
      "ul_pass": true
     },
     {
@@ -369,7 +369,7 @@
      "dl_pass": true,
      "sinr_db_est": 93.2,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -109.0,
+     "calc_ul_site_dbm": -95.0,
      "ul_pass": true
     },
     {
@@ -380,7 +380,7 @@
      "dl_pass": true,
      "sinr_db_est": 93.9,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -108.4,
+     "calc_ul_site_dbm": -94.4,
      "ul_pass": true
     },
     {
@@ -391,7 +391,7 @@
      "dl_pass": true,
      "sinr_db_est": 96.2,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -106.1,
+     "calc_ul_site_dbm": -92.0,
      "ul_pass": true
     },
     {
@@ -402,7 +402,7 @@
      "dl_pass": true,
      "sinr_db_est": 108.8,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -93.5,
+     "calc_ul_site_dbm": -79.4,
      "ul_pass": true
     },
     {
@@ -413,7 +413,7 @@
      "dl_pass": true,
      "sinr_db_est": 96.0,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -106.2,
+     "calc_ul_site_dbm": -92.2,
      "ul_pass": true
     },
     {
@@ -424,7 +424,7 @@
      "dl_pass": true,
      "sinr_db_est": 93.7,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -108.6,
+     "calc_ul_site_dbm": -94.5,
      "ul_pass": true
     },
     {
@@ -435,7 +435,7 @@
      "dl_pass": true,
      "sinr_db_est": 93.7,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -108.6,
+     "calc_ul_site_dbm": -94.6,
      "ul_pass": true
     },
     {
@@ -446,7 +446,7 @@
      "dl_pass": true,
      "sinr_db_est": 96.1,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -106.1,
+     "calc_ul_site_dbm": -92.1,
      "ul_pass": true
     },
     {
@@ -457,7 +457,7 @@
      "dl_pass": true,
      "sinr_db_est": 107.0,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -95.3,
+     "calc_ul_site_dbm": -81.3,
      "ul_pass": true
     },
     {
@@ -468,7 +468,7 @@
      "dl_pass": true,
      "sinr_db_est": 96.0,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -106.2,
+     "calc_ul_site_dbm": -92.2,
      "ul_pass": true
     },
     {
@@ -479,7 +479,7 @@
      "dl_pass": true,
      "sinr_db_est": 93.6,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -108.6,
+     "calc_ul_site_dbm": -94.6,
      "ul_pass": true
     },
     {
@@ -490,7 +490,7 @@
      "dl_pass": true,
      "sinr_db_est": 93.2,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -109.0,
+     "calc_ul_site_dbm": -95.0,
      "ul_pass": true
     },
     {
@@ -501,7 +501,7 @@
      "dl_pass": true,
      "sinr_db_est": 95.4,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -106.9,
+     "calc_ul_site_dbm": -92.8,
      "ul_pass": true
     },
     {
@@ -512,7 +512,7 @@
      "dl_pass": true,
      "sinr_db_est": 99.3,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -103.0,
+     "calc_ul_site_dbm": -88.9,
      "ul_pass": true
     },
     {
@@ -523,7 +523,7 @@
      "dl_pass": true,
      "sinr_db_est": 95.5,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -106.7,
+     "calc_ul_site_dbm": -92.7,
      "ul_pass": true
     },
     {
@@ -534,7 +534,7 @@
      "dl_pass": true,
      "sinr_db_est": 93.3,
      "sinr_pass": true,
-     "calc_ul_site_dbm": -109.0,
+     "calc_ul_site_dbm": -94.9,
      "ul_pass": true
     }
    ],
@@ -582,16 +582,16 @@
    },
    "near_far_fold_fp": {
     "near_arrival_bda_dbm": -4.86,
-    "far_gain_required_db": 45.5,
-    "donor_target_dbm": -109.03,
-    "near_out_unbalanced_dbm": 40.61,
-    "gain_ceiling_headroom_unbalanced_db": -15.6,
-    "critical_antenna_area_unbalanced_sqft": 74.0,
+    "far_gain_required_db": 59.5,
+    "donor_target_dbm": -95.0,
+    "near_out_unbalanced_dbm": 54.64,
+    "gain_ceiling_headroom_unbalanced_db": -29.6,
+    "critical_antenna_area_unbalanced_sqft": 3.0,
     "equalization_db": 24.7,
-    "near_out_balanced_dbm": 15.88,
-    "gain_ceiling_headroom_balanced_db": 9.1,
-    "critical_antenna_area_balanced_sqft": 22102.0,
-    "gain_ceiling_ok_balanced": true,
+    "near_out_balanced_dbm": 29.91,
+    "gain_ceiling_headroom_balanced_db": -4.9,
+    "critical_antenna_area_balanced_sqft": 874.0,
+    "gain_ceiling_ok_balanced": false,
     "near_threshold_line_dbm": -25.0,
     "near_threshold_ok_balanced": true
    }

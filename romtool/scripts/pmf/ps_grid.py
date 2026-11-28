@@ -138,6 +138,9 @@ def main():
                    help="booster UL composite output cap for the AGC fold "
                         "(30 dBm the FiRe/PSR owner figure; the CS45/V3 are "
                         "the 27 class: pass per run)")
+    a.add_argument("--ul-target-tower-db", type=float, default=None,
+                   help="uplink requirement at the donor site in dBm (the "
+                        "code is -95; jurisdictions may accept other)")
     a.add_argument("--ul-gain", type=float, default=None,
                    help="recommended UL gain dB (from ps_ul); default recomputed")
     a.add_argument("--caps-area-sqft", type=float, default=None,
@@ -246,7 +249,8 @@ def main():
            "ambient": args.ambient, "g_donor": args.g_donor,
            "arrival_margin": args.arrival_margin, "noise_rule": args.noise_rule}
     site_floor = -174.0 + 10.0 * math.log10(12500.0) + args.site_nf
-    target_arr = site_floor + args.arrival_margin
+    target_arr = max(getattr(args, "ul_target_tower_db", None) or -95.0,
+                     site_floor + args.arrival_margin)
     eirp_ue = args.ue_tx - args.body_loss
     # UL gain solve mirrors ps_ul: G = target - (ul_port_far + G_donor + ambient - site_erp)
     loss_at_k = ((10 * math.log10(args.k) + 0.5) if args.k > 1 else 0.0) + \

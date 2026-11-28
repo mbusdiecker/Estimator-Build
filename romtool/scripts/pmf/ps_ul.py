@@ -114,6 +114,11 @@ def main():
     ap.add_argument("--body-loss", type=float, default=5.0, help="hip-height body loss dB")
     ap.add_argument("--profile", default=None,
                     help="per-AHJ profile from ps_ahj_profiles.json (the CLIargs override)")
+    ap.add_argument("--ul-target-tower-db", type=float, default=None,
+                    help="uplink requirement at the donor site in dBm (the "
+                         "code is -95; some jurisdictions accept other: the "
+                         "profile or the CLI supplies it; None = the "
+                         "profile's figure or -95)")
     ap.add_argument("--arrival-margin", type=float, default=None,
                     help="arrival target above the site noise floor (DC: 18 dB)")
     ap.add_argument("--noise-rule", choices=["la", "dc"], default=None,
@@ -155,6 +160,8 @@ def main():
     from ps_profiles import resolve as resolve_profile
     RESOLVED, PWHERE, PROF = resolve_profile(a.profile, {
         "arrival_margin": ("arrival_margin_db", "arrival_margin_db", a.arrival_margin),
+        "ul_target_tower": ("ul_target_tower_dbm", "ul_target_tower_dbm",
+                            getattr(a, "ul_target_tower_db", -95.0)),
         "noise_rule": ("noise_rule", "noise_rule", a.noise_rule),
         "near_op_margin": ("near_operating_margin_db", "near_operating_margin_db", a.near_op_margin),
         "near_dmg_margin": ("near_damage_margin_db", "near_damage_margin_db", a.near_dmg_margin),
@@ -221,7 +228,8 @@ def main():
     except Exception:
         bands_cfg = {}
     site_floor = KTB_12K5 + a.site_nf
-    target_arrival = site_floor + a.arrival_margin
+    target = RESOLVED.get("ul_target_tower", -95.0)
+    target_arrival = max(target, site_floor + a.arrival_margin)
     noise_limit = -150.0 if a.noise_rule == "la" else site_floor - 15.0
     # per-channel DL port: the composite splits by the channel count
     port_composite = a.port
@@ -392,12 +400,13 @@ def main():
             "ul_gain_floor_db": hw.get("gain_floor_db"),
             "arrival_at_donor_dbm": round(arrival, 2),
             "donor_required_dbm": round(target_arrival, 2),
-            "agc_gain_reduction_needed": bool((hw["ul_out_cap_dbm"] - NEAR_OP_MARGIN) < g_rec),
-            "agc_reduced_gain_db": (round(hw["ul_out_cap_dbm"] - NEAR_OP_MARGIN - ul_near_at_bda, 1)
-                                    if (hw["ul_out_cap_dbm"] - NEAR_OP_MARGIN) < g_rec else round(g_rec, 1)),
+            "agc_gain_reduction_needed": bool(ul_near_at_bda + g_rec
+                                              > (hw["ul_out_cap_dbm"] - NEAR_OP_MARGIN)),
+            "agc_reduced_gain_db": round(hw["ul_out_cap_dbm"] - NEAR_OP_MARGIN - ul_near_at_bda, 1),
             "far_below_donor_level_because_of_agc": bool(
                 (hw["ul_out_cap_dbm"] - NEAR_OP_MARGIN) < g_rec
-                and (hw.get("gain_floor_db") or 0.0) > (hw["ul_out_cap_dbm"] - NEAR_OP_MARGIN - ul_near_at_bda)),
+                and (ul_far_at_bda + (hw["ul_out_cap_dbm"] - NEAR_OP_MARGIN - ul_near_at_bda)
+                     + a.g_donor + a.ambient - a.site_erp) < target_arrival),
             "near_input_after_branch_dbm": (round(near_eff, 2)
                                             if nb is not None else None),
             "near_branch_loss_specified_db": nb,
