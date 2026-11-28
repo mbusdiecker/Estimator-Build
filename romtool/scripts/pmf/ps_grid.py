@@ -112,6 +112,11 @@ def main():
                         "where the sheets are silent: grade D)")
     a.add_argument("--near-damaging-db", type=float, default=0.0,
                    help="BDA damaging input threshold (vendor spec placeholder)")
+    a.add_argument("--near-branch-db", type=float, default=None,
+                   help="explicit near-branch pad for the grid fold (the "
+                        "balancing taps on the short branches); the DL "
+                        "spread is not a branch attenuator and is no longer "
+                        "substituted here (Kimi audit 2026-11-28)")
     a.add_argument("--radio-offset-m", type=float, default=1.5,
                    help="ceiling-to-hip vertical offset m: the near radio "
                         "cannot stand closer to a ceiling antenna in 3D "
@@ -352,7 +357,11 @@ def main():
         dl = [10.0 * math.log10(v) if v > 0 else -200.0 for v in lin[bid]]
         # LA County method: derive the UL gain from the worst cell first, then
         # report per-cell arrivals at that gain
-        ul_ports = [eirp_ue - args.port + lvl for lvl in dl]
+        # per-channel reference: the DL predictions are referenced to the
+        # per-channel port, so the UL reciprocity solve must use the same
+        # reference (the composite mix added 10log10(channels) to the gain:
+        # Kimi audit 2026-11-28)
+        ul_ports = [eirp_ue - port_ch + lvl for lvl in dl]
         if use_cell_gain:
             worst = min(ul_ports)
             args.ul_gain = max(0.0, target_arr - (worst + args.g_donor
@@ -417,24 +426,35 @@ def main():
         # headroom reaches zero. Both the zero-branch and the DL-balanced
         # (the band's own spread as the equalization) cases emit.
         f0 = float(getattr(b, "f", 772.0))
-        ring_lvl = args.port - (32.45 + 20.0 * math.log10(f0)
-                                + 20.0 * math.log10(0.0015))
-        fl_area0 = (float(floor.get("w_px", 0)) * float(floor.get("h_px", 0))
-                    / (ppm ** 2) * 10.7639 / max(args.design_n, 1))
+        ring_lvl = port_ch - (32.45 + 20.0 * math.log10(f0)
+                              + 20.0 * math.log10(0.0015))
         max_in = args.near_max_input_db
-        near_arr_fp = eirp_ue - args.port + ring_lvl
-        spread_b = spread if spread is not None else 0.0
-        near_out0 = near_arr_fp + args.ul_gain
-        near_out_b = (near_arr_fp - spread_b) + args.ul_gain
-        def _crit_area(h):
-            if fl_area0 <= 0:
-                return None
-            return round(fl_area0 * (10.0 ** (h / 10.0)), 0)
-        h0 = args.ul_out_cap_db - 5.0 - near_out0
-        hb = args.ul_out_cap_db - 5.0 - near_out_b
+        near_arr_fp = eirp_ue - port_ch + ring_lvl
+        # the per-antenna reference area uses the ANTENNAS THE PREDICTION
+        # ACTUALLY RAN ON (the engine may prune below the design plate: the
+        # audit flagged dividing the floor by design_n while sites==1: that
+        # four-fold normalization error alone produced the 12/floor answer;
+        # Kimi audit 2026-11-28)
+        fl_area0 = ((float(floor.get("w_px", 0)) * float(floor.get("h_px", 0))
+                     / (ppm ** 2) * 10.7639) / max(len(ants), 1))
+        # the near-branch pad is an explicit parameter (the balancing taps on
+        # the short branches): a reciprocal pad is fold-invariant on a single
+        # branch and the DL spread is not a branch attenuator, so the old
+        # spread-as-equalization subtraction is withdrawn (Kimi audit)
+        branch_b = args.near_branch_db
         near_line = None
         if max_in is not None:
             near_line = max_in - 5.0
+        near_out0 = near_arr_fp + args.ul_gain
+        h0 = args.ul_out_cap_db - 5.0 - near_out0
+        def _crit_area(h):
+            if fl_area0 <= 0 or h is None:
+                return None
+            return round(fl_area0 * (10.0 ** (h / 10.0)), 0)
+        near_out_b = ((near_arr_fp - branch_b) + args.ul_gain
+                      if branch_b is not None else None)
+        hb = (args.ul_out_cap_db - 5.0 - near_out_b
+              if near_out_b is not None else None)
         fold_fp = {
             "near_arrival_bda_dbm": round(near_arr_fp, 2),
             "far_gain_required_db": round(args.ul_gain, 1),
@@ -442,14 +462,18 @@ def main():
             "near_out_unbalanced_dbm": round(near_out0, 2),
             "gain_ceiling_headroom_unbalanced_db": round(h0, 1),
             "critical_antenna_area_unbalanced_sqft": _crit_area(h0),
-            "equalization_db": round(spread_b, 1),
-            "near_out_balanced_dbm": round(near_out_b, 2),
-            "gain_ceiling_headroom_balanced_db": round(hb, 1),
+            "near_branch_db": branch_b,
+            "near_out_balanced_dbm": (round(near_out_b, 2)
+                                      if near_out_b is not None else None),
+            "gain_ceiling_headroom_balanced_db": (round(hb, 1)
+                                                  if hb is not None else None),
             "critical_antenna_area_balanced_sqft": _crit_area(hb),
-            "gain_ceiling_ok_balanced": bool(hb >= 0),
+            "gain_ceiling_ok_balanced": (bool(hb >= 0)
+                                         if hb is not None else None),
             "near_threshold_line_dbm": near_line,
-            "near_threshold_ok_balanced": (bool(near_arr_fp - spread_b <= near_line)
-                                           if near_line is not None else None)}
+            "near_threshold_ok_balanced": (
+                bool(near_arr_fp - branch_b <= near_line)
+                if near_line is not None and branch_b is not None else None)}
         band_out[bid] = {"cells": cells, "n_cells": len(cells), "n_fail": nfails,
                          "floor_pass": nfails <= 1,
                          "fail_breakdown": {"dl": ndl_fail, "sinr": nsinr_fail,
@@ -491,11 +515,18 @@ def main():
             if _s is not None:
                 _sp0.append(_s)
         pl_spread = max(_sp0) if _sp0 else 0.0
+        # the balanced baseline is the explicit branch pad (or the largest
+        # near-branch requirement from the ps_ul solve): the DL spread is
+        # not a branch attenuator (Kimi audit 2026-11-28)
         branch_base = args.branch_baseline_db
         branch_src = "explicit"
         if branch_base is None:
-            branch_base = max(0.0, pl_spread)
-            branch_src = ("plate DL spread equalization %.1f dB" % pl_spread)
+            branch_base = args.near_branch_db
+            branch_src = ("explicit --near-branch-db %.1f" % branch_base
+                          if branch_base is not None else None)
+        if branch_base is None:
+            branch_base = 0.0
+            branch_src = "0 (no branch figure given)"
             try:
                 base_dir = (os.path.dirname(os.path.abspath(args.out))
                             or ".")
@@ -505,9 +536,8 @@ def main():
                 vals = [v for v in vals if v is not None]
                 if vals and max(vals) > branch_base:
                     branch_base = max(vals)
-                    branch_src = ("near-far solve requirement %.2f dB (the "
-                                  "larger of the DL spread and the branch "
-                                  "need)" % max(vals))
+                    branch_src = ("near-far solve requirement %.2f dB"
+                                  % max(vals))
             except (FileNotFoundError, json.JSONDecodeError):
                 pass
         from ps_profiles import resolve as resolve_profile
