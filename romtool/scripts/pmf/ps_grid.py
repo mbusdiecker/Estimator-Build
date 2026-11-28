@@ -580,8 +580,13 @@ def main():
             "--caps-k to see what they would require; the runs themselves "
             "never change until the owner makes them the build rule"}
 
-    _spreads = [bo.get("spread") for bo in band_out.values()]
-    _spreads = [s for s in _spreads if s is not None]
+    _spreads = []
+    for _bo in band_out.values():
+        _s = _bo.get("spread")
+        if isinstance(_s, dict):
+            _s = _s.get("spread_db")
+        if _s is not None:
+            _spreads.append(_s)
     spread_g = max(_spreads) if _spreads else None
     doc = {"basis": "IFC 510.5.4 grid-method self-check from the floor model "
                     "(grade E): 20 cells honoring the 80 ft max grid dimension, "

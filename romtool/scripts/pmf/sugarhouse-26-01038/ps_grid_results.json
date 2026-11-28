@@ -944,5 +944,11 @@
     }
    }
   ]
+ },
+ "spread_gate": {
+  "rule": "Class B variation window 20-30 dB (owner rule 2026-11-28); Class A channelized AGC should achieve it, check per unit",
+  "model_spread_db": 24.9,
+  "max_delta_db": 30.0,
+  "pass": true
  }
 }
