@@ -355,6 +355,15 @@ def main():
             "max_input_dbm": hw["max_input_dbm"],
             "max_input_source": hw.get("max_input_source",
                                        "unpublished placeholder, grade D"),
+            "ul_gain_floor_db": hw.get("gain_floor_db"),
+            "arrival_at_donor_dbm": round(arrival, 2),
+            "donor_required_dbm": round(target_arrival, 2),
+            "agc_gain_reduction_needed": bool((hw["ul_out_cap_dbm"] - NEAR_OP_MARGIN) < g_rec),
+            "agc_reduced_gain_db": (round(hw["ul_out_cap_dbm"] - NEAR_OP_MARGIN - ul_near_at_bda, 1)
+                                    if (hw["ul_out_cap_dbm"] - NEAR_OP_MARGIN) < g_rec else round(g_rec, 1)),
+            "far_below_donor_level_because_of_agc": bool(
+                (hw["ul_out_cap_dbm"] - NEAR_OP_MARGIN) < g_rec
+                and (hw.get("gain_floor_db") or 0.0) > (hw["ul_out_cap_dbm"] - NEAR_OP_MARGIN - ul_near_at_bda)),
             "gain_ceiling_ok": bool(ceiling_ok),
             "gain_ceiling_headroom_db": headroom,
             "critical_antenna_area_sqft": crit_area,
