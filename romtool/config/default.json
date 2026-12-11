@@ -15,6 +15,19 @@
   "building_types_min_walls": 1,
   "building_types_subtype_note": "office is the generic type, used when the layout is unknown. office_open (open plan, atria, halls), office_standard (standard corporate) and office_dense (dense private offices, cubes, labs) take office N and differ only in clutter. office_open and office_dense clutter are grade E starting values from clutter_map classes, not calibrated.",
   "system_types": ["das", "dran", "bda", "cellular", "public_safety"],
+  "building": {
+    "comment": "Public safety building-characteristic toggles (brief 21, 2026-12-11): every value changes design or BOM in the PS ROM. Allowed values, defaults and cited code sections live in scripts/pmf/ps_building.py TOGGLES. Every toggle is 'unknown' by default and the ROM output flags every unknown that changes the result; nothing here silently picks a building characteristic. Config values are the site sheet entries; ps_rom CLI arguments override them.",
+    "sprinkler_status": "unknown",
+    "high_rise": "unknown",
+    "structural_frame_rating": "unknown",
+    "code_edition": "unknown",
+    "ahj_standby_hours": "unknown",
+    "ahj_coverage_override": "unknown",
+    "below_grade": "unknown",
+    "critical_areas": "unknown",
+    "fire_alarm_interface": "unknown",
+    "bands_required": "unknown"
+  },
   "system_type_note": "Optional system_type (project, floor or autoplace request; the request wins, then floor, then project) selects clutter_by_system[<system>] on a building type when it has one, instead of clutter_db_per_m. No building type carries clutter_by_system yet, so the setting changes nothing until calibration adds values. cellular and public_safety (owner, 2026-11-30) are the two coverage-area system types: config coverage_area.exclude_classes keys on them, and pmf runs pass --system cellular by default. clutter_by_system_grade and clutter_by_system_ref are per building type.",
   "building_types": {
     "office": { "label": "Office", "n": 30.0, "n_grade": "P",

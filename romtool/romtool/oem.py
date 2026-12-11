@@ -233,10 +233,10 @@ PS_CODE_TABLE = [
      "enforcement": "design side; carried into the link budget checks"},
     {"topic": "Signal strength", "ifc": "510.4.1.1 (2015/2021 wording)", "nfpa": "none in 1225-2022",
      "requirement": "the -95 dBm figure appears only in the IFC 2015 and 2021 editions; the 2024 IFC and NFPA 1225 use DAQ 3.0.",
-     "enforcement": "assumption noted in the ROM when a jurisdiction adopts the older wording"},
+     "enforcement": "the code_edition building toggle records the wording (2015/2021 carry -95 dBm with DAQ 3.0, 2018 DAQ 3.0, 2024 DAQ 3.0 only) and flags the ROM when the edition is unknown; the tool's coverage threshold stays -95 dBm per owner direction 2026-11-26"},
     {"topic": "Standby power", "ifc": "510.4.2.3", "nfpa": "18.13.2",
      "requirement": "dedicated 12 h at 100 percent, or a 2 h battery with generator power carrying the full load for 12 h.",
-     "enforcement": "the sized battery (the autonomy_hours setting: 12 h default, 24 h owner option)"},
+     "enforcement": "the sized battery (the ahj_standby_hours building toggle drives autonomy_hours: 12 h is the code minimum default per 18.13.2(1), 24 h is the owner option, the 2 h battery plus 12 h generator is 18.13.2(3), and the IFC 2015 wording required 24 h; unset or 'other' sizes at the 12 h minimum and flags the ROM)"},
     {"topic": "Cabinets and batteries", "ifc": "510.4.2.4(1),(2)", "nfpa": "18.3.1",
      "requirement": "NEMA 4 (or 4X) equipment cabinets; batteries in NEMA 3R or better.",
      "enforcement": "the parts carry the enclosure ratings on their data sheets (NEMA 4 sheets on file)"},
@@ -260,7 +260,7 @@ PS_CODE_TABLE = [
      "enforcement": "design side; the uplink check in the comparison runs"},
     {"topic": "Cable and survivability", "ifc": "510.4 via NFPA 1225", "nfpa": "18.12.3.1, 18.12.3.3, 18.12.3.4",
      "requirement": "plenum or riser cable per Article 820; backbone fire rating only in nonsprinklered, partially sprinklered or high-rise buildings.",
-     "enforcement": "the coax parts (plenum riser in the kits); the backbone fire rating is NOT automated (no sprinkler-status input yet): set it by hand from the sprinkler status, high-rise status and structural frame rating"},
+     "enforcement": "automated from the building toggles (ps_building via ps_rom): sprinkler status, high-rise and structural-frame rating pick 18.12.3.3 (fully sprinklered per NFPA 13 and not high-rise: no fire-resistance rating) vs 18.12.3.4 (nonsprinklered, partial, or high-rise: 2 h cable or protected enclosure when the frame is rated 2 h or more or heavy timber, 1 h when under 2 h, no rating when the frame needs none); the BOM riser line carries the rating wording and unknown toggles are flagged in the ROM open items, never defaulted"},
     {"topic": "Lightning protection", "ifc": "via NFPA 1225", "nfpa": "18.4 (NFPA 70 Article 820, UL 497C)",
      "requirement": "listed antenna discharge units on the donor feed.",
      "enforcement": "the arrestor parts (Polyphaser IS-50NX-C2 class per the ROM precedent)"},
@@ -332,7 +332,10 @@ def _head_end_entries(pkg, rus, add, note, autonomy_hours=12, ps_mode=False):
                       needed, ratio, "x%d of the %g Ah %s option"
                       % (qty, pick.get("ah"), pick.get("model_label", "battery")) if qty > 1
                       else "one %g Ah %s covers it" % (pick.get("ah"), pick.get("model_label", "battery"))))
-            add(pick["role"], qty, SITE, "12 h code minimum per NFPA 1225 18.13.2 / IFC 510.4.2.3: " + why)
+            add(pick["role"], qty, SITE,
+                "standby %d h per NFPA 1225 18.13.2 / IFC 510.4.2.3 (12 h code "
+                "minimum, 24 h owner option, 2 h battery plus generator at "
+                "18.13.2(3)): " % autonomy_hours + why)
             continue
         else:
             note("%s: unknown head end sizing rule %r; the line is skipped." % (pkg["label"], per))

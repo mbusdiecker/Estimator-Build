@@ -18,7 +18,18 @@ Neither gate changes the runs while off; they report only.
 import argparse
 import json
 import math
+import os
 import sys
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+if os.path.isdir(os.path.join(_HERE, os.pardir)):
+    _ROOT = os.path.abspath(os.path.join(_HERE, os.pardir))
+    if _ROOT not in sys.path:
+        sys.path.insert(0, _ROOT)
+from ps_building import (open_items, pathway_survivability, resolve_building,
+                         signal_threshold, standby_hours, summarize)
 
 SPECS = [
     ("ps_fire700", "ADRF", "FiRe-78-8-U1 + ADXV-R-3378P-U2", "700 PS", 33.0,
@@ -46,6 +57,29 @@ def even_split(total, parts):
     rem = total % parts
     return [base + 1] * rem + [base] * (parts - rem) if parts else []
 
+
+def _riser_item(path):
+    """Backbone riser wording keyed to the pathway rating (brief 21, from the
+    NFPA 1225-2022 18.12.3.3 / 18.12.3.4 text on disk)."""
+    base = "riser coax 1/2 in trunk and taps (per the run geometry"
+    rating, rule = path["rating"], path["rule"]
+    if rating == "2h":
+        return (base + "; 2 h listed fire-resistant cable or a 2 h protected "
+                "enclosure per NFPA 1225 18.12.3.4 (primary structural frame "
+                "rated 2 h or more or heavy timber)")
+    if rating == "1h":
+        return (base + "; 1 h listed fire-resistant cable or a 1 h protected "
+                "enclosure per NFPA 1225 18.12.3.4 (primary structural frame "
+                "under 2 h)")
+    if rating == "none" and rule == "18.12.3.3":
+        return (base + "; no fire-resistance rating required per NFPA 1225 "
+                "18.12.3.3 (fully sprinklered per NFPA 13, not high-rise)")
+    if rating == "none":
+        return (base + "; no fire-resistance rating required per NFPA 1225 "
+                "18.12.3.4(1)(3) (the primary structural frame needs none)")
+    return (base + "; the package line carries the survivable plenum run; "
+            "backbone rating unresolved, see the building flags)")
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default="sugarhouse-26-01038")
@@ -63,6 +97,53 @@ def main():
                     help="apply the near-test density from the ps_ul solve "
                          "(the DC OUC margins when that profile ran): the "
                          "plate takes max(coverage N, density N)")
+    # public safety building toggles (brief 21, 2026-12-11): the site values
+    # live in the config/default.json building block; these arguments override
+    # per run. Every default is "unknown" and every unknown that changes the
+    # output comes back in the ROM open-item flags (never a picked value).
+    ap.add_argument("--sprinkler", dest="sprinkler_status", default=None,
+                    choices=("unknown", "full_nfpa13", "partial", "none"),
+                    help="sprinkler status vs NFPA 13 (NFPA 1225 18.12.3.3/.4)")
+    ap.add_argument("--high-rise", dest="high_rise", default=None,
+                    choices=("unknown", "yes", "no"),
+                    help="high-rise building per the adopted code definition "
+                         "(IFC 2024 ch. 2: occupied floor > 75 ft above the "
+                         "lowest fire department vehicle access level)")
+    ap.add_argument("--frame-rating", dest="structural_frame_rating",
+                    default=None,
+                    choices=("unknown", "2h_plus", "heavy_timber", "under_2h",
+                             "none"),
+                    help="primary structural frame fire-resistance rating "
+                         "(NFPA 1225 18.12.3.4(1))")
+    ap.add_argument("--code-edition", dest="code_edition", default=None,
+                    choices=("unknown", "ifc_2024_nfpa_1225_2022",
+                             "ifc_2021_nfpa_1221_2019", "ifc_2018_nfpa_1221_2016",
+                             "ifc_2015_nfpa_72_2013", "nfpa_1225_2022", "local"),
+                    help="adopted code and edition (drives the signal wording "
+                         "and the IFC 2015 24 h standby figure)")
+    ap.add_argument("--standby-hours", dest="ahj_standby_hours", default=None,
+                    choices=("unknown", "12", "24", "generator_2h", "other"),
+                    help="secondary power: 12 h code minimum, 24 h owner "
+                         "option, 2 h battery plus generator (NFPA 1225 18.13.2)")
+    ap.add_argument("--coverage-target", dest="ahj_coverage_override",
+                    default=None,
+                    choices=("unknown", "code_default", "custom"),
+                    help="AHJ coverage targets vs the 18.8.3/18.8.4 code pair")
+    ap.add_argument("--below-grade", dest="below_grade", default=None,
+                    choices=("unknown", "none", "has"),
+                    help="below-ground areas (IFC 2024 510.1 exception 4)")
+    ap.add_argument("--critical-areas", dest="critical_areas", default=None,
+                    choices=("unknown", "code_list", "ahj_list_plus"),
+                    help="critical-area list vs the NFPA 1225 18.8.3 code list")
+    ap.add_argument("--fire-alarm-interface", dest="fire_alarm_interface",
+                    default=None,
+                    choices=("unknown", "annunciator_via_facu",
+                             "audible_attended_approved"),
+                    help="supervisory annunciation path (18.14.1.1 vs the IFC "
+                         "510.4.2.5 audible alternate)")
+    ap.add_argument("--bands-required", dest="bands_required", default=None,
+                    help="bands the ERCES must carry, comma list of "
+                         "vhf/uhf/700/800/b14 (validated in ps_building)")
     ap.add_argument("--bom-out", default=None,
                     help="write the flat BOM JSON (the kit lines from the "
                          "package expansion plus the design plate lines, "
@@ -77,6 +158,34 @@ def main():
                     help="apply the gates to the reported design numbers "
                          "(default: report-only)")
     args = ap.parse_args()
+    # building toggles (brief 21): config/default.json building block with the
+    # CLI arguments above overriding per run. Unknown toggles that change the
+    # output come back in BFLAGS; the tool never picks a characteristic.
+    try:
+        from romtool.config import load_config as _lc_bld
+        _bld_block = _lc_bld().get("building")
+    except Exception:
+        _bld_block = None
+    BVAL, BWHERE = resolve_building({
+        "sprinkler_status": args.sprinkler_status,
+        "high_rise": args.high_rise,
+        "structural_frame_rating": args.structural_frame_rating,
+        "code_edition": args.code_edition,
+        "ahj_standby_hours": args.ahj_standby_hours,
+        "ahj_coverage_override": args.ahj_coverage_override,
+        "below_grade": args.below_grade,
+        "critical_areas": args.critical_areas,
+        "fire_alarm_interface": args.fire_alarm_interface,
+        "bands_required": args.bands_required,
+    }, _bld_block)
+    BPATH = pathway_survivability(BVAL)
+    BAH, BAH_FLAGS = standby_hours(BVAL)
+    BSIG = signal_threshold(BVAL)
+    BFLAGS = open_items(BVAL, BPATH, (BAH, BAH_FLAGS))
+    # battery autonomy: the AHJ standby hours (12/24/generator_2h); when the
+    # AHJ figure is unset the sizing stays at the 12 h code minimum and the
+    # open item above says to confirm it
+    AUTONOMY = BAH if BAH is not None else 12
     d = args.dir
     floor_sqft = None
     floor_total_sqft = None
@@ -283,7 +392,19 @@ def main():
            "floors": args.floors, "ant_gain_dbi": args.ant_gain,
            "architecture_sbc": arch, "converged_order_requirement": converged_note,
            "rom": rows, "uplink": ul, "grid": grid, "compliance": comp,
-           "intermod": imd, "caps": caps_block}
+           "intermod": imd, "caps": caps_block,
+           "building": {
+               "basis": "brief 21 (2026-12-11) building-characteristic "
+                        "toggles: every value changes design or BOM, the "
+                        "defaults are unknown and the open items below flag "
+                        "every unknown that changes the result (no picked "
+                        "values). Code text: NFPA 1225-2022 ch. 18 PDF and "
+                        "IFC 2024 extracts on disk (scripts/pmf/codes).",
+               "values": BVAL, "provenance": BWHERE,
+               "pathway_survivability": BPATH,
+               "standby_hours": BAH, "standby_flags": BAH_FLAGS,
+               "battery_autonomy_hours_sized": AUTONOMY,
+               "signal_threshold": BSIG, "flags": BFLAGS}}
     # BOM export (owner 2026-11-26): the kit lines from the package expansion
     # plus the design plate lines, with the rebalance split per remote. Built
     # for the budget tool to pull; pricing is day 3 on the fresh ask.
@@ -311,7 +432,7 @@ def main():
             try:
                 exp, _ov, _nt = expand_oem(
                     [{"role": "oem.remote", "qty": remotes}], pkg_key, None,
-                    None, 58000, autonomy_hours=12, ps_mode=True)
+                    None, 58000, autonomy_hours=AUTONOMY, ps_mode=True)
                 parts = (pkgs["packages"][pkg_key] or {}).get("parts", {})
                 for l in exp:
                     info = parts.get(l.get("oem_role") or "", {})
@@ -341,11 +462,8 @@ def main():
                  "role": "plate_service_antennas"},
                 {"item": "tap plates / splitter devices (1/2 in trunk)",
                  "qty": spl, "unit": "ea", "role": "plate_splitters"},
-                {"item": "riser coax 1/2 in trunk and taps (per the run "
-                         "geometry; the package line carries the survivable "
-                         "plenum run)",
-                 "qty": "per design", "unit": "ft",
-                 "role": "plate_riser_coax"},
+                {"item": _riser_item(BPATH), "qty": "per design",
+                 "unit": "ft", "role": "plate_riser_coax"},
             ]
             if remotes > 1 and reb.get("antennas_per_remote"):
                 plate_lines.append({
@@ -418,6 +536,11 @@ def main():
     out = f"{d}/ps_rom_results.json"
     json.dump(doc, open(out, "w"), indent=1)
     print("wrote", out, "| rows:", len(rows))
+    print(summarize(BVAL, BPATH, BAH))
+    print("building open items: %d (unknown toggles that change the output; "
+          "set them before quoting)" % len(BFLAGS))
+    for f in BFLAGS:
+        print("  " + f)
     for r in rows:
         p = r["plate"]
         print("%-22s %-10s comp %4.1f %-2dch -> %5.2f ch  N=%d  k=%d  rem=%d  ERP %s" % (
