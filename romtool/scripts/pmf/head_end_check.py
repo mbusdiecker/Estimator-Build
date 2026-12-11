@@ -385,7 +385,7 @@ def kit_jma(row, design, floors_bldg, sectors):
     b.item("TLPPOI", "Low-power POI at the TEKO input when the host output lands at or below its range (alternate; pick "
            "per the measured input power)", 1, "head end", "TEKO Master Unit Components doc; owner 11-25 both options", variant="low input power")
     b.item("TAPOI-PCS-F-4", "Active POI for PCS (the design reports carry it for the PCS band of the host feed)", 1, "head end", BILIBOM, variant="per band")
-    b.item("TAPOI-AWSE-F-4", "Active POI for AWS (the design P/N is marked discontinued; confirm the current P/N)", 1, "head end", BILIBOM, variant="per band")
+    b.item("TAPOI-AWF-F-4", "Active POI for AWS (AWS-3 full, 2110-2200 MHz DL, 1710-1780 MHz UL; replaces discontinued TAPOI-AWSE-F-4)", 1, "head end", BILIBOM + "; JMA TEKO Master Unit Components US-23 p.3", variant="per band")
     b.item("JMA SUB-TRX-PSU5N", "Master Unit sub-rack, houses the TSPV and TTRU4W modules (owner-provided P/N)", 1, "head end", "owner 11-25")
     b.item("JMA TSPV-NBB", "Supervision module Evo, C-Band, HP (the design reports carry TSPV-NBB)", 1, "head end", BILIBOM)
     b.item("JMA TPSU/AC", "Master Unit power supply module (the design reports carry 2)", 2, "power", BILIBOM)
@@ -407,8 +407,6 @@ def kit_jma(row, design, floors_bldg, sectors):
                               "across the span; the T19AWE optical uplink output of 6 dBm is the 1550 nm light level (fiber "
                               "link spec, not an RF UL cap)")
     kit["constraints"].append("Uplink: the +10 dBm POI output is the owner's assumption pending written T19AWE figures")
-    kit["open_items"].append("TAPOI-AWSE-F-4 is marked Discontinued in the design BOM: confirm the current AWS POI part "
-                             "number with JMA")
     kit["covered_floors"] = min(remotes * 1, floors_bldg) if remotes else 0
     return kit
 

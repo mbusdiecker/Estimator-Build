@@ -1,0 +1,147 @@
+{
+ "oem": "SignalMax",
+ "port_dbm": 17.0,
+ "ports": 4,
+ "system": "cellular",
+ "cov_target": 95.0,
+ "thr": -103.0,
+ "off": -30.8,
+ "ops": 3.0,
+ "floor_height_m": 4.0,
+ "riser_db_m": 0.14710720372127445,
+ "floors": 3,
+ "sqft_floor": 82010,
+ "nmin": 3,
+ "nmax": 3,
+ "kmax": 4,
+ "res_db": 0.25,
+ "span_db": 60.0,
+ "bands": [
+  "B12_700",
+  "B5_850",
+  "B2_1900",
+  "B66_2100"
+ ],
+ "riser_cable": "coax_1_2in",
+ "riser_f_mhz": 2145.0,
+ "splitter_il_db": {
+  "2": 3.25,
+  "3": 4.9,
+  "4": 6.2
+ },
+ "step_px": 4,
+ "dl_gain_db": 60.0,
+ "min_sqft_per_ant": 1000.0,
+ "advance_pts": 5.0,
+ "branch_losses": {
+  "jumpers": 0,
+  "diplexers": 0
+ },
+ "parts": {
+  "antenna_id": "westell_cs03_022_822",
+  "branch_cable_id": "ica12_50jpl",
+  "splitter_family": "westell_cs04_07x"
+ },
+ "coverage_margin": {
+  "body_loss_db": 3.0,
+  "fast_fading_db": 3.0,
+  "calibration_db": 0.0,
+  "grade": "C",
+  "margin_ref": "Matt 2026-11-30: match iBwave. iBwave uses body loss 3 dB, fast fading 3 dB and 50% cell load, so the engine runs body 3.0 and fast fading 3.0 (margin 6 dB total). calibration_db is 0.",
+  "calibration_ref": "Withdrawn (Matt 2026-11-30): the 4.6 dB fit to the four Sugar House 26-01038 iBwave designs was made with compare_ibwave_floor4.py --power known adding antenna_gain_assumed_dbi (6.0 dBi) on top of the boxed schematic values, but the boxes are power per carrier after the antenna gain (EIRP), so every comparison that fed that fit ran 6.0 dB hot. Margin is now body 3.0 plus fast fading 3.0 per iBwave (see margin_ref). The withdrawn fit history: calibrated 2026-11-30 against four Sugar House 26-01038 iBwave designs at 4 SC-528W antennas per floor with ICA12-50JPL and Westell CS04-07x (owner confirmed): QUATRA 4000c 1 floor per CU, SignalMax 4 floors per RU (1 per port), Comba MRUc 8 floors per MRU (1 per port), ADX V LPR 2 floors per remote. With the unit mid-stack and 1/2 in riser per port, only 4.59 to 4.68 dB matched all four, so 4.6 dB; it stood in for model optimism not yet traced to a cause (free-space path loss exponent, diagonal wall undercount, SC-528W peak gain applied in every direction).",
+  "ref": "Body loss and fast fading off by default (owner, 2026-11-29). Matt gave body loss 3 dB and fast fading 5 dB, then set the reference: his Sugar House iBwave designs pass carrier AWS at 4 antennas per floor, which is accurate. With no margin the engine gives AWS 98.2% at 4 antennas (17 dBm per band) and 97.2% (16 dBm), within about 1 dB of that design; adding 3 + 5 dB would demand more than 4. So the edge values (-103, -95) are compared to the mean prediction, as in the iBwave designs. When set, the sum is added to every coverage threshold (single tier and NFPA tiers); the autoplace request key coverage_margin_db overrides the sum."
+ },
+ "engine_errors": [],
+ "wall_model": {
+  "flag": "multiwall_free_space",
+  "config_default": "p1238_plus_walls",
+  "resolved": "multiwall_free_space",
+  "physics_fold_env_n": false,
+  "vertical_pattern": {
+   "antenna_id": "westell_cs03_022_822",
+   "v_bw_3db_deg": null,
+   "downtilt_deg": null,
+   "ref": "config vertical_pattern; antennas without v_bw_3db_deg keep the peak gain in every direction"
+  }
+ },
+ "seed": "spread",
+ "remotes_per_floor": 3,
+ "rmax": 8,
+ "min_channel_dbm": 7.0,
+ "max_ants_per_port": 4,
+ "stop_rule": "target",
+ "sqft_source": "outline",
+ "design_antennas": null,
+ "rows": [
+  {
+   "N": 3,
+   "cov_at_port": 91.6,
+   "cov_by_band": {
+    "B12_700": 100.0,
+    "B5_850": 100.0,
+    "B2_1900": 95.2,
+    "B66_2100": 91.6
+   },
+   "P_min": null,
+   "P_min_at_span_floor": false,
+   "P_min_mw": null,
+   "headroom_db": null,
+   "headroom_mw": null,
+   "sqft_per_ant": 27337,
+   "area_ok": true,
+   "gain_vs_prev": null,
+   "five_pct_ok": true,
+   "k_fit": 0,
+   "loss_db": null,
+   "delivered_dbm": null,
+   "cov_confirmed": null,
+   "confirmed": false,
+   "cov_next_floor": null,
+   "floors_per_remote": 0.0,
+   "remotes_bldg": null,
+   "ant_bldg": 9,
+   "ul_cov_by_band": {
+    "B12_700": 100.0,
+    "B5_850": 100.0,
+    "B2_1900": 100.0,
+    "B66_2100": 100.0
+   },
+   "ul_cov_min": 100.0,
+   "ul_max_pl_db": {
+    "B12_700": 134.27,
+    "B5_850": 134.26,
+    "B2_1900": 135.13,
+    "B66_2100": 135.12
+   },
+   "system_nf_db": 8.0,
+   "nf_m": null,
+   "ul_ok": true,
+   "limiting": "downlink",
+   "min_channel_eirp_dbm": 14.82,
+   "channel_ok": false,
+   "max_zone_ants": 1,
+   "ants_per_port": null,
+   "ants_per_port_ok": false,
+   "remotes_on_floor": 3,
+   "nf_passes": 1
+  }
+ ],
+ "design_N": null,
+ "design_k_fit": null,
+ "design_meets_target": null,
+ "uplink": {
+  "mode": "on",
+  "sectors": 1,
+  "funneling": true,
+  "remote_nf_db": 8.0,
+  "remote_nf_db_grade": "B",
+  "remote_nf_db_ref": "SignalMax remote uplink Noise Figure <8 dB, 8.0 used (SignalMax_Fiber_DAS_User_Guide, verified 2026-11-25; worktree source scripts/pmf/ul_check.py UL_SPECS['signalmax'] and scripts/pmf/README.md; per-OEM value, brief 17 CA.3)",
+  "funneling_grade": "B",
+  "funneling_ref": "owner-approved noise funneling: every remote combined into one sector input adds its noise, 10*log10(M) (2026-11-30, scripts/pmf/ul_check.py UL_FUNNEL; switch per brief 17 CA.1, 'off' keeps the fixed system_noise_figure_db placeholder)",
+  "system_noise_figure_db_fixed": 20.0,
+  "system_noise_figure_db_fixed_grade": "E",
+  "system_noise_figure_db_fixed_ref": "estimate: DAS uplink noise figure at the base station including noise funneling from many antennas and carriers into the base-station receiver; placeholder, will be calibrated",
+  "nf_basis": "uplink.remote_nf_db + 10*log10(M) per row (brief 17 CA.2); M = max(1, ceil(row remotes_bldg / sectors)); rows whose machinery gives no confirmed split record nf_m None and keep the NF they ran with",
+  "oem": "SignalMax"
+ }
+}

@@ -902,8 +902,8 @@
     },
     "poi_aws": {
      "manufacturer": "JMA",
-     "model": "TAPOI-AWSE-F-4",
-     "description": "Active POI for AWS (marked discontinued in the design BOM; confirm the current P/N)",
+     "model": "TAPOI-AWF-F-4",
+     "description": "Active POI for AWS (AWS-3 full, 2110-2200 MHz DL, 1710-1780 MHz UL; replaces discontinued TAPOI-AWSE-F-4)",
      "jobs": 0
     },
     "esaplexer": {

@@ -1,0 +1,121 @@
+{
+ "band": "B66_2100",
+ "rsrp_offset_db": -30.8,
+ "antennas": [
+  {
+   "label": "A-11",
+   "cx": 315.0,
+   "cy": 397.0,
+   "fx": 0.1027,
+   "fy": 0.4607
+  },
+  {
+   "label": "A-14",
+   "cx": 475.8,
+   "cy": 397.0,
+   "fx": 0.3567,
+   "fy": 0.4607
+  },
+  {
+   "label": "A-13",
+   "cx": 649.0,
+   "cy": 397.0,
+   "fx": 0.6303,
+   "fy": 0.4607
+  },
+  {
+   "label": "A-12",
+   "cx": 805.0,
+   "cy": 397.0,
+   "fx": 0.8768,
+   "fy": 0.4607
+  }
+ ],
+ "fitted_offset_db": 5.91,
+ "implied_per_antenna_eirp_dbm": 5.91,
+ "implied_per_antenna_port_dbm": -0.09,
+ "antenna_gain_assumed_dbi": 6.0,
+ "model_rsrp_range_unshifted": [
+  -126.7,
+  -45.6
+ ],
+ "residual_overall": {
+  "n": 3547,
+  "mean": -0.0,
+  "median": 0.31,
+  "p90": 6.01
+ },
+ "residual_by_region": {
+  "corridor (rows 17-18)": {
+   "n": 172,
+   "mean": -3.17,
+   "median": -3.69,
+   "p90": 1.61
+  },
+  "room (non-corridor, non-core)": {
+   "n": 3040,
+   "mean": 0.46,
+   "median": 0.81,
+   "p90": 6.21
+  },
+  "core (map class)": {
+   "n": 335,
+   "mean": -2.53,
+   "median": -2.49,
+   "p90": 5.27
+  },
+  "end band within 6 m of W/E walls": {
+   "n": 769,
+   "mean": 2.22,
+   "median": 2.61,
+   "p90": 6.93
+  }
+ },
+ "residual_by_distance_5m_bins": [
+  {
+   "range_m": [
+    0.0,
+    5.0
+   ],
+   "n": 917,
+   "mean": 1.68,
+   "median": 2.41,
+   "p90": 6.85
+  },
+  {
+   "range_m": [
+    5.0,
+    10.0
+   ],
+   "n": 2476,
+   "mean": -0.4,
+   "median": -0.29,
+   "p90": 5.56
+  },
+  {
+   "range_m": [
+    10.0,
+    15.0
+   ],
+   "n": 154,
+   "mean": -3.59,
+   "median": -4.04,
+   "p90": 0.68
+  }
+ ],
+ "coverage_at_-103": {
+  "all_live_cells_cores_counted_pct": 88.47,
+  "live_minus_cores_pct": 92.72,
+  "digitized_data_cells_pct": 87.74,
+  "ibwave_stated_pct": 97.6,
+  "n_live_cells": 4025,
+  "n_core_cells": 400,
+  "n_data_cells": 3547
+ },
+ "provenance": {
+  "model": "romtool.predict.predict_floor on floor4_soup.json (0.5 m map with cores), fixed 4-antenna layout at the Part L fractions, EIRP 0 dBm per antenna, step_px 1 (one grid point per 0.5 m cell corner), RSRP = composite + rsrp_offset_db(-30.8) + the fitted offset; nothing fitted in the engine",
+  "ibwave": "ibwave_floor4_aws_bins.json (Part L digitization); the model RSRP is compared against the digitized bin centers",
+  "config_note": "zero-margin config through ROMTOOL_CONFIG (body 0, fading 0, calibration 0); drywall loss_db set to -1 as pmf.py does (iBwave table path)",
+  "script": "scripts/pmf/compare_ibwave_floor4.py"
+ }
+}

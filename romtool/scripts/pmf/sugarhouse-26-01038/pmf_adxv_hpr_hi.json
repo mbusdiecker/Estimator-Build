@@ -1,20 +1,183 @@
 {
- "oem": "adxv_hpr_hi",
+ "oem": "adxv_hpr",
  "port_dbm": 46.0,
  "ports": 1,
+ "system": "cellular",
  "cov_target": 98.0,
  "thr": -95.0,
  "off": -30.8,
  "ops": 3.0,
  "floor_height_m": 4.0,
- "riser_db_m": 0.14400000000000002,
+ "riser_db_m": 0.14710720372127445,
  "floors": 45,
- "sqft_floor": 10831,
- "nmin": 3,
+ "sqft_floor": 10827,
+ "nmin": 1,
  "nmax": 8,
  "kmax": 48,
  "res_db": 0.25,
+ "span_db": 60.0,
+ "bands": [
+  "B2_1900",
+  "B66_2100"
+ ],
+ "riser_cable": "coax_1_2in",
+ "riser_f_mhz": 2145.0,
+ "splitter_il_db": {
+  "2": 3.25,
+  "3": 4.9,
+  "4": 6.2
+ },
+ "step_px": 2,
+ "dl_gain_db": 60.0,
+ "min_sqft_per_ant": 1000.0,
+ "advance_pts": 5.0,
+ "branch_losses": {
+  "jumpers": 0,
+  "diplexers": 0
+ },
+ "parts": {
+  "antenna_id": "surecall_sc528w",
+  "branch_cable_id": "ica12_50jpl",
+  "splitter_family": "westell_cs04_07x"
+ },
+ "coverage_margin": {
+  "body_loss_db": 3.0,
+  "fast_fading_db": 3.0,
+  "calibration_db": 0.0,
+  "grade": "C",
+  "margin_ref": "Matt 2026-11-30: match iBwave. iBwave uses body loss 3 dB, fast fading 3 dB and 50% cell load, so the engine runs body 3.0 and fast fading 3.0 (margin 6 dB total). calibration_db is 0.",
+  "calibration_ref": "Withdrawn (Matt 2026-11-30): the 4.6 dB fit to the four Sugar House 26-01038 iBwave designs was made with compare_ibwave_floor4.py --power known adding antenna_gain_assumed_dbi (6.0 dBi) on top of the boxed schematic values, but the boxes are power per carrier after the antenna gain (EIRP), so every comparison that fed that fit ran 6.0 dB hot. Margin is now body 3.0 plus fast fading 3.0 per iBwave (see margin_ref). The withdrawn fit history: calibrated 2026-11-30 against four Sugar House 26-01038 iBwave designs at 4 SC-528W antennas per floor with ICA12-50JPL and Westell CS04-07x (owner confirmed): QUATRA 4000c 1 floor per CU, SignalMax 4 floors per RU (1 per port), Comba MRUc 8 floors per MRU (1 per port), ADX V LPR 2 floors per remote. With the unit mid-stack and 1/2 in riser per port, only 4.59 to 4.68 dB matched all four, so 4.6 dB; it stood in for model optimism not yet traced to a cause (free-space path loss exponent, diagonal wall undercount, SC-528W peak gain applied in every direction).",
+  "ref": "Body loss and fast fading off by default (owner, 2026-11-29). Matt gave body loss 3 dB and fast fading 5 dB, then set the reference: his Sugar House iBwave designs pass carrier AWS at 4 antennas per floor, which is accurate. With no margin the engine gives AWS 98.2% at 4 antennas (17 dBm per band) and 97.2% (16 dBm), within about 1 dB of that design; adding 3 + 5 dB would demand more than 4. So the edge values (-103, -95) are compared to the mean prediction, as in the iBwave designs. When set, the sum is added to every coverage threshold (single tier and NFPA tiers); the autoplace request key coverage_margin_db overrides the sum."
+ },
+ "engine_errors": [],
+ "wall_model": {
+  "flag": null,
+  "config_default": "p1238_plus_walls",
+  "resolved": "p1238_plus_walls",
+  "physics_fold_env_n": false,
+  "vertical_pattern": {
+   "antenna_id": "surecall_sc528w",
+   "v_bw_3db_deg": 80.0,
+   "downtilt_deg": 0.0,
+   "ref": "config vertical_pattern; antennas without v_bw_3db_deg keep the peak gain in every direction"
+  }
+ },
+ "seed": "even",
+ "remotes_per_floor": 1,
+ "rmax": 8,
+ "min_channel_dbm": null,
+ "max_ants_per_port": null,
+ "stop_rule": "target",
+ "sqft_source": "outline",
+ "design_antennas": {
+  "N": 4,
+  "delivered_dbm": 30.07,
+  "k_fit": 13,
+  "ant_xy_px": [
+   [
+    14.0,
+    16.0
+   ],
+   [
+    42.0,
+    16.0
+   ],
+   [
+    72.0,
+    16.0
+   ],
+   [
+    100.0,
+    16.0
+   ]
+  ],
+  "ul_cov_min": 100.0,
+  "system_nf_db": 11.02,
+  "nf_m": 4,
+  "ul_ok": true,
+  "limiting": "downlink"
+ },
  "rows": [
+  {
+   "N": 1,
+   "cov_at_port": 72.2,
+   "cov_by_band": {
+    "B2_1900": 79.4,
+    "B66_2100": 72.2
+   },
+   "P_min": null,
+   "P_min_at_span_floor": false,
+   "P_min_mw": null,
+   "headroom_db": null,
+   "headroom_mw": null,
+   "sqft_per_ant": 10827,
+   "area_ok": true,
+   "gain_vs_prev": null,
+   "five_pct_ok": true,
+   "k_fit": 0,
+   "loss_db": null,
+   "delivered_dbm": null,
+   "cov_confirmed": null,
+   "confirmed": false,
+   "cov_next_floor": null,
+   "floors_per_remote": 0,
+   "remotes_bldg": null,
+   "ant_bldg": 45,
+   "ul_cov_by_band": {
+    "B2_1900": 100.0,
+    "B66_2100": 100.0
+   },
+   "ul_cov_min": 100.0,
+   "ul_max_pl_db": {
+    "B2_1900": 137.13,
+    "B66_2100": 137.12
+   },
+   "system_nf_db": 5.0,
+   "nf_m": null,
+   "ul_ok": true,
+   "limiting": "downlink",
+   "nf_passes": 1
+  },
+  {
+   "N": 2,
+   "cov_at_port": 99.4,
+   "cov_by_band": {
+    "B2_1900": 100.0,
+    "B66_2100": 99.4
+   },
+   "P_min": 43.19,
+   "P_min_at_span_floor": false,
+   "P_min_mw": 20844.91,
+   "headroom_db": 2.81,
+   "headroom_mw": 18965.81,
+   "sqft_per_ant": 5414,
+   "area_ok": true,
+   "gain_vs_prev": 27.2,
+   "five_pct_ok": true,
+   "k_fit": 1,
+   "loss_db": 0.0,
+   "delivered_dbm": 46.0,
+   "cov_confirmed": 99.4,
+   "confirmed": true,
+   "cov_next_floor": 97.4,
+   "floors_per_remote": 1,
+   "remotes_bldg": 45,
+   "ant_bldg": 90,
+   "ul_cov_by_band": {
+    "B2_1900": 100.0,
+    "B66_2100": 100.0
+   },
+   "ul_cov_min": 100.0,
+   "ul_max_pl_db": {
+    "B2_1900": 115.48,
+    "B66_2100": 115.37
+   },
+   "system_nf_db": 21.53,
+   "nf_m": 45,
+   "ul_ok": true,
+   "limiting": "downlink",
+   "nf_passes": 2
+  },
   {
    "N": 3,
    "cov_at_port": 100.0,
@@ -22,23 +185,38 @@
     "B2_1900": 100.0,
     "B66_2100": 100.0
    },
-   "P_min": 25.43,
-   "P_min_mw": 349.14,
-   "headroom_db": 20.57,
-   "headroom_mw": 39461.58,
-   "sqft_per_ant": 3610,
+   "P_min": 32.17,
+   "P_min_at_span_floor": false,
+   "P_min_mw": 1648.16,
+   "headroom_db": 13.83,
+   "headroom_mw": 38162.55,
+   "sqft_per_ant": 3609,
    "area_ok": true,
-   "gain_vs_prev": null,
-   "five_pct_ok": true,
-   "k_fit": 23,
-   "loss_db": 20.45,
-   "delivered_dbm": 25.55,
-   "cov_confirmed": 98.2,
+   "gain_vs_prev": 0.6,
+   "five_pct_ok": false,
+   "k_fit": 9,
+   "loss_db": 12.15,
+   "delivered_dbm": 33.85,
+   "cov_confirmed": 99.4,
    "confirmed": true,
-   "cov_next_floor": 97.0,
-   "floors_per_remote": 23,
-   "remotes_bldg": 2,
-   "ant_bldg": 135
+   "cov_next_floor": 97.8,
+   "floors_per_remote": 9,
+   "remotes_bldg": 5,
+   "ant_bldg": 135,
+   "ul_cov_by_band": {
+    "B2_1900": 100.0,
+    "B66_2100": 100.0
+   },
+   "ul_cov_min": 100.0,
+   "ul_max_pl_db": {
+    "B2_1900": 122.88,
+    "B66_2100": 122.74
+   },
+   "system_nf_db": 11.99,
+   "nf_m": 5,
+   "ul_ok": true,
+   "limiting": "downlink",
+   "nf_passes": 2
   },
   {
    "N": 4,
@@ -47,23 +225,38 @@
     "B2_1900": 100.0,
     "B66_2100": 100.0
    },
-   "P_min": 23.68,
-   "P_min_mw": 233.35,
-   "headroom_db": 22.32,
-   "headroom_mw": 39577.37,
-   "sqft_per_ant": 2708,
+   "P_min": 29.59,
+   "P_min_at_span_floor": false,
+   "P_min_mw": 909.91,
+   "headroom_db": 16.41,
+   "headroom_mw": 38900.8,
+   "sqft_per_ant": 2707,
    "area_ok": true,
    "gain_vs_prev": 0.0,
    "five_pct_ok": false,
-   "k_fit": 27,
-   "loss_db": 22.3,
-   "delivered_dbm": 23.7,
-   "cov_confirmed": 98.2,
+   "k_fit": 13,
+   "loss_db": 15.93,
+   "delivered_dbm": 30.07,
+   "cov_confirmed": 98.6,
    "confirmed": true,
-   "cov_next_floor": 97.2,
-   "floors_per_remote": 27,
-   "remotes_bldg": 2,
-   "ant_bldg": 180
+   "cov_next_floor": 98.1,
+   "floors_per_remote": 13,
+   "remotes_bldg": 4,
+   "ant_bldg": 180,
+   "ul_cov_by_band": {
+    "B2_1900": 100.0,
+    "B66_2100": 100.0
+   },
+   "ul_cov_min": 100.0,
+   "ul_max_pl_db": {
+    "B2_1900": 122.27,
+    "B66_2100": 122.12
+   },
+   "system_nf_db": 11.02,
+   "nf_m": 4,
+   "ul_ok": true,
+   "limiting": "downlink",
+   "nf_passes": 2
   },
   {
    "N": 5,
@@ -72,23 +265,38 @@
     "B2_1900": 100.0,
     "B66_2100": 100.0
    },
-   "P_min": 23.5,
-   "P_min_mw": 223.87,
-   "headroom_db": 22.5,
-   "headroom_mw": 39586.84,
-   "sqft_per_ant": 2166,
+   "P_min": 31.7,
+   "P_min_at_span_floor": false,
+   "P_min_mw": 1479.11,
+   "headroom_db": 14.3,
+   "headroom_mw": 38331.61,
+   "sqft_per_ant": 2165,
    "area_ok": true,
    "gain_vs_prev": 0.0,
    "five_pct_ok": false,
-   "k_fit": 27,
-   "loss_db": 22.3,
-   "delivered_dbm": 23.7,
-   "cov_confirmed": 98.5,
+   "k_fit": 11,
+   "loss_db": 14.04,
+   "delivered_dbm": 31.96,
+   "cov_confirmed": 98.3,
    "confirmed": true,
-   "cov_next_floor": 97.3,
-   "floors_per_remote": 27,
-   "remotes_bldg": 2,
-   "ant_bldg": 225
+   "cov_next_floor": 97.8,
+   "floors_per_remote": 11,
+   "remotes_bldg": 5,
+   "ant_bldg": 225,
+   "ul_cov_by_band": {
+    "B2_1900": 100.0,
+    "B66_2100": 100.0
+   },
+   "ul_cov_min": 100.0,
+   "ul_max_pl_db": {
+    "B2_1900": 118.68,
+    "B66_2100": 118.54
+   },
+   "system_nf_db": 11.99,
+   "nf_m": 5,
+   "ul_ok": true,
+   "limiting": "downlink",
+   "nf_passes": 2
   },
   {
    "N": 6,
@@ -97,23 +305,38 @@
     "B2_1900": 100.0,
     "B66_2100": 100.0
    },
-   "P_min": 22.8,
-   "P_min_mw": 190.55,
-   "headroom_db": 23.2,
-   "headroom_mw": 39620.17,
+   "P_min": 29.83,
+   "P_min_at_span_floor": false,
+   "P_min_mw": 961.61,
+   "headroom_db": 16.17,
+   "headroom_mw": 38849.1,
    "sqft_per_ant": 1805,
    "area_ok": true,
    "gain_vs_prev": 0.0,
    "five_pct_ok": false,
-   "k_fit": 29,
-   "loss_db": 23.19,
-   "delivered_dbm": 22.81,
+   "k_fit": 13,
+   "loss_db": 15.93,
+   "delivered_dbm": 30.07,
    "cov_confirmed": 98.3,
    "confirmed": true,
-   "cov_next_floor": 96.5,
-   "floors_per_remote": 29,
-   "remotes_bldg": 2,
-   "ant_bldg": 270
+   "cov_next_floor": 97.5,
+   "floors_per_remote": 13,
+   "remotes_bldg": 4,
+   "ant_bldg": 270,
+   "ul_cov_by_band": {
+    "B2_1900": 100.0,
+    "B66_2100": 100.0
+   },
+   "ul_cov_min": 100.0,
+   "ul_max_pl_db": {
+    "B2_1900": 120.12,
+    "B66_2100": 119.99
+   },
+   "system_nf_db": 11.02,
+   "nf_m": 4,
+   "ul_ok": true,
+   "limiting": "downlink",
+   "nf_passes": 2
   },
   {
    "N": 7,
@@ -122,23 +345,38 @@
     "B2_1900": 100.0,
     "B66_2100": 100.0
    },
-   "P_min": 24.03,
-   "P_min_mw": 252.93,
-   "headroom_db": 21.97,
-   "headroom_mw": 39557.79,
+   "P_min": 29.12,
+   "P_min_at_span_floor": false,
+   "P_min_mw": 816.58,
+   "headroom_db": 16.88,
+   "headroom_mw": 38994.13,
    "sqft_per_ant": 1547,
    "area_ok": true,
    "gain_vs_prev": 0.0,
    "five_pct_ok": false,
-   "k_fit": 25,
-   "loss_db": 21.39,
-   "delivered_dbm": 24.61,
-   "cov_confirmed": 98.7,
+   "k_fit": 15,
+   "loss_db": 16.52,
+   "delivered_dbm": 29.48,
+   "cov_confirmed": 98.4,
    "confirmed": true,
-   "cov_next_floor": 97.8,
-   "floors_per_remote": 25,
-   "remotes_bldg": 2,
-   "ant_bldg": 315
+   "cov_next_floor": 98.0,
+   "floors_per_remote": 15,
+   "remotes_bldg": 3,
+   "ant_bldg": 315,
+   "ul_cov_by_band": {
+    "B2_1900": 100.0,
+    "B66_2100": 100.0
+   },
+   "ul_cov_min": 100.0,
+   "ul_max_pl_db": {
+    "B2_1900": 119.6,
+    "B66_2100": 119.45
+   },
+   "system_nf_db": 9.77,
+   "nf_m": 3,
+   "ul_ok": true,
+   "limiting": "downlink",
+   "nf_passes": 2
   },
   {
    "N": 8,
@@ -147,25 +385,56 @@
     "B2_1900": 100.0,
     "B66_2100": 100.0
    },
-   "P_min": 23.68,
-   "P_min_mw": 233.35,
-   "headroom_db": 22.32,
-   "headroom_mw": 39577.37,
-   "sqft_per_ant": 1354,
+   "P_min": 29.36,
+   "P_min_at_span_floor": false,
+   "P_min_mw": 862.98,
+   "headroom_db": 16.64,
+   "headroom_mw": 38947.74,
+   "sqft_per_ant": 1353,
    "area_ok": true,
    "gain_vs_prev": 0.0,
    "five_pct_ok": false,
-   "k_fit": 27,
-   "loss_db": 22.3,
-   "delivered_dbm": 23.7,
-   "cov_confirmed": 98.2,
+   "k_fit": 15,
+   "loss_db": 16.52,
+   "delivered_dbm": 29.48,
+   "cov_confirmed": 98.3,
    "confirmed": true,
-   "cov_next_floor": 96.9,
-   "floors_per_remote": 27,
-   "remotes_bldg": 2,
-   "ant_bldg": 360
+   "cov_next_floor": 97.5,
+   "floors_per_remote": 15,
+   "remotes_bldg": 3,
+   "ant_bldg": 360,
+   "ul_cov_by_band": {
+    "B2_1900": 100.0,
+    "B66_2100": 100.0
+   },
+   "ul_cov_min": 100.0,
+   "ul_max_pl_db": {
+    "B2_1900": 119.99,
+    "B66_2100": 119.86
+   },
+   "system_nf_db": 9.77,
+   "nf_m": 3,
+   "ul_ok": true,
+   "limiting": "downlink",
+   "nf_passes": 1
   }
  ],
  "design_N": 4,
- "design_k_fit": 27
+ "design_k_fit": 13,
+ "design_meets_target": true,
+ "uplink": {
+  "mode": "on",
+  "sectors": 1,
+  "funneling": true,
+  "remote_nf_db": 5.0,
+  "remote_nf_db_grade": "B",
+  "remote_nf_db_ref": "scripts/pmf/ul_check.py UL_SPECS['adxv_hpr']['nf'] (per OEM, verified 2026-11-25): ADX V Series Gain table: UL -20..+10 dB END-TO-END (head end included), NF 5 dB at max gain; plus SDRC donor front end (owner-provided 11-25: UL gain 57/62/70/71 dB for 700/850/PCS/AWS, matching its DL max gains, composite UL out +22 dBm)",
+  "funneling_grade": "B",
+  "funneling_ref": "owner-approved noise funneling: every remote combined into one sector input adds its noise, 10*log10(M) (2026-11-30, scripts/pmf/ul_check.py UL_FUNNEL; switch per brief 17 CA.1, 'off' keeps the fixed system_noise_figure_db placeholder). Read by scripts/pmf/pmf.py with --uplink on. The remote's own noise figure (remote_nf_db) is per OEM and is not set here: pmf.py takes it from scripts/pmf/ul_check.py UL_SPECS[oem]['nf'] unless a run config sets uplink.remote_nf_db.",
+  "system_noise_figure_db_fixed": 20.0,
+  "system_noise_figure_db_fixed_grade": "E",
+  "system_noise_figure_db_fixed_ref": "estimate: DAS uplink noise figure at the base station including noise funneling from many antennas and carriers into the base-station receiver; placeholder, will be calibrated",
+  "nf_basis": "uplink.remote_nf_db + 10*log10(M) per row (brief 17 CA.2); M = max(1, ceil(row remotes_bldg / sectors)); rows whose machinery gives no confirmed split record nf_m None and keep the NF they ran with",
+  "oem": "adxv_hpr"
+ }
 }

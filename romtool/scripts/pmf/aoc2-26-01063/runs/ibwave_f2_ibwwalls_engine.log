@@ -1,0 +1,13 @@
+engine grid 293 x 164, in-outline points 30536
+SureCall port power 16.00 dBm (key 'port_dbm' in the live run file)
+[reflgain_on] margin 6.00 dB, band freq 2145.0, reflection_gain_enabled True
+[reflgain_on] predicting L02 band B66_2100 with 12 fixed antennas at step_px 1 ...
+[reflgain_on] shares: {"-60": 0.15, "-65": 0.48, "-70": 1.48, "-75": 4.58, "-80": 14.41, "-85": 50.98, "-90": 84.92, "-95": 95.77, "-100": 99.01, "-103": 99.72, "-110": 100.0}
+[reflgain_on] average: -85.04 dBm (dB mean), -78.23 dBm (mW mean)
+[reflgain_on] A-11 alone at 9.979 dBm: coverage at -103 (step4) 37.72 pct
+[reflgain_off] margin 6.00 dB, band freq 2145.0, reflection_gain_enabled False
+[reflgain_off] predicting L02 band B66_2100 with 12 fixed antennas at step_px 1 ...
+[reflgain_off] shares: {"-60": 0.13, "-65": 0.43, "-70": 1.33, "-75": 4.15, "-80": 12.94, "-85": 46.09, "-90": 79.91, "-95": 92.76, "-100": 97.96, "-103": 98.97, "-110": 99.9}
+[reflgain_off] average: -85.88 dBm (dB mean), -78.68 dBm (mW mean)
+[reflgain_off] A-11 alone at 9.979 dBm: coverage at -103 (step4) 35.77 pct
+wrote C:\Users\MattBusdiecker\Documents\AI Automations\Estimator-Build-physics-ul\romtool\scripts\pmf\aoc2-26-01063\runs\ibwave_f2_ibwwalls_engine_map.json

@@ -1,0 +1,33 @@
+{
+ "basis": "fit-m95: the 14 pmf runs rerun at --cov 95 against fit-m95/floor4_soup.json with the zero-margin fit config (ROMTOOL_CONFIG, brief 3 Part K scratch copy); fit_margin.py scanned each OEM on a 0.05 dB grid from 0 to 10 dB; adxv_hpr excluded per brief 4 Part N (no iBwave design, not a fit target)",
+ "note": "the combined fit_margin run exited before writing its --out JSON (the first background run died during comba_mruc without a traceback; the scan was recovered by separate per-OEM processes), so this file records the windows from the printed per-OEM lines; they are deterministic outputs of fit_margin.py",
+ "runs": {
+  "engine": "zero margin (body 0, fading 0, calibration 0)",
+  "coverage_target_pct": 95.0,
+  "thr_dbm": -103.0,
+  "span_db": 60.0
+ },
+ "windows": {
+  "q4000c": {"target_fpu": 1, "windows": [[0.0, 0.9]], "fpu_at_0": 1, "design_at_0": 4, "fpu_at_10": 0, "design_at_10": null},
+  "signalmax": {"target_fpu": 4, "windows": [[0.0, 0.95]], "fpu_at_0": 4, "design_at_0": 4, "fpu_at_10": 0, "design_at_10": null},
+  "surecall_5xmax": {"target_fpu": 1, "windows": [[0.0, 0.9]], "fpu_at_0": 1, "design_at_0": 4, "fpu_at_10": 0, "design_at_10": null},
+  "adxv_mpr": {"target_fpu": 6, "windows": [[2.95, 4.2]], "fpu_at_0": 11, "design_at_0": 4, "fpu_at_10": 2, "design_at_10": 4},
+  "adxv_lpr": {"target_fpu": 2, "windows": [[0.0, 1.3]], "fpu_at_0": 2, "design_at_0": 4, "fpu_at_10": 0, "design_at_10": null},
+  "adxv_hpr": {"target_fpu": null, "windows": null, "note": "excluded by brief 4 Part N"},
+  "comba_mruc": {"target_fpu": 8, "windows": [], "fpu_at_0": 7, "design_at_0": 4, "fpu_at_10": 0, "design_at_10": null,
+     "closest": {"margin": 0.0, "fpu": 7, "design": 4, "floors_short": 1}},
+  "jma_t19awe": {"target_fpu": 12, "windows": [[7.25, 8.5]], "fpu_at_0": 27, "design_at_0": 4, "fpu_at_10": 9, "design_at_10": 4},
+  "sdrc_only": {"target_fpu": 3, "windows": [[0.0, 0.3]], "fpu_at_0": 3, "design_at_0": 4, "fpu_at_10": 0, "design_at_10": null}
+ },
+ "most_match": {
+  "best_count": 5,
+  "tied_range_db": [0.0, 0.3],
+  "mid_db": 0.15,
+  "matched_at_mid": ["q4000c", "signalmax", "surecall_5xmax", "adxv_lpr", "sdrc_only"],
+  "misses_at_mid": {
+   "adxv_mpr": {"fpu_at_mid": 11, "target": 6, "floors_over": 5},
+   "comba_mruc": {"note": "no margin in 0..10 gives the target; closest m 0.00 fpu 7 vs 8, 1 floor short"},
+   "jma_t19awe": {"fpu_at_mid": 27, "target": 12, "floors_over": 15}
+  }
+ }
+}

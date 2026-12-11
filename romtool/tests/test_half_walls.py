@@ -83,7 +83,7 @@ def test_predict_half_wall_by_hand():
     x = 105 px (ray at 1.62 m there) like a full wall, and clears the point
     at x = 150 px (ray at 2.33 m), which is one wall loss stronger."""
     from romtool.config import load_config
-    from romtool.physics import scale_wall_loss_db
+    from romtool.physics import material_wall_loss_db_cal
     from romtool.predict import predict_floor
     from test_autoplace import _one_antenna_model
 
@@ -97,8 +97,9 @@ def test_predict_half_wall_by_hand():
     half = predict_floor(_one_antenna_model(walls=[dict(wall, height_m=2.0)]),
                          cfg, "f1", "B2_1900", step_px=1)["values_dbm"]
     f = next(b["freq_mhz"] for b in cfg["bands"] if b["id"] == "B2_1900")
-    wall_db = scale_wall_loss_db(cfg["wall_materials"]["drywall"]["loss_db"], f,
-                                 cfg["wall_loss_ref_mhz"])
+    # the engine prices drywall from the iBwave material table plus the calibration
+    # offset (Matt 2026-12-01: offset 0.0), not from loss_db scaling
+    wall_db = material_wall_loss_db_cal("drywall", cfg["wall_materials"]["drywall"], f, cfg)
     assert half[105] == pytest.approx(full[105], abs=0.01)
     assert half[150] - full[150] == pytest.approx(wall_db, abs=0.11)
     assert half[50] == pytest.approx(full[50], abs=0.01)  # in front of the wall

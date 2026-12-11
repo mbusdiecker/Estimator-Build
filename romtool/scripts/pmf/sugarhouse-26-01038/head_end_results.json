@@ -339,7 +339,7 @@
    "covered_floors": 8
   },
   "adxv_hpr": {
-   "architecture": "Head-end DAS, head end ONLY per sector, sized to the ROM tool RU count (5 HPR remote units): POIs per band per carrier, the 8x8 DL/UL channel combiner pair, optic donor units at one strand per RU; the remote side is the ROM tool's design (remote_basis)",
+   "architecture": "Head-end DAS, head end ONLY per sector, sized to the ROM tool RU count (4 HPR remote units): POIs per band per carrier, the 8x8 DL/UL channel combiner pair, optic donor units at one strand per RU; the remote side is the ROM tool's design (remote_basis)",
    "items": [
     {
      "part": "ADXV-H-NMS-AC",
@@ -400,7 +400,7 @@
     {
      "part": "ADXV-H-ODU-4-X",
      "label": "4-port optic donor unit, one strand per remote unit, <=5 dBo; sized to the ROM tool RU count",
-     "qty": 2,
+     "qty": 1,
      "role": "head end",
      "unit_price": null,
      "source": "ADXV Series datasheet; reference BOMs size 1 ODU-4(-X) per up to 4 RUs"
@@ -455,8 +455,8 @@
     }
    ],
    "constraints": [
-    "NMS slots: 3 POI-P + 3 POI-A + 1 POI-7L + 1 POI-S8C + 2 ODU-4-X + 2 CHC-88-X = 12 of the 12 standard modules; per-carrier low-band POIs beyond these would need an ADXV-H-RACK (2 ODU/CHC slots each, up to 8 racks)",
-    "Head end sizing rule: optic donor units = ceil(RUs / 4); 5 RUs -> 2 ODU-4-X",
+    "NMS slots: 3 POI-P + 3 POI-A + 1 POI-7L + 1 POI-S8C + 1 ODU-4-X + 2 CHC-88-X = 11 of the 12 standard modules; per-carrier low-band POIs beyond these would need an ADXV-H-RACK (2 ODU/CHC slots each, up to 8 racks)",
+    "Head end sizing rule: optic donor units = ceil(RUs / 4); 4 RUs -> 1 ODU-4-X",
     "The ADRF chain is not Part 20 sector-capped: parts are listed per sector and scale by the sector_count parameter (1 here)"
    ],
    "open_items": [],
@@ -464,10 +464,10 @@
    "sector_count": 1,
    "remote_basis": {
     "source": "ROM tool remote design (stack_results.json)",
-    "remote_units": 5,
+    "remote_units": 4,
     "note": "per the ADRF ROM precedent, each high-power remote site is one ADXV-HPR-CHA + HPR-PSU-AC + HPR-ORU(-X) optical remote unit + the band module set (HPR-437F/46A/46P class, one per band family per carrier) + one ADXV-R-CHC-U universal channel combiner; the ROM tool owns the site count"
    },
-   "covered_floors": 5
+   "covered_floors": 4
   },
   "adxv_lpr": {
    "architecture": "Fiber-to-the-edge DAS, head end ONLY per sector, sized to the ROM tool primary count (23 LPR sites): optic donor units at 4 primaries per card, the SDRC front end, POIs per carrier in non-DFE mode; the primary/secondary pairs are the ROM tool's design (remote_basis)",
@@ -675,7 +675,7 @@
    "covered_floors": 6
   },
   "jma_t19awe": {
-   "architecture": "5X Max donor host feeding a JMA TEKO transport, head end ONLY per sector, sized to the ROM tool remote count (5 T19AWE links): sub-rack with supervision and power, the 4-way MU optical transport cards, POIs per band, SMR700 esaplexer and the server-side hybrid coupler; the T19AWE remotes are the ROM tool's design (remote_basis)",
+   "architecture": "5X Max donor host feeding a JMA TEKO transport, head end ONLY per sector, sized to the ROM tool remote count (4 T19AWE links): sub-rack with supervision and power, the 4-way MU optical transport cards, POIs per band, SMR700 esaplexer and the server-side hybrid coupler; the T19AWE remotes are the ROM tool's design (remote_basis)",
    "items": [
     {
      "part": "5x Max Outside",
@@ -728,12 +728,12 @@
      "variant": "per band"
     },
     {
-     "part": "TAPOI-AWSE-F-4",
-     "label": "Active POI for AWS (the design P/N is marked discontinued; confirm the current P/N)",
+     "part": "TAPOI-AWF-F-4",
+     "label": "Active POI for AWS (AWS-3 full, 2110-2200 MHz DL, 1710-1780 MHz UL; replaces discontinued TAPOI-AWSE-F-4)",
      "qty": 1,
      "role": "head end",
      "unit_price": null,
-     "source": "iBwave comparison BOM 11-18/19 (P. DelPizzo)",
+     "source": "iBwave comparison BOM 11-18/19 (P. DelPizzo); JMA TEKO Master Unit Components US-23 p.3",
      "variant": "per band"
     },
     {
@@ -771,7 +771,7 @@
     {
      "part": "TTRU4W-S-M",
      "label": "4-way MU optical transmitter/receiver module for the transport (380-2700 MHz), one card per up to 4 remote links, WDM single strand; sized to the ROM tool remote count",
-     "qty": 2,
+     "qty": 1,
      "role": "head end",
      "unit_price": null,
      "source": "iBwave comparison BOM 11-18/19 (P. DelPizzo)"
@@ -799,17 +799,15 @@
     "T19AWE optical: WDM over single strand, <=10 dBo link budget, AGC holds RF gain constant across the span; the T19AWE optical uplink output of 6 dBm is the 1550 nm light level (fiber link spec, not an RF UL cap)",
     "Uplink: the +10 dBm POI output is the owner's assumption pending written T19AWE figures"
    ],
-   "open_items": [
-    "TAPOI-AWSE-F-4 is marked Discontinued in the design BOM: confirm the current AWS POI part number with JMA"
-   ],
+   "open_items": [],
    "sources": [],
    "sector_count": 1,
    "remote_basis": {
     "source": "ROM tool remote design (stack_results.json)",
-    "remotes": 5,
+    "remotes": 4,
     "note": "each remote link is a JMA T19AWE (the the design reports' P/N T19AWE19AWEWWAT: RU 2-band PCS1900/AWS3 MIMO, 40 W, AC powered); the ROM tool owns the link count, this kit sizes the head end to it"
    },
-   "covered_floors": 5
+   "covered_floors": 4
   },
   "sdrc_only": {
    "architecture": "Front-end-only mid-power DAS, one system per building sized for the carrier ask: the SDRC front end (per-carrier modules in BDA/DFE mode with donor and server channel combiners), the server-side hybrid coupler, and the donor side; server distribution follows the design",

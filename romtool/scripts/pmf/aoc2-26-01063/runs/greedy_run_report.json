@@ -1,0 +1,18 @@
+{
+ "ok": false,
+ "rc": 1,
+ "duration_s": 2703.6,
+ "stopped_over_45min": true,
+ "peak_working_set_bytes": 143302656,
+ "peak_working_set_mb": 136.7,
+ "orphan_pmf_pids_after_exit": [],
+ "design": [
+  null,
+  null
+ ],
+ "n_rows": 0,
+ "greedy_build_n_antennas": null,
+ "greedy_build_stop_rule": null,
+ "out": "C:\\Users\\MattBusdiecker\\Documents\\AI Automations\\Estimator-Build-physics-ul\\romtool\\scripts\\pmf\\aoc2-26-01063\\runs\\pmf_signalmax_f2_greedy.json",
+ "log": "C:\\Users\\MattBusdiecker\\Documents\\AI Automations\\Estimator-Build-physics-ul\\romtool\\scripts\\pmf\\aoc2-26-01063\\runs\\pmf_signalmax_f2_greedy.log"
+}

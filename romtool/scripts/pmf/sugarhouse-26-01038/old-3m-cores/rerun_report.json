@@ -1,0 +1,217 @@
+{
+ "tag": "old-3m-cores",
+ "floor": "floor4_soup.json",
+ "outdir": ".",
+ "runs": {
+  "5xmax": {
+   "rc": 0,
+   "ok": true,
+   "status": "missing",
+   "design": [
+    null,
+    null
+   ],
+   "old_design": [
+    null,
+    null
+   ],
+   "rows": 8,
+   "p_min_not_at_span_floor": true
+  },
+  "q4000c": {
+   "rc": 0,
+   "ok": true,
+   "status": "missing",
+   "design": [
+    null,
+    null
+   ],
+   "old_design": [
+    null,
+    null
+   ],
+   "rows": 8,
+   "p_min_not_at_span_floor": true
+  },
+  "adxv_high37": {
+   "rc": 0,
+   "ok": true,
+   "status": "missing",
+   "design": [
+    4,
+    1
+   ],
+   "old_design": [
+    null,
+    null
+   ],
+   "rows": 8,
+   "p_min_not_at_span_floor": true
+  },
+  "adxv_hpr_hi": {
+   "rc": 0,
+   "ok": true,
+   "status": "missing",
+   "design": [
+    4,
+    5
+   ],
+   "old_design": [
+    null,
+    null
+   ],
+   "rows": 8,
+   "p_min_not_at_span_floor": true
+  },
+  "adxv_hpr_lo": {
+   "rc": 0,
+   "ok": true,
+   "status": "missing",
+   "design": [
+    3,
+    48
+   ],
+   "old_design": [
+    3,
+    31
+   ],
+   "rows": 8,
+   "p_min_not_at_span_floor": true
+  },
+  "adxv_low33": {
+   "rc": 0,
+   "ok": true,
+   "status": "missing",
+   "design": [
+    4,
+    24
+   ],
+   "old_design": [
+    3,
+    9
+   ],
+   "rows": 8,
+   "p_min_not_at_span_floor": true
+  },
+  "adxv_lpr_hi": {
+   "rc": 0,
+   "ok": true,
+   "status": "missing",
+   "design": [
+    null,
+    null
+   ],
+   "old_design": [
+    null,
+    null
+   ],
+   "rows": 8,
+   "p_min_not_at_span_floor": true
+  },
+  "adxv_lpr_lo": {
+   "rc": 0,
+   "ok": true,
+   "status": "missing",
+   "design": [
+    4,
+    7
+   ],
+   "old_design": [
+    3,
+    1
+   ],
+   "rows": 8,
+   "p_min_not_at_span_floor": true
+  },
+  "adxv_mid33": {
+   "rc": 0,
+   "ok": true,
+   "status": "missing",
+   "design": [
+    4,
+    2
+   ],
+   "old_design": [
+    null,
+    null
+   ],
+   "rows": 8,
+   "p_min_not_at_span_floor": true
+  },
+  "adxv_mid37": {
+   "rc": 0,
+   "ok": true,
+   "status": "missing",
+   "design": [
+    4,
+    4
+   ],
+   "old_design": [
+    null,
+    null
+   ],
+   "rows": 8,
+   "p_min_not_at_span_floor": true
+  },
+  "comba_mruc": {
+   "rc": 0,
+   "ok": true,
+   "status": "missing",
+   "design": [
+    null,
+    null
+   ],
+   "old_design": [
+    null,
+    null
+   ],
+   "rows": 8,
+   "p_min_not_at_span_floor": true
+  },
+  "jma_t19awe": {
+   "rc": 0,
+   "ok": true,
+   "status": "missing",
+   "design": [
+    4,
+    5
+   ],
+   "old_design": [
+    null,
+    null
+   ],
+   "rows": 8,
+   "p_min_not_at_span_floor": true
+  },
+  "sdrc_only": {
+   "rc": 0,
+   "ok": true,
+   "status": "missing",
+   "design": [
+    null,
+    null
+   ],
+   "old_design": [
+    null,
+    null
+   ],
+   "rows": 8,
+   "p_min_not_at_span_floor": true
+  },
+  "signalmax": {
+   "rc": 0,
+   "ok": true,
+   "status": "missing",
+   "design": [
+    null,
+    null
+   ],
+   "old_design": [
+    null,
+    null
+   ],
+   "rows": 8,
+   "p_min_not_at_span_floor": true
+  }
+ }
+}

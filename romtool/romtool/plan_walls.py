@@ -53,6 +53,7 @@ Deterministic: no randomness (the ray fan of wall_density is fixed).
 import argparse
 import json
 import math
+import re
 import sys
 
 from .clutter_map import build_clutter_map
@@ -224,11 +225,27 @@ def walls_from_dxf(path, layer_filter=None):
     }
 
 
+def _dash_solid(value):
+    """True when a `page.get_drawings()` "dashes" string is a solid stroke:
+    None, empty, or a dash pattern whose array is empty ("[] 0"). Any non
+    empty dash array (dashed, dash-dot, dotted) is False."""
+    if not value:
+        return True
+    v = str(value).strip()
+    if v in ("None", ""):
+        return True
+    if not v.startswith("["):
+        return False
+    end = v.find("]")
+    return (v[1:end] if end > 0 else v[1:]).strip() == ""
+
+
 def walls_from_pdf(path, page=1, min_len_pt=2.0, raster=None, raster_dpi=180,
-                   image_frac=0.25, raster_opts=None):
+                   image_frac=0.25, raster_opts=None, drop_dash=True,
+                   drop_fill_rects=False, parse_content="never"):
     """Wall line work from one page of a PDF plan, in PDF points (1/72 in).
 
-    Two paths, reported in the result as `path_used`:
+    Three paths, reported in the result as `path_used`:
 
     - "vector": straight strokes and the four sides of drawn rectangles from
       PyMuPDF `page.get_drawings()`. Drops: curves, strokes shorter than
@@ -237,6 +254,14 @@ def walls_from_pdf(path, page=1, min_len_pt=2.0, raster=None, raster_dpi=180,
       line work AND no placed image covers at least `image_frac` (0.25) of
       the page — a full-page picture under a few stray vectors means the
       plan itself is a raster, not vector line work.
+    - "vector_content": parse_content="always" runs the same filters over the
+      page's own content stream (`walls_from_pdf_content`), which sees path
+      geometry that get_drawings() can drop on complex sheets (CAD exports
+      whose later blocks are invisible to the drawing extractor), and merges
+      the two sets. Fill-only geometry (white mask boxes, poché fills) drops
+      with drop_fill_rects (counted as fill_rect_dropped either way), and
+      non-solid dash patterns drop with drop_dash (dashed / dash-dot /
+      dotted line work, counted as dash_dropped).
     - "raster": `raster="force"`, or the fallback when the vector path finds
       nothing usable or a large image sits on the page. The page renders
       gray at `raster_dpi` (default 180; keeps hairlines wider than 2 px)
@@ -250,7 +275,8 @@ def walls_from_pdf(path, page=1, min_len_pt=2.0, raster=None, raster_dpi=180,
     real scale is known. Returns {"segments", "bbox", "page", "pages",
     "width_pt", "height_pt", "drawings", "path_used", "image_frac",
     "raster" (raster result + dpi/zoom, when used), "n_raw", "reason",
-    "warnings", "source"}.
+    "warnings", "source"}. With parse_content="always" the result also
+    carries "content" = the walls_from_pdf_content report.
     """
     try:
         import pymupdf
@@ -278,21 +304,45 @@ def walls_from_pdf(path, page=1, min_len_pt=2.0, raster=None, raster_dpi=180,
                    for x0, y0, x1, y1 in text_boxes)
 
     segs, curves = [], 0
+    n_dash = 0
+    n_fillgeom = 0
     paths = pg.get_drawings()
     for d in paths:
+        solid = _dash_solid(d.get("dashes"))
+        fill_only = d.get("type") == "f"
         for item in d.get("items", []):
             op = item[0]
+            if not solid and drop_dash:
+                if op == "l":
+                    n_dash += 1
+                elif op == "re":
+                    n_dash += 4
+                elif op == "c" or op == "v" or op == "y":
+                    n_dash += 1
+                    curves += 1
+                else:
+                    n_dash += 1
+                continue
             if op == "l":                                 # straight stroke
+                if fill_only:
+                    n_fillgeom += 1                       # fill-only line work
+                    continue
                 p, q = item[1], item[2]
                 segs.append([p.x, p.y, q.x, q.y])
             elif op == "re":                              # rectangle path
+                if fill_only and drop_fill_rects:
+                    n_fillgeom += 4
+                    continue
                 r = item[1]
                 segs.extend([[r.x0, r.y0, r.x1, r.y0],
                              [r.x1, r.y0, r.x1, r.y1],
                              [r.x1, r.y1, r.x0, r.y1],
                              [r.x0, r.y1, r.x0, r.y0]])
             else:
-                curves += 1
+                if fill_only:
+                    n_fillgeom += 1
+                else:
+                    curves += 1
     kept, n_text, n_short = [], 0, 0
     for s in segs:
         s = _ordered(s)
@@ -320,7 +370,25 @@ def walls_from_pdf(path, page=1, min_len_pt=2.0, raster=None, raster_dpi=180,
     want_raster = (raster is True) or (
         raster is None and (not kept or image_frac_out >= float(image_frac)))
 
+    content = None
+    n_content_only = 0
+    if parse_content == "always":
+        try:
+            content = walls_from_pdf_content(path, page=page, min_len_pt=min_len_pt,
+                                             pg=pg)
+        except PlanWallsError as exc:
+            content = {"reason": str(exc), "segments": []}
+        csegs = content.get("segments") or []
+        if csegs:
+            have = {(round(s[0], 3), round(s[1], 3), round(s[2], 3), round(s[3], 3))
+                    for s in kept}
+            add = [s for s in csegs if (round(s[0], 3), round(s[1], 3),
+                                        round(s[2], 3), round(s[3], 3)) not in have]
+            n_content_only = len(add)
+            kept = kept + add
+
     if not want_raster:
+        used = "vector_content" if n_content_only else "vector"
         return {
             "segments": kept,
             "bbox": bbox_of(kept),
@@ -328,7 +396,11 @@ def walls_from_pdf(path, page=1, min_len_pt=2.0, raster=None, raster_dpi=180,
             "width_pt": pg.rect.width, "height_pt": pg.rect.height,
             "drawings": len(paths), "curves_dropped": curves,
             "text_block_dropped": n_text, "short_dropped": n_short,
-            "path_used": "vector", "image_frac": round(image_frac_out, 4),
+            "dash_dropped": n_dash, "fill_geometry_dropped": n_fillgeom,
+            "fill_drop_enabled": bool(drop_fill_rects),
+            "content": (dict(content, segments=None, segments_new=n_content_only)
+                        if content is not None else None),
+            "path_used": used, "image_frac": round(image_frac_out, 4),
             "n_raw": len(kept),
             "reason": (None if kept else
                        "no vector line work on page %d and the raster path "
@@ -371,6 +443,185 @@ def walls_from_pdf(path, page=1, min_len_pt=2.0, raster=None, raster_dpi=180,
         "warnings": list(rr.get("warnings") or []),
         "raster": rinfo,
         "source": "pdf",
+    }
+
+
+# ------------------------------------------------- direct content parsing
+
+_CONTENT_TOK = re.compile(rb"""
+    (?P<ws>[\x00\t\r\n\f ]+)
+  | (?P<str>\((?:\\.|[^\\()])*\))
+  | (?P<hex><[0-9A-Fa-f\s]*>)
+  | (?P<num>[-+]?(?:\d+\.?\d*|\.\d+))
+  | (?P<name>/[^\x00\t\r\n\f /[\](){}<>]*)
+  | (?P<dict><<|>>)
+  | (?P<op>[A-Za-z'"*]{1,3})
+""", re.VERBOSE)
+
+
+def _content_mat_mul(m, n):
+    a1, b1, c1, d1, e1, f1 = m
+    a2, b2, c2, d2, e2, f2 = n
+    return (a1 * a2 + b1 * c2, a1 * b2 + b1 * d2,
+            c1 * a2 + d1 * c2, c1 * b2 + d1 * d2,
+            e1 * a2 + f1 * c2 + e2, e1 * b2 + f1 * d2 + f2)
+
+
+def _content_apply(m, x, y):
+    return (m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5])
+
+
+def _parse_content_segments(pg):
+    """All path segments of a page's own content stream, in page points.
+
+    PyMuPDF `page.get_drawings()` can silently drop content on complex CAD
+    sheets (the Sugar House 26-01038 plans sheet hA104 loses everything past
+    a mid-sheet x on its vector path). This parser walks the content stream
+    directly: a tokenizer over the (uncompressed) stream, a q/Q graphics
+    stack, cm transforms composed left to right, and the path operators
+    m/l/c/v/y/re/h with painting S/s/B/b (stroke) and f/F/f* (fill). The
+    resulting coordinates are mapped through `pg.rotation_matrix`, the same
+    space get_drawings() reports. Stroked line segments are returned; fill
+    geometry and curve operators are only counted (fill paths are text
+    glyphs, mask boxes and fixture/poché fills, never wall line work).
+    Inline images (BI) and text blocks (BT..ET) are skipped; no ExtGState
+    dash state is tracked — the vector path carries dash patterns. Segments
+    are raw [x1, y1, x2, y2] lists in page points, order not canonical.
+    """
+    data = pg.read_contents()
+    rot = pg.rotation_matrix
+    pend = []
+    stack = []
+    ctm = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+    subpath = []
+    out = []
+    n_fill = 0
+    n_curve = 0
+    n_stroke = 0
+
+    def flush(kind):
+        nonlocal n_fill, n_stroke, subpath
+        if kind == "s" and len(subpath) >= 2:
+            pairs = list(zip(subpath[:-1], subpath[1:]))
+            if len(subpath) > 2:
+                pairs.append((subpath[-1], subpath[0]))
+            for a, b in pairs:
+                pa = _content_apply(ctm, a[0], a[1])
+                pb = _content_apply(ctm, b[0], b[1])
+                pa = _content_apply(rot, pa[0], pa[1])
+                pb = _content_apply(rot, pb[0], pb[1])
+                out.append([pa[0], pa[1], pb[0], pb[1]])
+            n_stroke += len(pairs)
+        elif kind == "f" and len(subpath) >= 2:
+            pairs = list(zip(subpath[:-1], subpath[1:]))
+            if len(subpath) > 2:
+                pairs.append((subpath[-1], subpath[0]))
+            n_fill += len(pairs)
+        subpath = []
+
+    for m in _CONTENT_TOK.finditer(data):
+        kind = m.lastgroup
+        if kind in ("ws", "str", "hex", "dict", "name"):
+            if kind != "ws":
+                pend = []          # non-number token resets the operand stack
+            continue
+        if kind == "num":
+            pend.append(float(m.group()))
+            if len(pend) > 24:
+                del pend[:-24]
+            continue
+        tok = m.group()
+        op = tok.decode("latin-1") if isinstance(tok, bytes) else str(tok)
+        if op == "q":
+            stack.append(ctm)
+        elif op == "Q":
+            if stack:
+                ctm = stack.pop()
+        elif op == "cm":
+            if len(pend) >= 6:
+                ctm = _content_mat_mul(tuple(pend[-6:]), ctm)
+        elif op == "m":
+            if len(pend) >= 2:
+                subpath.append((pend[-2], pend[-1]))
+        elif op == "l":
+            if len(pend) >= 2 and subpath:
+                subpath.append((pend[-2], pend[-1]))
+        elif op in ("c", "v", "y"):
+            n_curve += 1
+            if subpath and len(pend) >= (6 if op == "c" else 4):
+                subpath.append((pend[-2], pend[-1]))
+        elif op == "re":
+            if len(pend) >= 4:
+                x, y, w, h = pend[-4:]
+                subpath.extend([(x, y), (x + w, y), (x + w, y + h), (x, y + h)])
+        elif op in ("S", "s", "B", "B*", "b", "b*"):
+            flush("s")
+        elif op in ("f", "F", "f*", "n"):
+            flush("s" if op == "n" else "f")   # n: no painting, path discard
+        pend = [] if op != "m" else pend
+    return out, {"n_stroke_segments": n_stroke, "n_fill_segments": n_fill,
+                 "n_curve_ops": n_curve}
+
+
+def walls_from_pdf_content(path, page=1, min_len_pt=2.0, pg=None):
+    """Wall line work parsed straight from a PDF plan page's content stream.
+
+    Companion to `walls_from_pdf`'s vector path for sheets whose
+    get_drawings() extraction is incomplete (see `_parse_content_segments`).
+    Applies the same filters as the vector path: strokes whose midpoint lies
+    inside a text block drop (dimension text, glyph line work), strokes
+    shorter than `min_len_pt` drop, and no dash handling runs (this parser
+    does not track ExtGState dash state). Returns {"segments", "bbox",
+    "page", "pages", "n_stroke_raw", "n_fill_segments", "n_curve_ops",
+    "text_block_dropped", "short_dropped", "n_raw", "source"}.
+    """
+    try:
+        import pymupdf
+    except ImportError:
+        try:
+            import fitz as pymupdf
+        except ImportError:
+            raise PlanWallsError("pymupdf is required to read PDF plans "
+                                 "(uv run --with pymupdf ...)")
+    doc = pymupdf.open(str(path))
+    idx = int(page) - 1
+    if idx < 0 or idx >= doc.page_count:
+        raise PlanWallsError("page %d is out of range (the PDF has %d page(s))"
+                             % (page, doc.page_count))
+    if pg is None:
+        pg = doc[idx]
+    raw, counts = _parse_content_segments(pg)
+    text_boxes = []
+    for b in pg.get_text("blocks"):
+        if len(b) > 6 and b[6] == 0:
+            text_boxes.append((b[0], b[1], b[2], b[3]))
+
+    def inside_text(s):
+        mx, my = 0.5 * (s[0] + s[2]), 0.5 * (s[1] + s[3])
+        return any(x0 <= mx <= x1 and y0 <= my <= y1
+                   for x0, y0, x1, y1 in text_boxes)
+
+    kept, n_text, n_short = [], 0, 0
+    for s in raw:
+        if _len(s) <= 1e-6:
+            continue
+        if inside_text(s):
+            n_text += 1
+        elif _len(s) < float(min_len_pt):
+            n_short += 1
+        else:
+            kept.append(_ordered(s))
+    return {
+        "segments": kept,
+        "bbox": bbox_of(kept),
+        "page": idx + 1, "pages": doc.page_count,
+        "n_stroke_raw": counts["n_stroke_segments"],
+        "n_fill_segments": counts["n_fill_segments"],
+        "n_curve_ops": counts["n_curve_ops"],
+        "text_block_dropped": n_text, "short_dropped": n_short,
+        "n_raw": len(kept),
+        "warnings": [],
+        "source": "pdf_content",
     }
 
 

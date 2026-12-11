@@ -1,0 +1,267 @@
+{
+ "brief": "18b Part EC",
+ "results": {
+  "reflgain_on": {
+   "dc1_shift_db": -0.5,
+   "dc1_sse": 177.7105,
+   "dc1_share_table": {
+    "-60": {
+     "engine_unshifted_pct": 0.13,
+     "engine_after_shift_pct": 0.11
+    },
+    "-65": {
+     "engine_unshifted_pct": 0.45,
+     "engine_after_shift_pct": 0.39
+    },
+    "-70": {
+     "engine_unshifted_pct": 1.41,
+     "engine_after_shift_pct": 1.25
+    },
+    "-75": {
+     "engine_unshifted_pct": 4.56,
+     "engine_after_shift_pct": 4.01
+    },
+    "-80": {
+     "engine_unshifted_pct": 14.82,
+     "engine_after_shift_pct": 13.11
+    },
+    "-85": {
+     "engine_unshifted_pct": 54.54,
+     "engine_after_shift_pct": 49.92
+    },
+    "-90": {
+     "engine_unshifted_pct": 86.92,
+     "engine_after_shift_pct": 85.15
+    },
+    "-95": {
+     "engine_unshifted_pct": 96.72,
+     "engine_after_shift_pct": 96.19
+    },
+    "-100": {
+     "engine_unshifted_pct": 99.27,
+     "engine_after_shift_pct": 99.19
+    },
+    "-103": {
+     "engine_unshifted_pct": 99.77,
+     "engine_after_shift_pct": 99.75
+    },
+    "-110": {
+     "engine_unshifted_pct": 100.0,
+     "engine_after_shift_pct": 100.0
+    }
+   },
+   "dc2_residual_after_shift_dB": {
+    "by_distance": {
+     "within 5 m of an antenna": {
+      "n": 1480,
+      "mean": 0.82,
+      "median": 0.55,
+      "p90": 5.1
+     },
+     "5 to 15 m": {
+      "n": 17883,
+      "mean": -0.79,
+      "median": -1.0,
+      "p90": 3.94
+     },
+     "beyond 15 m": {
+      "n": 3062,
+      "mean": 0.37,
+      "median": -0.46,
+      "p90": 5.82
+     }
+    },
+    "by_region": {
+     "open office (clutter o)": {
+      "n": 8908,
+      "mean": -1.82,
+      "median": -2.1,
+      "p90": 1.84
+     },
+     "closed rooms (clutter d)": {
+      "n": 837,
+      "mean": 0.21,
+      "median": 0.68,
+      "p90": 7.1
+     },
+     "light office (clutter l)": {
+      "n": 12181,
+      "mean": 0.2,
+      "median": 0.04,
+      "p90": 5.41
+     },
+     "core (clutter c)": {
+      "n": 157,
+      "mean": 3.97,
+      "median": 3.83,
+      "p90": 10.34
+     },
+     "next to the core (within 9 m)": {
+      "n": 4060,
+      "mean": -0.39,
+      "median": -1.1,
+      "p90": 6.83
+     }
+    }
+   },
+   "dc3_a11_unshifted_pct": 37.72,
+   "dc3_a11_unshifted_pct_check": 37.72,
+   "dc3_a11_shifted_pct": 37.09,
+   "resample_note": "new-engine RSRP resampled onto the OLD 285x163 grid via the outline-fit transform (nearest neighbour); 29204 of 29882 OLD in-outline cells got a resampled value"
+  },
+  "reflgain_off": {
+   "dc1_shift_db": 0.1,
+   "dc1_sse": 104.0487,
+   "dc1_share_table": {
+    "-60": {
+     "engine_unshifted_pct": 0.12,
+     "engine_after_shift_pct": 0.12
+    },
+    "-65": {
+     "engine_unshifted_pct": 0.39,
+     "engine_after_shift_pct": 0.41
+    },
+    "-70": {
+     "engine_unshifted_pct": 1.28,
+     "engine_after_shift_pct": 1.32
+    },
+    "-75": {
+     "engine_unshifted_pct": 4.08,
+     "engine_after_shift_pct": 4.22
+    },
+    "-80": {
+     "engine_unshifted_pct": 13.27,
+     "engine_after_shift_pct": 13.56
+    },
+    "-85": {
+     "engine_unshifted_pct": 49.3,
+     "engine_after_shift_pct": 50.27
+    },
+    "-90": {
+     "engine_unshifted_pct": 82.41,
+     "engine_after_shift_pct": 82.76
+    },
+    "-95": {
+     "engine_unshifted_pct": 94.02,
+     "engine_after_shift_pct": 94.15
+    },
+    "-100": {
+     "engine_unshifted_pct": 98.57,
+     "engine_after_shift_pct": 98.59
+    },
+    "-103": {
+     "engine_unshifted_pct": 99.24,
+     "engine_after_shift_pct": 99.25
+    },
+    "-110": {
+     "engine_unshifted_pct": 99.92,
+     "engine_after_shift_pct": 99.92
+    }
+   },
+   "dc2_residual_after_shift_dB": {
+    "by_distance": {
+     "within 5 m of an antenna": {
+      "n": 1480,
+      "mean": 0.89,
+      "median": 0.6,
+      "p90": 5.1
+     },
+     "5 to 15 m": {
+      "n": 17883,
+      "mean": -0.93,
+      "median": -1.08,
+      "p90": 3.6
+     },
+     "beyond 15 m": {
+      "n": 3062,
+      "mean": -0.13,
+      "median": -0.76,
+      "p90": 4.73
+     }
+    },
+    "by_region": {
+     "open office (clutter o)": {
+      "n": 8908,
+      "mean": -1.75,
+      "median": -2.0,
+      "p90": 2.0
+     },
+     "closed rooms (clutter d)": {
+      "n": 837,
+      "mean": -0.65,
+      "median": -0.2,
+      "p90": 6.71
+     },
+     "light office (clutter l)": {
+      "n": 12181,
+      "mean": -0.09,
+      "median": -0.1,
+      "p90": 4.85
+     },
+     "core (clutter c)": {
+      "n": 157,
+      "mean": 2.43,
+      "median": 2.63,
+      "p90": 8.8
+     },
+     "next to the core (within 9 m)": {
+      "n": 4060,
+      "mean": -0.58,
+      "median": -1.16,
+      "p90": 6.2
+     }
+    }
+   },
+   "dc3_a11_unshifted_pct": 35.77,
+   "dc3_a11_unshifted_pct_check": 35.77,
+   "dc3_a11_shifted_pct": 35.83,
+   "resample_note": "new-engine RSRP resampled onto the OLD 285x163 grid via the outline-fit transform (nearest neighbour); 29204 of 29882 OLD in-outline cells got a resampled value"
+  }
+ },
+ "report18_dc": {
+  "shift_db": -0.7,
+  "sse": 91.498,
+  "a11_unshifted_pct": 44.81,
+  "a11_shifted_pct": 44.13,
+  "brief16_baseline_pct": 73.1,
+  "region_residual": {
+   "within 5 m of an antenna": {
+    "n": 1483,
+    "mean": 0.77
+   },
+   "5 to 15 m": {
+    "n": 17971,
+    "mean": -0.8
+   },
+   "beyond 15 m": {
+    "n": 3331,
+    "mean": -1.3
+   },
+   "open office (clutter o)": {
+    "n": 8908,
+    "mean": -1.57
+   },
+   "closed rooms (clutter d)": {
+    "n": 849,
+    "mean": -2.09
+   },
+   "light office (clutter l)": {
+    "n": 12403,
+    "mean": -0.25
+   },
+   "core (clutter c)": {
+    "n": 171,
+    "mean": 0.28
+   },
+   "next to the core (within 9 m)": {
+    "n": 4162,
+    "mean": -0.59
+   }
+  }
+ },
+ "provenance": {
+  "engine_map": "runs/ibwave_f2_ibwwalls_engine_map.json",
+  "digitized_map": "runs/ibwave_f2_ibwave_bins.json",
+  "registration": "runs/ibwave_f2_ibwwalls_registration.json"
+ }
+}

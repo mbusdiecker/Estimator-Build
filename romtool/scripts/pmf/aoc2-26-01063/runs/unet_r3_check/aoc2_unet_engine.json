@@ -1,0 +1,150 @@
+{
+ "a57_eirp_dbm": 15.7,
+ "runs": {
+  "ibw_walls": {
+   "floor_json": "scripts\\pmf\\aoc2-26-01063\\aoc2_f2_walls_ibw.json",
+   "position_floor_px": [
+    157.8,
+    79.9
+   ],
+   "config_file": "scripts\\pmf\\aoc2-26-01063\\runs\\config_reflgain_off.json",
+   "reflection_gain_enabled": false,
+   "margin_db": 6.0,
+   "drywall_loss_2145_db": 4.94,
+   "eirp_dbm": 15.7,
+   "grid": {
+    "cols": 293,
+    "rows": 164,
+    "in_outline_count": 30536
+   },
+   "shares_at_or_above_pct": {
+    "-95": 10.16,
+    "-100": 17.87,
+    "-103": 24.29,
+    "-110": 45.02
+   },
+   "average": {
+    "dbm_mean": -113.68,
+    "mw_mean_dbm": -83.16
+   },
+   "walls": 296,
+   "wall_m": null
+  },
+  "old_traced_walls": {
+   "floor_json": "scripts\\pmf\\aoc2-26-01063\\aoc2_f2_walls.json",
+   "position_floor_px": [
+    153.57,
+    82.76
+   ],
+   "config_file": "scripts\\pmf\\aoc2-26-01063\\runs\\config_reflgain_off.json",
+   "reflection_gain_enabled": false,
+   "margin_db": 6.0,
+   "drywall_loss_2145_db": 4.94,
+   "eirp_dbm": 15.7,
+   "grid": {
+    "cols": 285,
+    "rows": 163,
+    "in_outline_count": 29882
+   },
+   "shares_at_or_above_pct": {
+    "-95": 22.75,
+    "-100": 35.95,
+    "-103": 42.07,
+    "-110": 61.42
+   },
+   "average": {
+    "dbm_mean": -107.51,
+    "mw_mean_dbm": -84.87
+   },
+   "walls": 228,
+   "wall_m": null
+  },
+  "unet_drywall": {
+   "floor_json": "..\\..\\..\\..\\AppData\\Local\\Temp\\claude\\9519414f725d5b3e\\3a3eea8f-c3c2-40dd-a307-66cbc166f345\\scratchpad\\aoc2_f2_unet_unet_drywall.json",
+   "position_floor_px": [
+    153.57,
+    82.76
+   ],
+   "config_file": "scripts\\pmf\\aoc2-26-01063\\runs\\config_reflgain_off.json",
+   "reflection_gain_enabled": false,
+   "margin_db": 6.0,
+   "drywall_loss_2145_db": 4.94,
+   "eirp_dbm": 15.7,
+   "grid": {
+    "cols": 285,
+    "rows": 163,
+    "in_outline_count": 29882
+   },
+   "shares_at_or_above_pct": {
+    "-95": 7.7,
+    "-100": 11.7,
+    "-103": 13.62,
+    "-110": 20.82
+   },
+   "average": {
+    "dbm_mean": -131.29,
+    "mw_mean_dbm": -86.62
+   },
+   "walls": 1623,
+   "wall_m": 2887.2
+  },
+  "unet_cores_concrete": {
+   "floor_json": "..\\..\\..\\..\\AppData\\Local\\Temp\\claude\\9519414f725d5b3e\\3a3eea8f-c3c2-40dd-a307-66cbc166f345\\scratchpad\\aoc2_f2_unet_unet_cores_concrete.json",
+   "position_floor_px": [
+    153.57,
+    82.76
+   ],
+   "config_file": "scripts\\pmf\\aoc2-26-01063\\runs\\config_reflgain_off.json",
+   "reflection_gain_enabled": false,
+   "margin_db": 6.0,
+   "drywall_loss_2145_db": 4.94,
+   "eirp_dbm": 15.7,
+   "grid": {
+    "cols": 285,
+    "rows": 163,
+    "in_outline_count": 29882
+   },
+   "shares_at_or_above_pct": {
+    "-95": 6.81,
+    "-100": 9.84,
+    "-103": 11.1,
+    "-110": 16.3
+   },
+   "average": {
+    "dbm_mean": -143.21,
+    "mw_mean_dbm": -86.75
+   },
+   "walls": 1623,
+   "wall_m": 2887.2
+  },
+  "unet_ortho_only": {
+   "floor_json": "..\\..\\..\\..\\AppData\\Local\\Temp\\claude\\9519414f725d5b3e\\3a3eea8f-c3c2-40dd-a307-66cbc166f345\\scratchpad\\aoc2_f2_unet_unet_ortho_only.json",
+   "position_floor_px": [
+    153.57,
+    82.76
+   ],
+   "config_file": "scripts\\pmf\\aoc2-26-01063\\runs\\config_reflgain_off.json",
+   "reflection_gain_enabled": false,
+   "margin_db": 6.0,
+   "drywall_loss_2145_db": 4.94,
+   "eirp_dbm": 15.7,
+   "grid": {
+    "cols": 285,
+    "rows": 163,
+    "in_outline_count": 29882
+   },
+   "shares_at_or_above_pct": {
+    "-95": 9.36,
+    "-100": 14.41,
+    "-103": 17.43,
+    "-110": 31.01
+   },
+   "average": {
+    "dbm_mean": -119.12,
+    "mw_mean_dbm": -86.54
+   },
+   "walls": 730,
+   "wall_m": 2011.8
+  }
+ }
+}

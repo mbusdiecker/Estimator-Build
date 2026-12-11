@@ -35,21 +35,28 @@ critical-area polygons, or the whole floor when none are drawn).
 """
 
 import copy
+import hashlib
+import json
 import math
 import time
 from array import array
 
 from . import config as cfgmod
-from .cascade import (remote_max_out_dbm, remote_operators_sharing,
+from .cascade import (antenna_gain_db, remote_max_out_dbm, remote_operators_sharing,
                       remote_per_operator_split, solve_cascade)
-from .clutter_map import ClutterField, ClutterMapError
-from .lossmodel import (LossModelError, floor_clutter_map, resolve_loss_model,
-                        system_types)
+from .clutter_map import ClutterField, ClutterMapError, coverage_area_drop
+from .lossmodel import (LossModelError, active_system_type, floor_clutter_map,
+                        resolve_loss_model, system_types)
 from .zones import height_offset_fn, height_offset_range, resolve_zones, wall_heights, zone_at
-from .physics import scale_wall_loss_db, uplink_max_path_loss_db
+from .physics import (antenna_height_above_plane_m, material_wall_loss_db,
+                      material_wall_loss_db_cal, scale_wall_loss_db,
+                      uplink_max_path_loss_db, vertical_pattern_db,
+                      vertical_pattern_for)
+from .predict import element_pattern_spec
 from .geometry import ray_wall_crossings
 from . import raycache
 from .raycache import WallRays
+from . import reflgain
 
 AUTO_FLAG = "auto"
 
@@ -157,10 +164,13 @@ def _poly_area(pts):
 class _Grid:
     """Compact list of evaluation points: the full canvas grid at `step`
     (identical coordinates to predict_floor), or only the points inside the
-    outline polygon."""
+    outline polygon. `area_drop`, when given, leaves the receiver points config
+    coverage_area excludes for this system type out of the point set (they are
+    not evaluated and not counted in n); the count is kept in `excluded`."""
 
-    def __init__(self, floor, step, outline, crit_polys):
+    def __init__(self, floor, step, outline, crit_polys, area_drop=None):
         self.step = step
+        self.excluded = 0
         w_px, h_px = int(floor["w_px"]), int(floor["h_px"])
         self.cols = max(1, int(math.ceil(w_px / step)))
         self.rows = max(1, int(math.ceil(h_px / step)))
@@ -170,6 +180,9 @@ class _Grid:
             y = ri * step
             for ci in range(self.cols):
                 x = ci * step
+                if area_drop is not None and area_drop(x, y):
+                    self.excluded += 1
+                    continue
                 if outline is None or _inside(x, y, outline):
                     self.xs.append(float(x))
                     self.ys.append(float(y))
@@ -218,24 +231,42 @@ class _Band:
         if self.loss.get("physics_wall_db") is not None:
             try:
                 field = ClutterField(self.loss["clutter_map"], config, ppm,
-                                     wall_db=self.loss["physics_wall_db"])
+                                     wall_db=self.loss["physics_wall_db"],
+                                     wall_db_by_class=self.loss.get("physics_wall_db_by_class"))
             except ClutterMapError as exc:
                 raise AutoplaceError(str(exc))
         # clutter map: the per-square field replaces the uniform clutter term;
         # seeding uses the map mean dB/m, candidate windows the smallest class
         self.field = field if self.loss.get("clutter_map") else None
+        self.clutter = self.loss["clutter_db_per_m"]
         self.clutter_min = self.clutter
         if self.field is not None:
             self.clutter = self.field.mean_db
             self.clutter_min = self.field.min_db
+        # loss-model notes (e.g. the isotropic fallback when the map has no
+        # per-direction wall densities)
+        self.warnings = list(self.loss.get("warnings") or [])
         self.expo = -self.n / 10.0
         wall_scale = float(band.get("wall_loss_scale_db") or 0.0)
         ref = float(config.get("wall_loss_ref_mhz", 2000.0))
-        self.mats = {mid: scale_wall_loss_db(m["loss_db"], self.f, ref) + wall_scale
+        # material iBwave loss table when present, else loss_db scaled to the band,
+        # plus the flat physics_loss.material_calibration_db offset per material
+        self.mats = {mid: material_wall_loss_db_cal(mid, m, self.f, config, ref) + wall_scale
                      for mid, m in config["wall_materials"].items()}
         self.floor_loss = float(config.get("floor_loss_db_per_floor", 15.4))
         self.ppm = ppm
         self.band = band
+        # vertical pattern (config vertical_pattern): (v_bw, tilt, sla) from the
+        # run's antenna spec, attached per run in autoplace_floor; None keeps
+        # today's behavior (peak gain in every direction)
+        self.pat = None
+        self.h_above_at = None
+        # reflection gain per wall crossed (config propagation.reflection_gain_*):
+        # None when the switch is off, so nothing changes
+        try:
+            self.refl = reflgain.build(config, self.loss, ppm)
+        except reflgain.ReflectionGainError as exc:
+            raise AutoplaceError(str(exc))
         # zone ceiling heights: dv_at(x, y) in metres (None = no zones), and the
         # floor's range of dv used for the seed radius (max) and the window (min)
         self.dv_at = None
@@ -279,11 +310,27 @@ class _Band:
         return self.radius_m(float(pl_db), 0.0, clutter=clutter, dv=dv)
 
 
-def _contrib(grid, b, ax, ay, eirp, extra_db, walls, dv=None):
+def _pat_factor(pat, h_above, d_m):
+    """Linear factor 10**(A_v/10) of the vertical pattern at the horizontal
+    distance d_m from an antenna whose height above the receiver plane is
+    h_above (m); 1.0 when the antenna has no pattern (peak gain everywhere)."""
+    if not pat:
+        return 1.0
+    phi = math.degrees(math.atan2(h_above, d_m))
+    return 10.0 ** (vertical_pattern_db(phi, pat[0], pat[1], pat[2]) / 10.0)
+
+
+def _contrib(grid, b, ax, ay, eirp, extra_db, walls, dv=None,
+             pat=None, h_above=None, same_floor=True):
     """Linear mW contribution of one antenna at every grid point (same math as
     predict_floor: P.1238 distance term, clutter, wall crossings or floor loss).
     dv is the antenna's zone height offset in metres; None takes it from the
-    band's zone field at (ax, ay), 0.0 means no height offset (other floors)."""
+    band's zone field at (ax, ay), 0.0 means no height offset (other floors).
+    pat = (v_bw_deg, tilt_deg, sla_db) of the antenna's vertical pattern with
+    h_above its height above the receiver plane: every point multiplies by the
+    pattern factor at its angle below the horizon (None = peak gain
+    everywhere, today's behavior). With the band's reflection gain on, a
+    same_floor antenna's path gets the gain for the walls it crosses."""
     ppm = b.ppm
     k = b.k_lin(eirp, extra_db)
     expo = b.expo
@@ -300,8 +347,8 @@ def _contrib(grid, b, ax, ay, eirp, extra_db, walls, dv=None):
         pw = [d ** expo for d in dist]
     if b.field is not None:
         cl = b.field.loss_list(b.field.entry(ax, ay), xs, ys)
-        return [k * p * 10.0 ** (-c / 10.0) for p, c in zip(pw, cl)]
-    if walls:
+        out = [k * p * 10.0 ** (-c / 10.0) for p, c in zip(pw, cl)]
+    elif walls is not None:
         out = []
         mats = b.mats
         cl = -b.clutter / 10.0
@@ -337,11 +384,20 @@ def _contrib(grid, b, ax, ay, eirp, extra_db, walls, dv=None):
                 if cl:
                     v *= 10.0 ** (cl * d)
                 out.append(v)
-        return out
-    if b.clutter:
+    elif b.field is None:
         cl = -b.clutter / 10.0
-        return [k * p * 10.0 ** (cl * d) for p, d in zip(pw, dist)]
-    return [k * p for p in pw]
+        out = [k * p * 10.0 ** (cl * d) for p, d in zip(pw, dist)]
+    refl = getattr(b, "refl", None)
+    if refl is not None and same_floor:
+        # reflection gain by walls crossed, before the antennas combine
+        g = refl.path_gain_db(walls, ax, ay, xs, ys, ppm)
+        out = [v * 10.0 ** (gi / 10.0) for v, gi in zip(out, g)]
+    if pat and h_above is not None:
+        # the antenna's vertical pattern takes its per-point cut at the ray
+        # angle below the horizon (the N-term distance above and the clutter
+        # path stay horizontal, as before)
+        out = [v * _pat_factor(pat, h_above, d) for v, d in zip(out, dist)]
+    return out
 
 
 class _Req:
@@ -692,6 +748,11 @@ def _parse_request(model, config, floor, request):
                                            else (sorted(ants)[0] if ants else None))
     if antenna_id not in ants:
         raise AutoplaceError("unknown antenna_id '%s'" % antenna_id)
+    band_freq = {b["id"]: float(b["freq_mhz"]) for b in config.get("bands", [])}
+    unrated = [b for b in ids if antenna_gain_db(ants[antenna_id], band_freq[b]) is None]
+    if unrated:
+        raise AutoplaceError("antenna_id '%s' has no datasheet gain at %s"
+                             % (antenna_id, ", ".join(unrated)))
 
     single = (config.get("kpi_presets") or {}).get("single_tier", {})
     thr = _num(req.get("threshold_dbm", single.get("threshold_dbm", -95.0)),
@@ -701,6 +762,21 @@ def _parse_request(model, config, floor, request):
     if not 0.0 < pct <= 100.0:
         raise AutoplaceError("coverage_target_pct must be in (0, 100]")
     rsrp_offset = _num(req.get("rsrp_offset_db", 0.0), "rsrp_offset_db")
+    # coverage margin (dB) added to every threshold: body loss + fast fading +
+    # calibration_db (fit to the owner's iBwave designs) from
+    # config coverage_margin; request key coverage_margin_db overrides (0 = off)
+    cm = config.get("coverage_margin") or {}
+    margin_parts = {"body_loss_db": _num(cm.get("body_loss_db", 0.0), "body_loss_db"),
+                    "fast_fading_db": _num(cm.get("fast_fading_db", 0.0), "fast_fading_db"),
+                    "calibration_db": _num(cm.get("calibration_db", 0.0), "calibration_db")}
+    if req.get("coverage_margin_db") is not None:
+        margin = _num(req.get("coverage_margin_db"), "coverage_margin_db")
+        margin_src = "request"
+    else:
+        margin = sum(margin_parts.values())
+        margin_src = "config"
+    if margin < 0:
+        raise AutoplaceError("coverage margin must be >= 0 dB")
     verify_max = int(_num(req.get("verify_max_points", ap["verify_max_points"]),
                           "verify_max_points"))
     nfpa = req.get("nfpa", None)
@@ -784,7 +860,9 @@ def _parse_request(model, config, floor, request):
         "system_type": st,
         "ap": ap, "bands": ids, "antenna_id": antenna_id,
         "threshold_dbm": thr, "coverage_target_pct": pct, "nfpa": nfpa,
+        "ul_map": bool(req.get("ul_map", False)),
         "rsrp_offset_db": rsrp_offset, "verify_max": verify_max,
+        "margin_db": margin, "margin_parts": margin_parts, "margin_src": margin_src,
         "step": step, "cap": cap, "source": src, "rep": rep,
         "use_repeater": bool(req.get("use_repeater", True)),
         "trunk": trunk, "branch": branch, "donor": donor, "ways": ways,
@@ -817,13 +895,13 @@ def _build_requirements(config, floor, grid, bands, p):
                                  % (bid, tier.get("tier", ti + 1)))
                     continue
                 reqs.append(_Req(bid, tier.get("tier", ti + 1), scope,
-                                 float(tier.get("threshold_dbm", -95.0)),
+                                 float(tier.get("threshold_dbm", -95.0)) + p.get("margin_db", 0.0),
                                  float(tier.get("min_area_pct", 95.0)), idx, n_in))
         else:
             # RSRP = composite + rsrp_offset_db, so the composite threshold is
             # threshold_dbm - rsrp_offset_db (offset 0: same domain as predict)
             reqs.append(_Req(bid, 1, "whole_floor",
-                             p["threshold_dbm"] - p["rsrp_offset_db"],
+                             p["threshold_dbm"] - p["rsrp_offset_db"] + p.get("margin_db", 0.0),
                              p["coverage_target_pct"], None, grid.n))
     return reqs, nfpa_bands, notes
 
@@ -1293,11 +1371,42 @@ class _Chain:
         p = self.p
         ants = [self.antenna(x, y) for x, y in positions]
         n_remotes = max(1, min(int(n_remotes), len(ants)))
+        # brief 16 Part BB (Matt 2026-12-01): the request may carry
+        # "antenna_zones" -- one [x_px, y_px, zone_number] entry per placed
+        # antenna -- and the zones then come from it instead of _partition.
+        # The hook only applies when it describes exactly this call's placed
+        # antennas (every entry matched by position, the count included): the
+        # engine's own EIRP-estimate stub chains carry other antenna sets and
+        # split their zones the ordinary way. A matched assignment with zone
+        # numbers other than 1..remotes.count is a caller bug and raises.
         if n_remotes == 1:
             zones = [ants]
-        else:
+        elif p.get("_antenna_zone_assignment") is None:
             zones = _partition(ants, n_remotes,
                                int(math.ceil(len(ants) / float(n_remotes))))
+        else:
+            _zq = p.get("_antenna_zone_assignment")
+            _by_xy = {}
+            for _a in ants:
+                _by_xy[(round(float(_a["x"]), 3), round(float(_a["y"]), 3))] = _a
+            _zoned = {}
+            _ok = len(_zq) == len(ants)
+            if _ok:
+                try:
+                    for _q in _zq:
+                        _a = _by_xy[(round(float(_q[0]), 3), round(float(_q[1]), 3))]
+                        _zoned.setdefault(int(_q[2]), []).append(_a)
+                except (KeyError, IndexError, TypeError, ValueError):
+                    _ok = False
+            if not _ok:
+                zones = _partition(ants, n_remotes,
+                                   int(math.ceil(len(ants) / float(n_remotes))))
+            else:
+                if sorted(_zoned) != list(range(1, n_remotes + 1)):
+                    raise AutoplaceError(
+                        "antenna_zones zone numbers must be 1..remotes.count: got %s "
+                        "for %d remote zone(s)" % (sorted(_zoned), n_remotes))
+                zones = [_zoned[_z] for _z in sorted(_zoned)]
         _, head = self._head(headend_xy, n_remotes)
         for zone in zones:
             cx = sum(a["x"] for a in zone) / len(zone)
@@ -1385,7 +1494,9 @@ class _Planner:
     def add(self, x, y):
         c = {}
         for bid, b in self.bands.items():
-            vals = _contrib(self.grid, b, x, y, self.eirp[bid], 0.0, self.walls)
+            vals = _contrib(self.grid, b, x, y, self.eirp[bid], 0.0, self.walls,
+                            pat=b.pat,
+                            h_above=(b.h_above_at(x, y) if b.pat else None))
             c[bid] = array("d", vals)
             self.lin[bid] = [a + v for a, v in zip(self.lin[bid], vals)]
         self.ants.append({"x": x, "y": y, "c": c})
@@ -1548,8 +1659,15 @@ class _Planner:
         if self.walls and hasattr(self.walls, "counts") and not raycache.slow_rays():
             counts = self.walls.counts(ax, ay, xs, ys, h_ant=h_ant, h_rx=b0.h_rx)
             counts = list(counts.items())
+        refl_cache = {}
         for r, _ in unmet:
             b = self.bands[r.band]
+            rg = None
+            if getattr(b, "refl", None) is not None:
+                rg = refl_cache.get(r.band)
+                if rg is None:
+                    rg = refl_cache[r.band] = b.refl.path_gain_db(
+                        self.walls, ax, ay, xs, ys, ppm)
             k = self.k[r.band]
             expo = b.expo
             fld = b.field
@@ -1557,6 +1675,8 @@ class _Planner:
                 ent = fld.entry(ax, ay, cache=False)
             dv = b.dv_at(ax, ay) if b.dv_at is not None else 0.0
             dv2 = dv * dv
+            pat = b.pat
+            h_above = b.h_above_at(ax, ay) if pat else None
             cl = 0.0 if fld is not None else -b.clutter / 10.0
             cut_px = self.cut_m[r.band] * ppm
             arr = self.lin[r.band]
@@ -1600,6 +1720,10 @@ class _Planner:
                                     (ax, ay), (xs[i], ys[i]), h_ant, b0.h_rx):
                                 loss += b.mats[w[8]["material"]]
                         v *= 10.0 ** (-loss / 10.0)
+                if rg is not None:
+                    v *= 10.0 ** (rg[i] / 10.0)
+                if pat:
+                    v *= _pat_factor(pat, h_above, d)
                 if arr[i] + v >= thr:
                     cnt += 1
             total += cnt / float(r.n_in)
@@ -1705,8 +1829,9 @@ def _uplink_plan_limits(uplink, bands, e_plan, unit_out, ant_gain):
         e, u = e_plan.get(bid), (unit_out or {}).get(bid)
         if e is None or u is None:
             continue
-        dist = max(float(u) - (float(e) - float(ant_gain)), 0.0)
-        out[bid] = uplink_max_path_loss_db(uplink["params"], ant_gain, dist)
+        g = float(ant_gain[bid])
+        dist = max(float(u) - (float(e) - g), 0.0)
+        out[bid] = uplink_max_path_loss_db(uplink["params"], g, dist)
     return out or None
 
 
@@ -1721,37 +1846,62 @@ def _fixed_antennas(model, floor, base_elements):
     return out
 
 
-def _lin_from(grid, bands, floor, fixed, eirps, auto_ants=()):
+def _lin_from(grid, bands, floor, fixed, eirps, auto_ants=(), config=None,
+              auto_pat=None):
     """Composite linear power per band from fixed + auto antennas using each
-    antenna's own solved EIRP. auto_ants: [(element_id, x, y)]."""
+    antenna's own solved EIRP. auto_ants: [(element_id, x, y)].
+    config/auto_pat carry the vertical pattern (config vertical_pattern):
+    fixed elements resolve their own spec (element fields, else the config
+    antennas entry of the element's antenna_id); auto antennas use auto_pat,
+    the run's antenna spec. Antennas without a pattern keep today's numbers."""
     lin = {bid: [0.0] * grid.n for bid in bands}
     raw_walls = floor.get("walls", [])
     walls = WallRays(raw_walls) if raw_walls else None
     grid_level = floor.get("level", 0)
+    fh_m = float((config or {}).get("autoplace", {}).get("floor_height_m", 4.0)
+                 ) if config else 0.0
+    dv_fn = height_offset_fn(floor, config) if (config and not raw_walls) else None
     allants = []
     for el, fl in fixed:
         same = fl is floor
         extra = 0.0
         if not same:
             extra = abs(int(fl.get("level", 0) or 0) - int(grid_level or 0))
+        pat = element_pattern_spec(config, el) if config else None
+        h_above = None
+        if pat:
+            dv = 0.0
+            if dv_fn is not None and same:
+                dv = dv_fn(float(el.get("x", 0)), float(el.get("y", 0))) or 0.0
+            h_above = antenna_height_above_plane_m(floor, config, dv)
+            if not same:
+                h_above = h_above + extra * fh_m
         allants.append((el["id"], float(el.get("x", 0)), float(el.get("y", 0)),
-                        same, extra))
+                        same, extra, pat, h_above))
     for aid, x, y in auto_ants:
-        allants.append((aid, x, y, True, 0.0))
-    for aid, x, y, same, dlevel in allants:
+        h_above = None
+        if auto_pat:
+            dv = 0.0
+            if dv_fn is not None:
+                dv = dv_fn(float(x), float(y)) or 0.0
+            h_above = antenna_height_above_plane_m(floor, config, dv)
+        allants.append((aid, float(x), float(y), True, 0.0, auto_pat, h_above))
+    for aid, x, y, same, dlevel, pat, h_above in allants:
         for bid, b in bands.items():
             eirp = eirps[bid].get(aid)
             if eirp is None:
                 continue
             extra_db = 0.0 if same else b.floor_loss * dlevel
             vals = _contrib(grid, b, x, y, eirp[0], extra_db,
-                            walls if same else None, dv=None if same else 0.0)
+                            walls if same else None, dv=None if same else 0.0,
+                            pat=pat, h_above=h_above, same_floor=same)
             lin[bid] = [a + v for a, v in zip(lin[bid], vals)]
     return lin
 
 
-def _fixed_lin(grid, bands, floor, fixed, eirps):
-    return _lin_from(grid, bands, floor, fixed, eirps)
+def _fixed_lin(grid, bands, floor, fixed, eirps, config=None, auto_pat=None):
+    return _lin_from(grid, bands, floor, fixed, eirps, config=config,
+                     auto_pat=auto_pat)
 
 
 def _summarize(reqs, lin, grid):
@@ -1797,7 +1947,7 @@ def _limiting_report(p, uplink, bands, eirps, sol, chain, ant_gain, thr_dl,
             dl_r = b.radius_from_pl(dl_pl)
             if uplink["enabled"] and (unit_out or {}).get(bid) is not None:
                 uls = [uplink_max_path_loss_db(
-                           uplink["params"], ant_gain,
+                           uplink["params"], float(ant_gain[bid]),
                            float(unit_out[bid]) - in_dbm[a] + branch.get(a, 0.0))
                        for a in ids if a in in_dbm]
                 if uls:
@@ -1830,6 +1980,87 @@ def _limiting_report(p, uplink, bands, eirps, sol, chain, ant_gain, thr_dl,
         "radius_m": (round(top[2], 2) if top is not None and top[2] is not None
                      else None),
     }
+
+
+def _uplink_map(p, uplink, bands, floor, grid, reqs, final, sol, ant_gain,
+                unit_out, config, auto_pat):
+    """Per-band uplink coverage map on the same verification grid the
+    requested downlink coverage was read on.
+
+    A grid point passes a band when the one-way path loss from at least one
+    antenna to it is no more than that antenna's uplink maximum path loss,
+    where that limit is computed exactly the way `_limiting_report` computes
+    it (uplink_max_path_loss_db with the antenna's own L_dist = the solved
+    unit output minus the antenna's input plus the antenna's branch
+    hardware). The path loss itself is the downlink map's own path: the
+    per-antenna linear field of `_lin_from` evaluated at 0 dBm EIRP, so
+    distance term, clutter, wall crossings, floor/level handling, the
+    vertical pattern and reflection gain are all the same numbers the
+    downlink coverage used, and the path is read in the reverse direction
+    only. A point's own pass is per antenna (any one antenna serving it),
+    not the composite sum of all of them.
+
+    Counted over the same grid points the band's first requirement counts
+    (its scope, n_in and idx), so the percentage is comparable with the
+    downlink coverage_pct_of the same call. Returns None when the engine's
+    uplink check is off or the request did not ask for the map
+    (p["ul_map"]); the coverage of every band is {n_points, n_covered,
+    covered_pct}."""
+    if not (uplink or {}).get("enabled"):
+        return None
+    if not p.get("ul_map"):
+        return None
+    idx_of = {}
+    for r in reqs:
+        if r.band not in idx_of:
+            idx_of[r.band] = r
+    elements = [e for e in final["chain"].elements if e["type"] == "antenna"]
+    pos = {e["id"]: (float(e["x"]), float(e["y"])) for e in elements}
+    branch = {e["id"]: float(e.get("branch_loss_db") or 0.0)
+              for e in elements}
+    per_band = {}
+    for bid in p["bands"]:
+        r = idx_of.get(bid)
+        in_dbm = {a["element_id"]: float(a["in_dbm"])
+                  for a in sol["bands"][bid]["antennas"]}
+        uo = (unit_out or {}).get(bid)
+        lims = {}
+        for aid, in_db in in_dbm.items():
+            if aid not in pos or uo is None:
+                continue
+            lims[aid] = uplink_max_path_loss_db(
+                uplink["params"], float(ant_gain[bid]),
+                float(uo) - in_db + branch.get(aid, 0.0))
+        if r is None or r.n_in == 0 or not lims:
+            per_band[bid] = None
+            continue
+        mask = bytearray(grid.n)
+        auto_ids = {a[0] for a in (final["auto_xy"] or [])}
+        # one antenna at a time: its own per-band contribution, not the sum
+        # (the point passes when ANY one antenna's path loss is within its
+        # own limit). Each call reuses _lin_from so the path (walls, clutter,
+        # level handling, vertical pattern, reflection) is exactly the
+        # downlink map's path for that antenna. pmf layouts are all auto
+        # antennas; a fixed antenna would be limited with the run's own
+        # antenna pattern rather than its element spec.
+        for aid, lim in lims.items():
+            x, y = pos[aid]
+            lin0 = _lin_from(grid, bands, floor, [],
+                             {b2: {aid: (0.0,)} for b2 in p["bands"]},
+                             [(aid, x, y)], config=config, auto_pat=auto_pat)
+            b0 = lin0[bid]
+            for i, v in enumerate(b0):
+                if v > 0.0 and -10.0 * math.log10(v) <= lim:
+                    mask[i] = 1
+        cov = (sum(1 for i in range(grid.n) if mask[i]) if r.idx is None
+               else sum(1 for i in r.idx if mask[i]))
+        per_band[bid] = {"n_points": r.n_in, "n_covered": cov,
+                         "covered_pct": _pct(cov, r.n_in)}
+    return {"basis": ("one-way path loss from each antenna to the verify "
+                      "grid point (the downlink map's own path), against "
+                      "that antenna's uplink maximum path loss; any one "
+                      "antenna serving the point passes"),
+            "bands": per_band}
 
 
 def _headend_xy(p, outline, grid, ppm):
@@ -1875,6 +2106,95 @@ def _stub_positions(grid, outline, ppm, n0, bands_first):
     return pts
 
 
+def _apply_splitter_family(config, name):
+    """`splitter_family`: omitted (config parts.splitters) or the id of a
+    config parts.splitter_families entry. The family's datasheet insertion
+    loss per way count replaces parts.splitters il_db in a copy of the config,
+    so planning, the cascade and the BOM all use the same part. Way counts
+    the family lacks are dropped, so the planner never builds a splitter the
+    family does not make."""
+    if not name:
+        return config, None
+    fams = (config.get("parts") or {}).get("splitter_families") or {}
+    if name not in fams:
+        raise AutoplaceError("unknown splitter_family '%s' (known: %s)"
+                             % (name, ", ".join(sorted(fams)) or "none"))
+    fam = fams[name]
+    cfg = copy.deepcopy(config)
+    spl = {}
+    for key, row in (fam.get("ways") or {}).items():
+        spl[key] = {"label": "%s %s" % (fam.get("label", name), key),
+                    "il_db": float(row["il_db"])}
+    if "2way" not in spl:
+        raise AutoplaceError("splitter_family '%s' needs a 2way entry" % name)
+    cfg["parts"]["splitters"] = spl
+    return cfg, name
+
+
+# ---------------------------------------------------------------- nested seed
+# Brief 13 (Matt 2026-12-01) Part AN.1: the reach of seed_nested needs the
+# per-antenna planning EIRP at the run DL for n antennas on the remote. The
+# engine produces per-antenna EIRP only through a chain solve, so the helper
+# below runs the planner's own stub path (the same _stub_positions +
+# install-and-solve machinery the first EIRP estimate uses) with n antennas
+# and reports the p25 EIRP per band, cached per (model, config content,
+# request content) and per solved DL cap. Any lower DL in the same request
+# shifts the solved unit output to the cap exactly (the distribution tree's
+# losses do not depend on the cap), so one solve per antenna count serves a
+# whole pmf run; a DL above every solved cap is solved fresh (with the chain
+# rebuilt at that cap). autoplace_floor attaches eirp_for_n, the run DL
+# (nested_dl_dbm) and the model fingerprint (nested_fp) to every planner it
+# builds; seed_nested (scripts/pmf/seed_modes.py) consumes them for its
+# walls-aware reach and caches its layout sequences per (fingerprint, DL,
+# nudge mode).
+
+_NESTED_EIRP_CACHE = {}
+
+
+def _nested_chain_fp(request):
+    """Fingerprint of the request parts a chain solve depends on: everything
+    except max_antennas and step_px (the antenna count and the verify step do
+    not change the chain's per-antenna loss) and remotes.max_dl_out_dbm(_per_band)
+    (the cap only shifts the unit output). `remotes` may also be true or an int
+    (the engine's own auto-size forms); they carry no caps to strip."""
+    req = dict(request or {})
+    req.pop("max_antennas", None)
+    req.pop("step_px", None)
+    rem = req.get("remotes")
+    if isinstance(rem, dict):
+        rem = {k: v for k, v in rem.items()
+               if k not in ("max_dl_out_dbm", "max_dl_out_dbm_per_band")}
+    req["remotes"] = rem
+    return hashlib.sha1(json.dumps(req, sort_keys=True, default=str)
+                        .encode("utf-8")).hexdigest()
+
+
+def _nested_cfg_fp(config):
+    return hashlib.sha1(json.dumps(config, sort_keys=True, default=str)
+                        .encode("utf-8")).hexdigest()[:16]
+
+
+def _nested_model_fp(bands, raw_walls, grid):
+    """Fingerprint of the engine model the reach math depends on: wall
+    geometry, per-band propagation constants and material losses, and the
+    exact coverage grid."""
+    h = hashlib.sha1()
+    h.update(raycache.wall_geometry_hash(raw_walls) if raw_walls else b"no-walls")
+    for bid in sorted(bands):
+        b = bands[bid]
+        h.update(repr((bid, round(b.f, 3), round(b.n, 6), round(b.clutter, 6),
+                       round(b.expo, 9),
+                       sorted((m, round(v, 6)) for m, v in b.mats.items()),
+                       round(float(getattr(b, "floor_loss", 0.0) or 0.0), 6),
+                       round(float(b.dv_min or 0.0), 6),
+                       round(float(b.dv_max or 0.0), 6),
+                       b.refl is not None, b.field is not None,
+                       b.pat is not None)).encode("utf-8"))
+    h.update(("%d:%d:" % (grid.step, grid.n)).encode("utf-8"))
+    h.update(array("d", grid.xs).tobytes() + array("d", grid.ys).tobytes())
+    return h.hexdigest()
+
+
 def autoplace_floor(model, config, floor_id, request):
     """Place antennas on one floor and build the chain. Mutates `model`
     (previous auto-placed elements on this floor are replaced). Returns the
@@ -1896,8 +2216,14 @@ def autoplace_floor(model, config, floor_id, request):
     if env not in config.get("environments", {}):
         raise AutoplaceError("unknown environment '%s'" % env)
 
+    config, splitter_family = _apply_splitter_family(config, request.get("splitter_family"))
     p = _parse_request(model, config, floor, request)
     p["_level"] = floor.get("level", 0)
+    # brief 16 Part BB (Matt 2026-12-01): an optional one-zone-per-antenna
+    # assignment rides the request as "antenna_zones"; build_remotes uses it
+    # instead of _partition when it is present. Without the key the request
+    # and every result are exactly as before.
+    p["_antenna_zone_assignment"] = request.get("antenna_zones")
     ap = p["ap"]
     warnings = []
 
@@ -1949,6 +2275,15 @@ def autoplace_floor(model, config, floor_id, request):
             field = ClutterField(cmap, config, ppm)
         except ClutterMapError as exc:
             raise AutoplaceError(str(exc))
+    # coverage-area exclusion (config coverage_area): classes listed for the
+    # floor's effective system type leave the receiver point set, so the
+    # coverage area (and every percent built on it) is that floor minus them.
+    # Requires the floor's clutter map; walls-drawn floors keep the whole floor.
+    sys_eff = active_system_type(model, floor, p["system_type"])
+    try:
+        area_drop, area_info = coverage_area_drop(config, sys_eff, cmap)
+    except ClutterMapError as exc:
+        raise AutoplaceError(str(exc))
     bands = {bid: _Band(model, config, floor, bid, env, ppm, field,
                         system_type=p["system_type"]) for bid in p["bands"]}
     # zone ceiling heights for this floor's antennas (None when no zones)
@@ -1956,16 +2291,35 @@ def autoplace_floor(model, config, floor_id, request):
     dv_lo, dv_hi = height_offset_range(floor, config)
     for b in bands.values():
         b.dv_at, b.dv_min, b.dv_max = dv_fn, dv_lo, dv_hi
+    # vertical pattern (config vertical_pattern): the run's antenna spec; the
+    # angle below the horizon per point uses each antenna's height above the
+    # receiver plane (zone ceiling where it sits in one). Antennas without a
+    # spec v_bw_3db_deg keep today's numbers (peak gain in every direction).
+    _acfg = (config.get("antennas") or {}).get(p["antenna_id"]) or {}
+    _pat = vertical_pattern_for(config, _acfg) if _acfg else None
+    for b in bands.values():
+        b.pat = _pat
+        if _pat:
+            b.h_above_at = (lambda ax, ay, _b=b: antenna_height_above_plane_m(
+                floor, config, _b.dv_at(ax, ay) if _b.dv_at is not None else 0.0))
     from .predict import _model_validity_warnings  # same validity note as predict
     for bid in p["bands"]:
         _model_validity_warnings(config, bands[bid].band, warnings)
+    # loss-model notes per band (isotropic fallback on maps without
+    # per-direction wall densities), deduped across bands
+    seen_loss_notes = set()
+    for bid in p["bands"]:
+        for w in bands[bid].warnings:
+            if w not in seen_loss_notes:
+                seen_loss_notes.add(w)
+                warnings.append(w)
 
     plan_step = _plan_step(floor, p, p["outline"], crit_polys)
-    grid_plan = _Grid(floor, plan_step, p["outline"], crit_polys)
+    grid_plan = _Grid(floor, plan_step, p["outline"], crit_polys, area_drop=area_drop)
     while (plan_step > p["step"] and crit_polys
            and min(grid_plan.crit_counts or [0]) < _MIN_CRIT_POINTS):
         plan_step = max(p["step"], plan_step // 2)
-        grid_plan = _Grid(floor, plan_step, p["outline"], crit_polys)
+        grid_plan = _Grid(floor, plan_step, p["outline"], crit_polys, area_drop=area_drop)
     if grid_plan.n == 0:
         raise AutoplaceError("outline contains no grid points at step %d" % plan_step)
     # trunk direction: runs travel the floor's long axis first, then the other
@@ -2097,12 +2451,179 @@ def autoplace_floor(model, config, floor_id, request):
         ch, sol, _worst = install_chains(positions)
         return ch, sol
 
+    # Brief 13: seed_nested support (see the comments at _NESTED_EIRP_CACHE).
+    # The run DL is the request cap; _parse_remotes routes remote overrides
+    # into p["remotes"]["element"], which is what the chain reads.
+    _nested_fp = _nested_model_fp(bands, raw_walls, grid_plan)
+    _run_dl = None
+    if p["remotes"]["enabled"]:
+        _cap = p["remotes"]["element"].get("max_dl_out_dbm")
+        if _cap is not None:
+            _run_dl = round(float(_cap), 2)
+    _ckey = (id(model), _nested_cfg_fp(config), _nested_chain_fp(request))
+    _cent = _NESTED_EIRP_CACHE.setdefault(
+        _ckey, {"model": model, "config": config, "refs": {}})
+
+    def _stub_positions_for(n):
+        """The engine's own stub lattice with at least n nodes: the stub is
+        used with 'about n' nodes for the EIRP estimate; the nested seed's
+        reach needs an n-antenna chain, so the lattice is refined until it
+        holds n antennas."""
+        pos = _stub_positions(grid_plan, p["outline"], ppm, n, None)
+        tries = 0
+        n_eff = n
+        while len(pos) < n and tries < 3 and len(pos) > 0:
+            n_eff = max(n_eff + 1, int(math.ceil(n * float(n_eff) / len(pos))))
+            tries += 1
+            pos = _stub_positions(grid_plan, p["outline"], ppm, n_eff, None)
+        return pos
+
+    def _shifted(base, unit, dlq):
+        return {bid: (base[bid] + (min(dlq, unit[bid]) - unit[bid])
+                      if unit.get(bid) is not None else base[bid])
+                for bid in base}
+
+    def eirp_for_n(n, dl=None):
+        """Per-antenna planning EIRP (dBm) per band for n antennas on the
+        remote at remote DL `dl` (this request's cap when None)."""
+        n = max(1, int(n))
+        dlq = None if dl is None else round(float(dl), 2)
+        refs = _cent["refs"]
+        if dlq is None:
+            ent = refs.get(None)
+            if ent and ent.get(n):
+                return dict(ent[n]["base"])
+        else:
+            usable = [r for r in refs if r is not None and r >= dlq and n in refs[r]]
+            if usable:
+                got = refs[min(usable)][n]
+                return _shifted(got["base"], got["unit"], dlq)
+        # solve fresh at this cap: one stub chain with n antennas. The chain
+        # reads the cap from p["remotes"]["element"]; a higher-than-solved cap
+        # is applied for the solve, then restored.
+        cap_ref = _run_dl if dlq is None else dlq
+        old = None
+        if dlq is not None and _run_dl is not None and dlq != _run_dl:
+            old = p["remotes"]["element"].get("max_dl_out_dbm")
+            p["remotes"]["element"]["max_dl_out_dbm"] = dlq
+        try:
+            pos = _stub_positions_for(n)
+            ch, sol = install_and_solve(pos)
+        finally:
+            if old is not None:
+                p["remotes"]["element"]["max_dl_out_dbm"] = old
+        eirps = _eirps_from_solve(sol, p["bands"])
+        unit_out = _unit_out_dbm(sol, p["bands"], p["remotes"]["enabled"])
+        ids = [e["id"] for e in ch.elements if e["type"] == "antenna"]
+        base = {bid: _percentile25([eirps[bid][a][0] for a in ids])
+                for bid in p["bands"]}
+        refs.setdefault(cap_ref, {})[n] = {"base": base, "unit": dict(unit_out)}
+        if dlq is None:
+            return dict(base)
+        return _shifted(base, unit_out, dlq)
+
+    # brief 16 Part BB.2 (Matt 2026-12-01): the weakest antenna's per-band
+    # EIRP for n antennas on the remote, from the same stub path and cache
+    # keys as eirp_for_n with the p25 replaced by the minimum over the same
+    # solved antennas. `eirp_for_n` is unchanged and keeps returning the p25.
+    def eirp_weakest_for_n(n, dl=None):
+        """Per-band EIRP of the WEAKEST antenna (dBm) for n antennas on the
+        remote at remote DL `dl` (this request's cap when None)."""
+        n = max(1, int(n))
+        dlq = None if dl is None else round(float(dl), 2)
+        mrefs = _cent.setdefault("min_refs", {})
+        if dlq is None:
+            ment = mrefs.get(None)
+            if ment and ment.get(n):
+                return dict(ment[n]["base"])
+        else:
+            usable = [r for r in mrefs
+                      if r is not None and r >= dlq and n in mrefs[r]]
+            if usable:
+                got = mrefs[min(usable)][n]
+                return _shifted(got["base"], got["unit"], dlq)
+        cap_ref = _run_dl if dlq is None else dlq
+        old = None
+        if dlq is not None and _run_dl is not None and dlq != _run_dl:
+            old = p["remotes"]["element"].get("max_dl_out_dbm")
+            p["remotes"]["element"]["max_dl_out_dbm"] = dlq
+        old_count = p["remotes"].get("count")
+        try:
+            # brief 16 Part BA/BB.2: the port model is ONE port feeding n
+            # antennas, so the estimate always solves a one-remote chain with
+            # n antennas, whatever the request's remotes count happens to be
+            # at the call (the seed's build must not depend on it).
+            p["remotes"]["count"] = 1
+            pos = _stub_positions_for(n)
+            ch, sol = install_and_solve(pos)
+        finally:
+            p["remotes"]["count"] = old_count
+            if old is not None:
+                p["remotes"]["element"]["max_dl_out_dbm"] = old
+        eirps = _eirps_from_solve(sol, p["bands"])
+        unit_out = _unit_out_dbm(sol, p["bands"], p["remotes"]["enabled"])
+        ids = [e["id"] for e in ch.elements if e["type"] == "antenna"]
+        base = {bid: (min(eirps[bid][a][0] for a in ids) if ids else 0.0)
+                for bid in p["bands"]}
+        mrefs.setdefault(cap_ref, {})[n] = {"base": base, "unit": dict(unit_out)}
+        if dlq is None:
+            return dict(base)
+        return _shifted(base, unit_out, dlq)
+
+    # brief 19 Part FB.1 (Matt 2026-12-02): a closure that solves ONE port
+    # (one remote, remotes.count 1, restored in a finally like the brief 16
+    # hook above) feeding EXACTLY the given antenna positions -- the seed's
+    # own tight-spaced port layout, not the engine's spread-out stub lattice
+    # -- and returns the weakest antenna's EIRP per band. The port start
+    # (headend_xy, read only by build_chain's remotes.units path) is
+    # overridden to the floor's own riser mark when the floor has one, read
+    # the same way pmf.py reads seed marks (dict x/y or a 2-element list),
+    # restored in the same finally. Added beside eirp_weakest_for_n; that
+    # function and eirp_for_n are untouched.
+    def eirp_weakest_for_positions(positions, dl=None):
+        """Per-band EIRP of the WEAKEST antenna (dBm) for a port feeding
+        exactly `positions` ((x, y) px pairs), at remote DL `dl` (this
+        request's cap when None). Same parts, splitter family, connectors,
+        jumpers and coax as the run (it calls the run's own install_and_solve)."""
+        nonlocal headend_xy
+        dlq = None if dl is None else round(float(dl), 2)
+        old_headend = headend_xy
+        _riser = floor.get("riser")
+        if isinstance(_riser, dict) and "x" in _riser and "y" in _riser:
+            _riser = [_riser["x"], _riser["y"]]
+        if isinstance(_riser, (list, tuple)) and len(_riser) == 2:
+            headend_xy = (round(float(_riser[0]), 1), round(float(_riser[1]), 1))
+        cap_old = None
+        if dlq is not None and _run_dl is not None and dlq != _run_dl:
+            cap_old = p["remotes"]["element"].get("max_dl_out_dbm")
+            p["remotes"]["element"]["max_dl_out_dbm"] = dlq
+        count_old = p["remotes"].get("count")
+        try:
+            p["remotes"]["count"] = 1
+            pos = [(float(x), float(y)) for x, y in positions]
+            ch, sol = install_and_solve(pos)
+        finally:
+            p["remotes"]["count"] = count_old
+            if cap_old is not None:
+                p["remotes"]["element"]["max_dl_out_dbm"] = cap_old
+            headend_xy = old_headend
+        eirps = _eirps_from_solve(sol, p["bands"])
+        unit_out = _unit_out_dbm(sol, p["bands"], p["remotes"]["enabled"])
+        ids = [e["id"] for e in ch.elements if e["type"] == "antenna"]
+        base = {bid: (min(eirps[bid][a][0] for a in ids) if ids else 0.0)
+                for bid in p["bands"]}
+        if dlq is None:
+            return dict(base)
+        return _shifted(base, unit_out, dlq)
+
     fixed = _fixed_antennas(model, floor, base_elements)
 
     # the placed antenna is the model default for this request (never a
     # directional type): its gain enters both link budgets
-    ant_gain = float(((config.get("antennas") or {}).get(p["antenna_id"]) or {}
-                      ).get("gain_db", 2.0))
+    # per band: an antenna with datasheet gain_db_by_freq has a different gain per band
+    _acfg = (config.get("antennas") or {}).get(p["antenna_id"]) or {}
+    _bf = {b["id"]: float(b["freq_mhz"]) for b in config.get("bands", [])}
+    ant_gain = {bid: antenna_gain_db(_acfg, _bf[bid]) for bid in p["bands"]}
     uplink = p["uplink"]
 
     # --- iteration 0: stub chain to estimate per-antenna EIRP --------------
@@ -2125,11 +2646,23 @@ def autoplace_floor(model, config, floor_id, request):
         last = None
         for it in range(int(ap["max_outer_iterations"])):
             outer_total += 1
-            fixed_lin = _fixed_lin(grid_plan, bands, floor, fixed, eirps)
+            fixed_lin = _fixed_lin(grid_plan, bands, floor, fixed, eirps,
+                                   config=config, auto_pat=_pat)
             ul_pl = _uplink_plan_limits(uplink, bands, e_plan, unit_out, ant_gain)
             pl = _Planner(grid_plan, bands, reqs_plan, e_plan, fixed_lin, margin,
                           p["cap"], ppm, p["outline"], walls, float(ap["min_radius_m"]),
                           ul_pl=ul_pl)
+            # brief 13: seed_nested reach support (per-antenna EIRP at the run
+            # DL per antenna count, the run DL, and the model fingerprint);
+            # brief 16 Part BB.2: the weakest-antenna variant of the same hook
+            pl.eirp_for_n = eirp_for_n
+            pl.eirp_weakest_for_n = eirp_weakest_for_n
+            # brief 19 Part FB.1 (Matt 2026-12-02): the seed's-own-positions
+            # EIRP hook, attached beside eirp_weakest_for_n (neither of the
+            # brief 13/16 hooks above is modified)
+            pl.eirp_weakest_for_positions = eirp_weakest_for_positions
+            pl.nested_dl_dbm = _run_dl
+            pl.nested_fp = _nested_fp
             pl.seed()
             stalled = pl.fill()
             pl.prune()
@@ -2144,7 +2677,8 @@ def autoplace_floor(model, config, floor_id, request):
             ids = [e["id"] for e in ch.elements if e["type"] == "antenna"]
             auto_xy = [(e["id"], e["x"], e["y"]) for e in ch.elements
                        if e["type"] == "antenna"]
-            lin = _lin_from(grid_plan, bands, floor, fixed, eirps, auto_xy)
+            lin = _lin_from(grid_plan, bands, floor, fixed, eirps, auto_xy,
+                            config=config, auto_pat=_pat)
             tgt_met = True
             for r in reqs_plan:
                 if r.n_in and 100.0 * _count(r, lin[r.band], grid_plan.n) / r.n_in \
@@ -2177,10 +2711,10 @@ def autoplace_floor(model, config, floor_id, request):
             break
         # --- verify at the requested step with the exact predict arithmetic
         if grid_final is None:
-            grid_final = _Grid(floor, vstep, p["outline"], crit_polys)
+            grid_final = _Grid(floor, vstep, p["outline"], crit_polys, area_drop=area_drop)
         reqs_final, _, _ = _build_requirements(config, floor, grid_final, bands, p)
         lin_f = _lin_from(grid_final, bands, floor, fixed, final["eirps"],
-                          final["auto_xy"])
+                          final["auto_xy"], config=config, auto_pat=_pat)
         rows, ok_all = _summarize(reqs_final, lin_f, grid_final)
         final["verify"] = (rows, ok_all, grid_final, reqs_final)
         if ok_all:
@@ -2204,9 +2738,10 @@ def autoplace_floor(model, config, floor_id, request):
 
     if "verify" not in final:
         if grid_final is None:
-            grid_final = _Grid(floor, vstep, p["outline"], crit_polys)
+            grid_final = _Grid(floor, vstep, p["outline"], crit_polys, area_drop=area_drop)
         reqs_final, _, _ = _build_requirements(config, floor, grid_final, bands, p)
-        lin_f = _lin_from(grid_final, bands, floor, fixed, eirps, final["auto_xy"])
+        lin_f = _lin_from(grid_final, bands, floor, fixed, eirps, final["auto_xy"],
+                          config=config, auto_pat=_pat)
         rows, ok_all = _summarize(reqs_final, lin_f, grid_final)
     else:
         rows, ok_all, grid_final, reqs_final = final["verify"]
@@ -2258,6 +2793,13 @@ def autoplace_floor(model, config, floor_id, request):
             "height_band": z["height_band"] if z else None,
             "pathway": z["pathway"] if z else None,
             "height_offset_m": (round(z["ceiling_height_m"] - base_h, 2) if z else 0.0),
+            "v_bw_3db_deg": (_pat[0] if _pat else None),
+            "downtilt_deg": (_pat[1] if _pat else None),
+            "height_above_plane_m": (round(
+                antenna_height_above_plane_m(
+                    floor, config,
+                    (dv_fn(e["x"], e["y"]) or 0.0) if dv_fn is not None else 0.0), 2)
+                if _pat else None),
             "eirp_dbm": {bid: eirps[bid][e["id"]][0] for bid in p["bands"]}})
 
     counts = {"antennas": final["chain"].counts["antenna"],
@@ -2353,11 +2895,13 @@ def autoplace_floor(model, config, floor_id, request):
 
     # limiting band and direction (downlink EIRP - RSRP threshold vs the
     # uplink budget, per band, on the final solved layout)
-    thr_dl = p["threshold_dbm"] - p["rsrp_offset_db"]
+    thr_dl = p["threshold_dbm"] - p["rsrp_offset_db"] + p["margin_db"]
+    unit_out_final = _unit_out_dbm(sol, p["bands"], p["remotes"]["enabled"])
     limiting = _limiting_report(p, uplink, bands, eirps, sol, final["chain"],
-                                ant_gain, thr_dl,
-                                _unit_out_dbm(sol, p["bands"],
-                                              p["remotes"]["enabled"]))
+                                ant_gain, thr_dl, unit_out_final)
+    uplink_coverage = _uplink_map(p, uplink, bands, floor, grid_final,
+                                  reqs_final, final, sol, ant_gain,
+                                  unit_out_final, config, _pat)
     lb, ld = limiting["limiting_band"], limiting["limiting_direction"]
     limit_row = (limiting["bands"][lb] if lb else None)
     limit_pl = (limit_row["downlink_max_path_loss_db" if ld == "downlink"
@@ -2402,9 +2946,17 @@ def autoplace_floor(model, config, floor_id, request):
         "total_antennas_on_floor": total_ants,
         "fixed_antennas_counted": sum(1 for _, _ in fixed),
         "antenna_id": p["antenna_id"],
+        "splitter_family": splitter_family,
+        "branch_cable_id": p["branch"],
         "targets": {"bands": p["bands"], "threshold_dbm": p["threshold_dbm"],
                     "coverage_target_pct": p["coverage_target_pct"],
                     "rsrp_offset_db": p["rsrp_offset_db"],
+                    "coverage_margin_db": p["margin_db"],
+                    "coverage_margin_parts": p["margin_parts"] if p["margin_src"] == "config" else None,
+                    "coverage_margin_source": p["margin_src"],
+                    "coverage_area": dict(area_info,
+                                          system_type=sys_eff,
+                                          n_points_excluded=int(getattr(grid_final, "excluded", 0))),
                     "nfpa_bands": nfpa_bands,
                     "outline": "polygon" if p["outline"] else "canvas rectangle"},
         "achieved": rows,
@@ -2419,11 +2971,23 @@ def autoplace_floor(model, config, floor_id, request):
             "plan_margin_pct": round(margin, 2),
             "history": history},
         "planning_eirp_dbm": {bid: round(v, 2) for bid, v in e_plan.items()},
+        "vertical_pattern": {"applied": bool(_pat),
+                             "v_bw_3db_deg": (_pat[0] if _pat else None),
+                             "downtilt_deg": (_pat[1] if _pat else None),
+                             "sla_db": (_pat[2] if _pat else None),
+                             "receiver_height_m": float(
+                                 (config.get("vertical_pattern") or {}).get(
+                                     "receiver_height_m", 1.5)),
+                             "antenna_ceiling_m": (float(floor["ceiling_height_m"])
+                                                   if floor.get("ceiling_height_m") is not None
+                                                   else float(ap["floor_height_m"])),
+                             "ref": "config vertical_pattern (3GPP TR 38.901 Table 7.3-1 form)"},
         "antennas": ant_rows,
         "topology": chosen_topology,
         "topology_choice": topo_choice,
         "uplink": ({"enabled": True, "params": uplink["params"]}
                    if uplink["enabled"] else {"enabled": False}),
+        "uplink_coverage": uplink_coverage,
         "limiting": limiting,
         "summary": summary,
         "elements_added": counts,

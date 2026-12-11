@@ -1,0 +1,117 @@
+{
+ "dl_bases": {
+  "port_17": 17.0,
+  "port_minus_split": 12.93,
+  "bisect_floor": -43.0
+ },
+ "results": {
+  "N1_port_17": {
+   "dl_dbm": 17.0,
+   "ok": true,
+   "n_ants": 1,
+   "reach_min": 36.231,
+   "reach_med": 36.231,
+   "reach_max": 36.231,
+   "seed_gap_pct": 51.78
+  },
+  "N1_port_minus_split": {
+   "dl_dbm": 12.93,
+   "ok": true,
+   "n_ants": 1,
+   "reach_min": 28.255,
+   "reach_med": 28.255,
+   "reach_max": 28.255,
+   "seed_gap_pct": 68.74
+  },
+  "N1_bisect_floor": {
+   "dl_dbm": -43.0,
+   "ok": true,
+   "n_ants": 1,
+   "reach_min": 1.128,
+   "reach_med": 1.128,
+   "reach_max": 1.128,
+   "seed_gap_pct": 99.95
+  },
+  "N4_port_17": {
+   "dl_dbm": 17.0,
+   "ok": true,
+   "n_ants": 4,
+   "reach_min": 10.155,
+   "reach_med": 17.553,
+   "reach_max": 18.712,
+   "seed_gap_pct": 70.92
+  },
+  "N4_port_minus_split": {
+   "dl_dbm": 12.93,
+   "ok": true,
+   "n_ants": 4,
+   "reach_min": 6.77,
+   "reach_med": 11.781,
+   "reach_max": 12.361,
+   "seed_gap_pct": 83.52
+  },
+  "N4_bisect_floor": {
+   "dl_dbm": -43.0,
+   "ok": true,
+   "n_ants": 4,
+   "reach_min": 1.128,
+   "reach_med": 1.128,
+   "reach_max": 1.128,
+   "seed_gap_pct": 99.79
+  },
+  "N12_port_17": {
+   "dl_dbm": 17.0,
+   "ok": true,
+   "n_ants": 12,
+   "reach_min": 5.171,
+   "reach_med": 7.569,
+   "reach_max": 9.373,
+   "seed_gap_pct": 75.54
+  },
+  "N12_port_minus_split": {
+   "dl_dbm": 12.93,
+   "ok": true,
+   "n_ants": 12,
+   "reach_min": 3.742,
+   "reach_med": 5.412,
+   "reach_max": 5.642,
+   "seed_gap_pct": 89.74
+  },
+  "N12_bisect_floor": {
+   "dl_dbm": -43.0,
+   "ok": true,
+   "n_ants": 12,
+   "reach_min": 0.0,
+   "reach_med": 0.0,
+   "reach_max": 0.0,
+   "seed_gap_pct": 99.36
+  },
+  "N49_port_17": {
+   "dl_dbm": 17.0,
+   "ok": true,
+   "n_ants": 49,
+   "reach_min": 2.764,
+   "reach_med": 5.971,
+   "reach_max": 6.864,
+   "seed_gap_pct": 57.74
+  },
+  "N49_port_minus_split": {
+   "dl_dbm": 12.93,
+   "ok": true,
+   "n_ants": 49,
+   "reach_min": 2.523,
+   "reach_med": 3.909,
+   "reach_max": 4.068,
+   "seed_gap_pct": 82.08
+  },
+  "N49_bisect_floor": {
+   "dl_dbm": -43.0,
+   "ok": true,
+   "n_ants": 49,
+   "reach_min": 0.0,
+   "reach_med": 0.0,
+   "reach_max": 0.0,
+   "seed_gap_pct": 97.4
+  }
+ }
+}

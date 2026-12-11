@@ -16,6 +16,13 @@
       "ibwave_type": "Cable", "unit": "ft",
       "source": "ANS quote history, 81 jobs"
     },
+    "cable.ica12_50jpl": {
+      "manufacturer": "", "model": "",
+      "description": "1/2 in plenum rated air dielectric coax, 50 ohm, blue jacket, per ft",
+      "ibwave_type": "Cable", "unit": "ft",
+      "source": "no ANS standard yet",
+      "note": "Datasheet part for the engine: RFS ICA12-50JPL, the horizontal cable in every Sugar House 26-01038 iBwave equipment list. Not checked against the ANS quote history, so no catalog part is set."
+    },
     "cable.coax_1_2in_plenum": {
       "manufacturer": "CommScope", "model": "HL4RPV-50",
       "description": "1/2 in corrugated air dielectric coax, plenum rated, per ft",
@@ -117,6 +124,20 @@
       "description": "Cell-Max low PIM omni in-building antenna, 617 to 6000 MHz",
       "ibwave_type": "Antenna", "unit": "ea",
       "source": "ANS quote history, 69 jobs"
+    },
+    "antenna.surecall_sc528w": {
+      "manufacturer": "", "model": "",
+      "description": "Ultra Thin omni ceiling antenna, 617 to 2700 MHz, N female",
+      "ibwave_type": "Antenna", "unit": "ea",
+      "source": "no ANS standard yet",
+      "note": "Datasheet part for the engine: SureCall SC-528W, the indoor antenna in every Sugar House 26-01038 iBwave equipment list. Not checked against the ANS quote history, so no catalog part is set."
+    },
+    "antenna.westell_cs03_022_822": {
+      "manufacturer": "Westell", "model": "",
+      "description": "Omni ceiling antenna CS03-022-822/N-BK, 3 dBi at 698-960 MHz, 4 dBi at 1710-2700 MHz, 5 dBi at 3300-4000 MHz, N female, black",
+      "ibwave_type": "Antenna", "unit": "ea",
+      "source": "no ANS standard yet",
+      "note": "Spec sheet part for the engine: Westell CS03-022-822/N-BK (spec sheet IBW-CS03-022-822N-BK-DS.pdf in Documents\\Vendors\\SureCall Specs), the design antenna of the Sugar House 26-01038 Westell iBwave maps (config antennas entry, brief 9 Part AB). Not checked against the ANS quote history, so no catalog part is set."
     },
     "antenna.panel_das": {
       "manufacturer": "Westell", "model": "CS03-777-999",

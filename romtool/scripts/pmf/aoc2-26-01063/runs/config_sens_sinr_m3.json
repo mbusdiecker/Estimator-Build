@@ -1,0 +1,1286 @@
+{
+ "tool": "ROMtool",
+ "version": "0.4.0",
+ "phase": 4,
+ "comment": "All bands, materials, cables, parts, KPI presets and report colors are data. Phase 2 (LMR/FirstNet) and phase 3 (5G NR) add entries here without code changes. Phase 4 (Class 1 labor estimates) lives in config/estimating.json (factor values, rate card) + config/labor_units.json (catalog, regenerate with scripts/build_labor_units.py). Frequencies are DL center MHz (arithmetic midpoint of the DL block). NR bands carry technology=5G NR which opts them into the kpi_presets.nr_ssrsp SS-RSRP evaluation. Wall losses are dB at wall_loss_ref_mhz, scaled linearly in the log-frequency domain (ITU-R P.2040-style). Cable loss is dB/100m at anchor GHz values, interpolated linearly in the log-frequency domain. Per-band low-band overrides: n_exponent_overrides (per-environment N for this band) and wall_loss_scale_db (additive dB correction on every scaled wall loss). Optional per-band ss_rsrp_offset_db converts composite carrier RSSI to SS-RSRP estimate (total_port_EIRP - 10log10(N_RE) style; leave unset for 0). More NR bands are config-only additions, e.g. the 3.3 GHz n78 (3300-3800 MHz, DL midpoint 3550 in Europe, or a 3.3-3.4 GHz block at 3350): copy an N77_CBAND entry and set id/label/freq_mhz - no code changes needed.",
+ "itu_p1238_valid_mhz": [
+  300.0,
+  6000.0
+ ],
+ "p1238_validity_note": "ITU-R P.1238 (editions 10+) applies indoors from 300 MHz up to 100 GHz; the tool window here is 300-6000 MHz to cover the NR n77 C-band presets. VHF 150 (and to a lesser extent UHF 450) still sits below the window: N and wall losses are extrapolated, so predict() emits a model_warning and per-band n_exponent_overrides / wall_loss_scale_db exist to calibrate. Editable.",
+ "environments": {
+  "office": {
+   "label": "Office",
+   "n": 30.0
+  },
+  "commercial": {
+   "label": "Commercial / retail",
+   "n": 22.0
+  },
+  "residential": {
+   "label": "Residential",
+   "n": 28.0
+  }
+ },
+ "default_environment": "office",
+ "building_types_note": "Default indoor propagation per building type, used ONLY when a floor has no walls drawn (floor.building_type, else project building_type). PL = 20log10(f) + N*log10(d) + clutter_db_per_m*d - 28 (+ floor loss). Walls drawn -> the project environment N plus wall crossings, exactly as before. Each value carries a grade: P = published value (n_ref names the source), E = estimate with no published coefficient (analog noted, calibrate against closed jobs before relying on it). N values are the ~2 GHz column; use a band's n_exponent_overrides[<building_type id>] to set a different N for a band. clutter_db_per_m is an optional extra loss per metre (obstruction/clutter loss): calibrated values are grade C (see clutter_ref), others are estimates (grade E) or 0.0. Cross-check literature (not used for numbers here): COST 231 one-slope / multi-wall models (COST 231 Final Report, Digital Mobile Radio Towards Future Generation Systems, 1999), which express the same distance-slope idea. The ITU-R P.1238 Table 2 values below match the environments block above; re-check them against the edition you cite before issuing a design.",
+ "building_types_min_walls": 1,
+ "building_types_subtype_note": "office is the generic type, used when the layout is unknown. office_open (open plan, atria, halls), office_standard (standard corporate) and office_dense (dense private offices, cubes, labs) take office N and differ only in clutter. office_open and office_dense clutter are grade E starting values from clutter_map classes, not calibrated.",
+ "system_types": [
+  "das",
+  "dran",
+  "bda",
+  "cellular",
+  "public_safety"
+ ],
+ "system_type_note": "Optional system_type (project, floor or autoplace request; the request wins, then floor, then project) selects clutter_by_system[<system>] on a building type when it has one, instead of clutter_db_per_m. No building type carries clutter_by_system yet, so the setting changes nothing until calibration adds values. cellular and public_safety (owner, 2026-11-30) are the two coverage-area system types: config coverage_area.exclude_classes keys on them, and pmf runs pass --system cellular by default. clutter_by_system_grade and clutter_by_system_ref are per building type.",
+ "building_types": {
+  "office": {
+   "label": "Office",
+   "n": 30.0,
+   "n_grade": "P",
+   "n_ref": "ITU-R P.1238 Table 2 distance power loss coefficient N, office, 1.8-2 GHz (same value as environments.office)",
+   "clutter_db_per_m": 0.2,
+   "clutter_grade": "C",
+   "clutter_ref": "calibrated 2026-11-11 (run 5) on 9 ANS office designs pooled (all office subtypes), used when the layout is unknown, with fiber remotes at 33 dBm max output and +10 dB link gain, taps and branch losses, RSRP -95 dBm over 95%, floors and areas taken from the design documents; leave-one-out median count error 34% in-sample; Estimator Build romtool-test/RESULTS.md. Refit when the OEM remote spec replaces the 33 dBm / +10 dB stand-in."
+  },
+  "office_open": {
+   "label": "Office, open plan",
+   "n": 30.0,
+   "n_grade": "P",
+   "n_ref": "ITU-R P.1238 Table 2 distance power loss coefficient N, office, 1.8-2 GHz (same N as building_types.office)",
+   "clutter_db_per_m": 0.1,
+   "clutter_grade": "E",
+   "clutter_ref": "starting value = clutter_map class open (0.1, estimate); not calibrated against ANS designs"
+  },
+  "office_standard": {
+   "label": "Office, standard corporate",
+   "n": 30.0,
+   "n_grade": "P",
+   "n_ref": "ITU-R P.1238 Table 2 distance power loss coefficient N, office, 1.8-2 GHz (same value as environments.office)",
+   "clutter_db_per_m": 0.2,
+   "clutter_grade": "C",
+   "clutter_ref": "calibrated 2026-11-11 (run 5) on 6 ANS standard office designs, with fiber remotes at 33 dBm max output and +10 dB link gain, taps and branch losses, RSRP -95 dBm over 95%, floors and areas taken from the design documents; leave-one-out median count error 20%; Estimator Build romtool-test/RESULTS.md. Refit when the OEM remote spec replaces the 33 dBm / +10 dB stand-in."
+  },
+  "office_dense": {
+   "label": "Office, dense private offices / cubes / labs",
+   "n": 30.0,
+   "n_grade": "P",
+   "n_ref": "ITU-R P.1238 Table 2 distance power loss coefficient N, office, 1.8-2 GHz (same N as building_types.office)",
+   "clutter_db_per_m": 0.6,
+   "clutter_grade": "C",
+   "clutter_ref": "calibrated 2026-11-11 (run 5) on 3 ANS dense office and classroom designs (FLETC buildings 654, 202, 61); thin sample, with fiber remotes at 33 dBm max output and +10 dB link gain, taps and branch losses, RSRP -95 dBm over 95%, floors and areas taken from the design documents; leave-one-out median count error 57%; Estimator Build romtool-test/RESULTS.md. Refit when the OEM remote spec replaces the 33 dBm / +10 dB stand-in."
+  },
+  "hotel_residential": {
+   "label": "Hotel / residential",
+   "n": 28.0,
+   "n_grade": "P",
+   "n_ref": "ITU-R P.1238 Table 2 N, residential, 1.8-2 GHz (same value as environments.residential)",
+   "clutter_db_per_m": 0.6,
+   "clutter_grade": "C",
+   "clutter_ref": "calibrated 2026-11-11 (run 5) on 5 ANS hotel, residential and dormitory designs, with fiber remotes at 33 dBm max output and +10 dB link gain, taps and branch losses, RSRP -95 dBm over 95%, floors and areas taken from the design documents; leave-one-out median count error 12%; Estimator Build romtool-test/RESULTS.md. Refit when the OEM remote spec replaces the 33 dBm / +10 dB stand-in."
+  },
+  "retail_mall": {
+   "label": "Retail / mall",
+   "n": 22.0,
+   "n_grade": "P",
+   "n_ref": "ITU-R P.1238 Table 2 N, commercial, 1.8-2 GHz (same value as environments.commercial)",
+   "clutter_db_per_m": 0.0,
+   "clutter_grade": "E",
+   "clutter_ref": "not calibrated"
+  },
+  "hospital": {
+   "label": "Hospital",
+   "n": 30.0,
+   "n_grade": "E",
+   "n_ref": "estimate: no published hospital coefficient; analog = ITU-R P.1238 office N. Dense partitions and shielded rooms usually argue for a higher N; calibrate.",
+   "clutter_db_per_m": 0.6,
+   "clutter_grade": "C",
+   "clutter_ref": "calibrated 2026-11-11 (run 5) on 12 ANS hospital designs, with fiber remotes at 33 dBm max output and +10 dB link gain, taps and branch losses, RSRP -95 dBm over 95%, floors and areas taken from the design documents; leave-one-out median count error 17%; Estimator Build romtool-test/RESULTS.md. Refit when the OEM remote spec replaces the 33 dBm / +10 dB stand-in."
+  },
+  "school_campus": {
+   "label": "School / campus",
+   "n": 30.0,
+   "n_grade": "E",
+   "n_ref": "estimate: no published school coefficient; analog = ITU-R P.1238 office N (classroom/corridor layout).",
+   "clutter_db_per_m": 0.4,
+   "clutter_grade": "E",
+   "clutter_ref": "one ANS design fits 0.4 with fiber remotes at 33 dBm and +10 dB; one job is too few to grade C"
+  },
+  "warehouse_open": {
+   "label": "Warehouse / open",
+   "n": 22.0,
+   "n_grade": "E",
+   "n_ref": "estimate: no published warehouse coefficient; analog = ITU-R P.1238 commercial N (large open volume). Dense racking or metal stock raises it; calibrate.",
+   "clutter_db_per_m": 1.2,
+   "clutter_grade": "C",
+   "clutter_ref": "calibrated 2026-11-11 (run 5) on 4 ANS warehouse designs, with fiber remotes at 33 dBm max output and +10 dB link gain, taps and branch losses, RSRP -95 dBm over 95%, floors and areas taken from the design documents; leave-one-out median count error 16%; Estimator Build romtool-test/RESULTS.md. Refit when the OEM remote spec replaces the 33 dBm / +10 dB stand-in."
+  },
+  "parking_garage": {
+   "label": "Parking garage",
+   "n": 22.0,
+   "n_grade": "E",
+   "n_ref": "estimate: no published garage coefficient; analog = ITU-R P.1238 commercial N (open deck with columns). Slab-enclosed levels are handled by floor loss.",
+   "clutter_db_per_m": 0.4,
+   "clutter_grade": "E",
+   "clutter_ref": "one ANS design (SC State House parking deck, 3 levels, 732,758 sq ft, 59 antennas) fits 0.4 with fiber remotes at 33 dBm and +10 dB; one job is too few to grade C"
+  },
+  "stadium_venue": {
+   "label": "Stadium / venue",
+   "n": 22.0,
+   "n_grade": "E",
+   "n_ref": "estimate: no published venue coefficient; analog = ITU-R P.1238 commercial N (large open bowl and concourse). Crowd loading is not modeled; calibrate.",
+   "clutter_db_per_m": 0.0,
+   "clutter_grade": "E",
+   "clutter_ref": "not calibrated"
+  }
+ },
+ "clutter_map_note": "Per-square clutter classes scored from a floor plan image (romtool/clutter_map.py; README section 'Clutter map'). When a floor carries a clutter map and has no walls drawn, predict and autoplace replace the uniform building-type clutter term with the sum over squares of db_per_m x path length through the square along the straight antenna-to-point line; the building type (or environment) N still sets the distance term. Walls drawn take precedence exactly as before (the map is then ignored). Every number in this block is grade E (estimate): the class dB/m values are STARTING values derived from the calibrated building-type clutter (office 0.3, hospital 0.6, warehouse_open 1.0; grade C in building_types) and have not been calibrated per class. The scoring thresholds are tuning values chosen on synthetic plans, not measured on ANS plans. Calibrate classes against closed jobs before relying on counts.",
+ "clutter_map": {
+  "cell_m": 3.0,
+  "dark_threshold": 128,
+  "min_wall_len_m": 0.9,
+  "smooth_cells": 1,
+  "core_fill_pct": 55.0,
+  "light_cpm": 0.05,
+  "dense_cpm": 0.2,
+  "exterior_max_dark_pct": 0.1,
+  "detect_exterior": true,
+  "core_rect_exclusive": true,
+  "core_rect_exclusive_ref": "Matt 2026-11-30: the cores are given from the plan (core_overrides rectangles), so when a map carries them, cells the auto detector classed core outside the rectangles go back to the class the build gives with core detection off (density thresholds decide). The 0.5 m floor 4 map has 7 such cells along the crop edges (solid exterior-wall poche). core_fill_pct is unchanged; the auto detector still runs and still finds solid poche on maps without recorded rectangles (switch off there).",
+  "param_grade": "E",
+  "param_ref": "estimate: cell_m 3 m is the default square from the request; dark_threshold is mid-gray; min_wall_len_m (shortest straight dark run kept as wall, drops text and hatching), smooth_cells (window radius in squares), core_fill_pct (ink fraction that marks solid core poche), light_cpm / dense_cpm (wall crossings per metre, mean of both axes, bounding open / light / dense) and exterior_max_dark_pct are tuning values with no published source",
+  "zones_note": "Zones (romtool/zones.py; README section 'Area zones') use the classes below. Classes with a calibrated building type value take that value and grade (C). Other zone values are starting values, grade E, with the source named in ref. height_band and pathway are the class defaults for a zone's ceiling height and cable pathway (names from ceiling_height_bands and cable_pathways). Codes must be unique one-character keys; '_' is reserved for the zones-only fallback square.",
+  "ceiling_height_bands": {
+   "Up to 10 ft": {
+    "height_m": 3.0,
+    "grade": "E",
+    "ref": "estimate: 10 ft ceiling taken as 3.0 m; not measured"
+   },
+   "10 to 15 ft": {
+    "height_m": 3.8,
+    "grade": "E",
+    "ref": "estimate: midpoint of 10 to 15 ft (12.5 ft) taken as 3.8 m; not measured"
+   },
+   "15 to 20 ft": {
+    "height_m": 5.3,
+    "grade": "E",
+    "ref": "estimate: midpoint of 15 to 20 ft (17.5 ft) taken as 5.3 m; not measured"
+   },
+   "Over 20 ft (lift)": {
+    "height_m": 7.6,
+    "grade": "E",
+    "ref": "estimate: lift-accessed ceiling taken as 25 ft (7.6 m); not measured"
+   }
+  },
+  "cable_pathways": [
+   "J-hook above drop ceiling",
+   "Cable tray",
+   "Conduit pull",
+   "Open ceiling / exposed",
+   "Hard lid ceiling",
+   "Vertical riser",
+   "Exterior / rooftop"
+  ],
+  "classes": {
+   "open": {
+    "label": "Open (atrium, hall, open plan)",
+    "code": "o",
+    "db_per_m": 0.1,
+    "grade": "E",
+    "ref": "estimate: half of the calibrated office value (0.2, grade C); open space with furniture only, no calibrated open-plan source",
+    "height_band": "10 to 15 ft",
+    "pathway": "Cable tray"
+   },
+   "light_office": {
+    "label": "Light office (sparse partitions)",
+    "code": "l",
+    "db_per_m": 0.2,
+    "grade": "E",
+    "ref": "starting value = building_types.office.clutter_db_per_m (0.2, calibrated 2026-11-11 (run 5), with fiber remotes at 33 dBm and +10 dB on 9 ANS office designs, grade C)",
+    "height_band": "Up to 10 ft",
+    "pathway": "J-hook above drop ceiling"
+   },
+   "dense_rooms": {
+    "label": "Dense rooms (patient / hotel rooms)",
+    "code": "d",
+    "db_per_m": 0.6,
+    "grade": "E",
+    "ref": "starting value = building_types.hospital.clutter_db_per_m (0.6, calibrated 2026-11-11 (run 5), with fiber remotes at 33 dBm and +10 dB on 12 ANS hospital designs, grade C)",
+    "height_band": "Up to 10 ft",
+    "pathway": "Hard lid ceiling"
+   },
+   "core": {
+    "label": "Core (stairs, elevators, shafts)",
+    "code": "c",
+    "db_per_m": 1.2,
+    "grade": "E",
+    "ref": "placeholder = highest calibrated building-type value (warehouse_open 1.2, grade C); concrete cores and shafts are not calibrated on their own",
+    "height_band": "Up to 10 ft",
+    "pathway": "Vertical riser"
+   },
+   "exterior": {
+    "label": "Exterior / none",
+    "code": "x",
+    "db_per_m": 0.0,
+    "grade": "E",
+    "ref": "outside the building; no obstruction modeled",
+    "height_band": "Over 20 ft (lift)",
+    "pathway": "Exterior / rooftop"
+   },
+   "warehouse_racked": {
+    "label": "Warehouse, racked storage",
+    "code": "r",
+    "db_per_m": 1.2,
+    "grade": "C",
+    "ref": "building_types.warehouse_open.clutter_db_per_m (1.2, calibrated 2026-11-11 (run 5), with fiber remotes at 33 dBm and +10 dB on 4 ANS warehouse designs, grade C)",
+    "height_band": "Over 20 ft (lift)",
+    "pathway": "Open ceiling / exposed"
+   },
+   "high_bay_open": {
+    "label": "High bay, open floor",
+    "code": "h",
+    "db_per_m": 0.1,
+    "grade": "E",
+    "ref": "starting value = clutter class open (0.1, estimate); no calibrated high-bay source; use warehouse_racked where racking or stock is present",
+    "height_band": "Over 20 ft (lift)",
+    "pathway": "Open ceiling / exposed"
+   },
+   "office_open": {
+    "label": "Office, open plan",
+    "code": "a",
+    "db_per_m": 0.1,
+    "grade": "E",
+    "ref": "starting value = building_types.office_open.clutter_db_per_m (0.1, estimate); not calibrated against ANS designs",
+    "height_band": "Up to 10 ft",
+    "pathway": "J-hook above drop ceiling"
+   },
+   "office_standard": {
+    "label": "Office, standard corporate",
+    "code": "s",
+    "db_per_m": 0.2,
+    "grade": "C",
+    "ref": "building_types.office_standard.clutter_db_per_m (0.2, calibrated 2026-11-11 (run 5), with fiber remotes at 33 dBm and +10 dB on 6 ANS standard office designs, grade C)",
+    "height_band": "Up to 10 ft",
+    "pathway": "J-hook above drop ceiling"
+   },
+   "office_dense": {
+    "label": "Office, dense private offices / cubes / labs",
+    "code": "e",
+    "db_per_m": 0.6,
+    "grade": "C",
+    "ref": "building_types.office_dense.clutter_db_per_m (0.6, calibrated 2026-11-11 (run 5), with fiber remotes at 33 dBm and +10 dB on 3 ANS dense office and classroom designs, grade C, thin sample)",
+    "height_band": "Up to 10 ft",
+    "pathway": "J-hook above drop ceiling"
+   },
+   "hospital_rooms": {
+    "label": "Hospital rooms",
+    "code": "p",
+    "db_per_m": 0.6,
+    "grade": "C",
+    "ref": "building_types.hospital.clutter_db_per_m (0.6, calibrated 2026-11-11 (run 5), with fiber remotes at 33 dBm and +10 dB on 12 ANS hospital designs, grade C)",
+    "height_band": "Up to 10 ft",
+    "pathway": "Hard lid ceiling"
+   },
+   "hotel_rooms": {
+    "label": "Hotel / residential rooms",
+    "code": "t",
+    "db_per_m": 0.6,
+    "grade": "C",
+    "ref": "building_types.hotel_residential.clutter_db_per_m (0.6, calibrated 2026-11-11 (run 5), with fiber remotes at 33 dBm and +10 dB on 5 ANS hotel, residential and dormitory designs, grade C)",
+    "height_band": "Up to 10 ft",
+    "pathway": "Conduit pull"
+   },
+   "retail": {
+    "label": "Retail / mall",
+    "code": "i",
+    "db_per_m": 0.0,
+    "grade": "E",
+    "ref": "building_types.retail_mall.clutter_db_per_m (0.0, not calibrated)",
+    "height_band": "10 to 15 ft",
+    "pathway": "Cable tray"
+   },
+   "parking_garage": {
+    "label": "Parking garage",
+    "code": "g",
+    "db_per_m": 0.4,
+    "grade": "E",
+    "ref": "building_types.parking_garage.clutter_db_per_m (0.4, one ANS design; not enough jobs to grade C)",
+    "height_band": "Up to 10 ft",
+    "pathway": "Open ceiling / exposed"
+   },
+   "stadium_bowl": {
+    "label": "Stadium bowl / venue",
+    "code": "y",
+    "db_per_m": 0.0,
+    "grade": "E",
+    "ref": "building_types.stadium_venue.clutter_db_per_m (0.0, not calibrated)",
+    "height_band": "Over 20 ft (lift)",
+    "pathway": "Cable tray"
+   }
+  }
+ },
+ "perimeter": {
+  "grade": "E",
+  "ref": "estimate: no published figure for any value. Starting values were set by hand on synthetic plans (tests/test_perimeter.py) and checked on one real office plan (page 1 of a customer RFQ set, 36 x 24 in vector PDF); they are not calibrated across plans. dark_threshold 128 is mid-gray; work_max_side 800 bounds the work grid; ink_fraction 0.1 counts a work cell as ink when 10 percent of its pixels are dark (thin CAD hairlines survive the downsample); min_feature_m 0.6 drops text glyphs and ticks; frame_frac 0.85 drops a sheet border spanning the page; frame_min_span 0.5 is the smallest span (both directions) of a closed ring that may be a sheet frame; frame_margin_frac 0.03 of the short side (and at least 2 gap distances) is the blank margin tested just inside the ring; frame_blank_frac 0.5 is the share of the ring that must have that margin blank. Lowered from 0.75 after the Burnett sheet measured 0.58: the building sits inside the margin along the east and west sides of the frame. A building's own exterior ring fails far below 0.5 because rooms and furniture stand against its walls; frame_peel_max 3 caps the peel rounds (0 turns peeling off); roi_line_m 0.2 is the widest line removed along a box edge (roi_line_px 3 without a scale); roi_edge_m 1.0 is how far from the edge such a line may lie (roi_edge_px 8 without a scale); roi_edge_share 0.4 is the share of the edge length the line must cover. Ink within roi_edge_m of a box edge that is continuous along roi_edge_share of the edge (gaps of at most roi_border_gap_m 0.3 m, roi_border_gap_px 6 without a scale) is treated as sheet border and removed whatever its thickness; a column pattern with regular gaps is kept. Limit: a solid wall within roi_edge_m of a box edge is removed with it, so draw the box at least roi_edge_m outside the walls; These cut sheet-border lines inside the box and keep thick walls. roi_cut_min_px 2 is the number of pixels where ink crosses a box edge (dark one pixel inside and one outside) before the box is reported as cutting the building; gap_m 1.0 closes door and window gaps up to about 2 m wide; gap_frac_unknown 0.03 is the pixel fallback (share of the short side, about one 0.9 m door at a 30 m plan width) when the scale is unknown; keep_regions 1 and region_min_frac 0.05 choose the building among separate footprints; max_footprint_frac 0.9 rejects a trace that leaked to most of the page; simplify_m 0.3 is the Douglas-Peucker tolerance; snap_deg 3 straightens near-axis edges.",
+  "dark_threshold": 128,
+  "work_max_side": 800,
+  "ink_fraction": 0.1,
+  "min_feature_m": 0.6,
+  "frame_frac": 0.85,
+  "frame_min_span": 0.5,
+  "frame_margin_frac": 0.03,
+  "frame_blank_frac": 0.5,
+  "frame_peel_max": 3,
+  "roi_cut_min_px": 2,
+  "roi_line_m": 0.2,
+  "roi_line_px": 3,
+  "roi_edge_m": 1.0,
+  "roi_edge_px": 8,
+  "roi_edge_share": 0.4,
+  "roi_border_gap_m": 0.3,
+  "roi_border_gap_px": 6,
+  "gap_m": 1.0,
+  "gap_frac_unknown": 0.03,
+  "keep_regions": 1,
+  "region_min_frac": 0.05,
+  "max_footprint_frac": 0.9,
+  "simplify_m": 0.3,
+  "snap_deg": 3.0,
+  "pdf_dpi": 150,
+  "pdf_dpi_min": 72,
+  "pdf_dpi_max": 300
+ },
+ "plan_walls": {
+  "grade": "D",
+  "ref": "provisional, from the 2026-11-18 QA of 16 job plans; tune on more plans. Sheet cleanup before the perimeter trace (plan_walls.isolate_building): frame_edge_tol_frac 0.015 is how close a cluster's box must sit to the raw line-work bounding box to count as hugging an edge; frame_min_sides 3 sides must hug; frame_hollow_band_frac 0.35 of the cluster box from each edge is the interior tested for hollowness and frame_hollow_frac 0.15 is the share of its ink allowed there (a frame ring is hollow, a building has interior walls); a frame candidate also needs other line work strictly inside it, so an outline-only building is never dropped. Title block: tb_slabs 40 density slabs across the sheet, tb_blank_frac 0.10 of the mean slab ink (tb_blank_lines 12 thin crossings allowed) marks a near-empty slab, tb_gap_frac 0.02 of the drawing is the separation band before the rest, tb_min_share 0.03 / tb_max_share 0.75 bound the strip's share of the line length, tb_axis_share 0.80 of it must be axis-aligned (tb_ang_tol_deg 5), tb_span_frac 0.50 of the edge must be spanned, and at least tb_dense_frac 0.20 of the strip's density slabs must be dense (a title block is patchy: long parallel verticals with sparse divider rows between); tb_max_depth_frac 0.45 caps the strip depth; tb_contact_frac 0.005 of the drawing is the touch distance that cancels a strip whose segments attach to kept line work (a building's exterior wall always touches its interior work). Cluster: cluster_gap_frac 0.02 of the drawing dilate to close gaps, bridge_frac 0.005 bridges raster jitter when labeling clusters, sat_min_share 0.15 / sat_gap_frac 0.05 / sat_min_dim_frac 0.15 keep detached wings and drop legend boxes, north arrows and scale bars. Flags: flag_keep_share 0.50 (kept line length), flag_frame_sides 3 sides at flag_touch_tol_frac 0.01 (outline still frame-like), flag_outline_bbox_frac 0.90 of the cleaned bounding box at under flag_density_half 0.35 of the busiest quarter's density of the cleaned line work (mostly empty outline). hug_tol_frac 0.02 / hug_min_sides 2 / hug_max_area_frac 0.35 flags cleaned line work that hugs the sheet box while covering only a small part of it (title-block-only sheets).",
+  "frame_edge_tol_frac": 0.015,
+  "frame_min_sides": 3,
+  "frame_hollow_band_frac": 0.35,
+  "frame_hollow_frac": 0.25,
+  "tb_slabs": 40,
+  "tb_blank_frac": 0.1,
+  "tb_blank_lines": 12,
+  "tb_gap_frac": 0.02,
+  "tb_axis_share": 0.8,
+  "tb_span_frac": 0.5,
+  "tb_min_share": 0.03,
+  "tb_max_share": 0.75,
+  "tb_dense_frac": 0.2,
+  "tb_max_depth_frac": 0.45,
+  "tb_ang_tol_deg": 5.0,
+  "tb_contact_frac": 0.005,
+  "cluster_raster_px": 600,
+  "cluster_gap_frac": 0.02,
+  "bridge_frac": 0.005,
+  "sat_min_share": 0.15,
+  "sat_gap_frac": 0.05,
+  "sat_min_dim_frac": 0.15,
+  "flag_keep_share": 0.5,
+  "flag_touch_tol_frac": 0.01,
+  "flag_frame_sides": 3,
+  "flag_outline_bbox_frac": 0.9,
+  "flag_density_half": 0.35,
+  "hug_tol_frac": 0.02,
+  "hug_min_sides": 2,
+  "hug_max_area_frac": 0.35
+ },
+ "autoplace_note": "Defaults for POST /projects/{pid}/floors/{fid}/autoplace. Engineering values here are grade E (estimates, not measured or published): slack_m_per_run, donor feeder length, floor_height_m, max_plan_points, plan_margin_pct. public_safety_band_ids select the bands that get the NFPA two-tier rule instead of the single threshold.",
+ "autoplace": {
+  "public_safety_band_ids": [
+   "VHF_150",
+   "UHF_450",
+   "PS700",
+   "PS800"
+  ],
+  "max_antennas": 300,
+  "max_outer_iterations": 6,
+  "max_plan_points": 6000,
+  "verify_max_points": 100000,
+  "plan_margin_pct": 0.5,
+  "min_radius_m": 2.0,
+  "min_antenna_port_dbm": 0.0,
+  "max_split_ways": 4,
+  "trunk_cable_id": "coax_7_8in",
+  "branch_cable_id": "coax_1_2in",
+  "donor_cable_id": "lmr400",
+  "donor_feeder_length_m": 2.0,
+  "slack_m_per_run": 3.0,
+  "floor_height_m": 4.0,
+  "tap_min_gain_db": 0.5,
+  "tap_min_gain_grade": "E",
+  "tap_min_gain_ref": "estimate: hysteresis for choosing a tap/coupler stage over equal splitters, so a device is used only when it lowers the worst per-antenna device loss (or the spread) by at least this much; tuning value, not a published figure",
+  "max_remotes": 16,
+  "max_remotes_grade": "E",
+  "max_remotes_ref": "estimate: search ceiling for the remote-unit count sizer, not an engineering limit; raise it for very large floors"
+ },
+ "floor_loss_db_per_floor": 15.4,
+ "wall_loss_ref_mhz": 2000.0,
+ "physics_loss": {
+  "n": 20.0,
+  "n_grade": "P",
+  "n_ref": "free-space distance exponent (Friis): 20*log10(f)+20*log10(d)-28 is free-space path loss in dB at 1 m reference; walls are added explicitly instead of being folded into N",
+  "wall_material": "drywall",
+  "wall_grade": "G",
+  "material_calibration_db": {
+   "drywall": 0.0,
+   "ref": "Matt 2026-12-01: zero. Use iBwave's Partition [Drywall] (Deprecated) transmission loss table as is (1.30 dB at 150 MHz to 10.11 dB at 5000 MHz, 4.66 dB at 2000, 5.39 dB at 2400), the same table as wall_materials.drywall. Replaces the -1.0702435012 dB Sugar House 26-01038 floor 4 fit (brief 10 AE0), because the AOC2 26-01063 floor 2 single antenna check showed the engine far warmer than iBwave (engine 73.1% at -103 dBm against iBwave 26.5%)."
+  },
+  "class_materials": {
+   "core": "drywall"
+  },
+  "class_materials_ref": "Matt 2026-11-30 drywall-cores ruling: the cores are poured concrete on the Sugar House 26-01038 plans, but a real concrete core blocks the direct path and the ray trace finds the energy around it, so under a multi-wall model they behave as drywall once the paths around the box are counted. Calibrated on the Sugar House 26-01038 floor 4 ray-trace comparison (floor4_s0_85ft vs the iBwave ray-traced map, 2145 MHz, antennas at 8.5 ft / 2.591 m, receiver 1.5 m, SC-528W pattern, margin 8, reflection gain off): with drywall cores the mean residual is +0.10 dB, RMS 4.12 dB, distance bins +0.26/+0.10/-1.19 dB and model coverage 97.76% against iBwave 99.0%; with concrete cores and the reflection gain on it was mean -0.30 dB, RMS 4.52 dB, coverage 93.7%. Where concrete dominates instead of the cores, drywall cores read warm: engine check physics_loss.concrete_warning_share. Receiver points of clutter class core still leave the cellular coverage area (coverage_area).",
+  "core_model": "faces",
+  "core_model_ref": "Matt 2026-11-30: iBwave treats a drawn concrete core box as 4 walls, so a receiver inside a core pays one face and a receiver behind it pays two. 'faces' draws each core_overrides rectangle as 4 box faces at the core class's configured material loss per crossing (physics_loss.class_materials; core took concrete until the drywall ruling above) and zeroes the density inside the core. 'density' is the older 2-crossings-per-width proration, which overcounts on diagonal paths and deep inside a core (Sugar House floor 4 vs iBwave COST 231: stair cores -8 dB with density, within 5 dB with faces).",
+  "core_walls_per_crossing": 2,
+  "core_walls_ref": "geometry, not a fitted value (Matt, 2026-11-30, Sugar House 26-01038 plans): a path across a stair or elevator core passes through the two concrete faces that bound the core. Per travel direction (2026-11-30): crossings per metre of travel in x = 2 / core x width in metres, in y = 2 / core y height in metres (cpm_x and cpm_y written by mark_core_rect); the isotropic cpm keeps 2 / core short side in metres for readers that carry only the mean density.",
+  "concrete_warning_share": 0.25,
+  "concrete_warning_share_ref": "Matt 2026-11-30: a REVIEW TRIGGER, not a measured limit. When a floor's concrete share passes it, the drywall-core calibration above is out of scope for that floor: the model reads warm where concrete dominates. Share definition (brief 8): on drawn-wall floors the drawn concrete wall length over all drawn wall length; on clutter-map floors the core cells (the concrete boxes) over the non-exterior cells. A floor that trips it gets the concrete_warning_text warning in the model warnings (predict.py) and the autoplace warnings list.",
+  "concrete_warning_text": "concrete share {pct:.1f}% sits above the {thr:.0f}% review threshold ({kind}): cores and concrete are modeled as drywall from the Sugar House 26-01038 floor 4 ray-trace calibration, which reads warm where concrete dominates (a concrete core blocks the direct path and the ray trace carries energy around it); the design needs an iBwave check.",
+  "ref": "physics loss mode (loss_mode = physics on a project or floor): PL = FSPL + sum over clutter squares of measured wall crossings per metre (from the plan) x wall_materials[wall_material].loss_db scaled to the band frequency x path length in the square. No fitted clutter. Wall loss per crossing is the material table value (drywall 4 dB at 2 GHz); hospitals with CMU, shielded or lead-lined rooms need a heavier material."
+ },
+ "wall_materials": {
+  "concrete": {
+   "label": "Concrete",
+   "loss_db": 15.0,
+   "color": "#555555",
+   "loss_table_mhz_db": [
+    [
+     150,
+     2.47
+    ],
+    [
+     450,
+     4.03
+    ],
+    [
+     800,
+     5.85
+    ],
+    [
+     900,
+     6.37
+    ],
+    [
+     1800,
+     11.04
+    ],
+    [
+     2000,
+     12.08
+    ],
+    [
+     2400,
+     14.16
+    ],
+    [
+     5000,
+     27.66
+    ]
+   ],
+   "loss_table_ref": "iBwave Concrete material, transmission loss per frequency, from Matt 2026-11-30; used instead of scaling loss_db when present (log10-frequency interpolation, clamped at the table ends)"
+  },
+  "cmu": {
+   "label": "CMU block",
+   "loss_db": 10.0,
+   "color": "#8a7f70"
+  },
+  "drywall": {
+   "label": "Drywall",
+   "loss_db": 4.0,
+   "color": "#c8b28a",
+   "loss_table_mhz_db": [
+    [
+     150,
+     1.3
+    ],
+    [
+     450,
+     1.84
+    ],
+    [
+     800,
+     2.48
+    ],
+    [
+     900,
+     2.66
+    ],
+    [
+     1800,
+     4.3
+    ],
+    [
+     2000,
+     4.66
+    ],
+    [
+     2400,
+     5.39
+    ],
+    [
+     5000,
+     10.11
+    ]
+   ],
+   "loss_table_ref": "iBwave Drywall (Plaster) material table, as used by scripts/pmf/ibwloss.py; used instead of scaling loss_db when present (log10-frequency interpolation, clamped at the table ends)"
+  },
+  "glass": {
+   "label": "Glass",
+   "loss_db": 5.0,
+   "color": "#7fb3d5"
+  },
+  "low_e_glass": {
+   "label": "Low-E glass",
+   "loss_db": 8.0,
+   "color": "#4a7fa5"
+  },
+  "wood": {
+   "label": "Wood partition/door",
+   "loss_db": 4.0,
+   "color": "#a3763f"
+  },
+  "metal": {
+   "label": "Metal cladding/door",
+   "loss_db": 30.0,
+   "color": "#202020"
+  }
+ },
+ "bands": [
+  {
+   "id": "B12_700",
+   "label": "700 MHz LTE (B12/B13)",
+   "freq_mhz": 751.0,
+   "ambient_dbm": -85.0
+  },
+  {
+   "id": "B5_850",
+   "label": "850 MHz Cellular (B5)",
+   "freq_mhz": 881.5,
+   "ambient_dbm": -85.0
+  },
+  {
+   "id": "B2_1900",
+   "label": "PCS 1900 (B2)",
+   "freq_mhz": 1960.0,
+   "ambient_dbm": -85.0
+  },
+  {
+   "id": "B66_2100",
+   "label": "AWS 2100 (B66)",
+   "freq_mhz": 2145.0,
+   "ambient_dbm": -85.0
+  },
+  {
+   "id": "B14_FIRSTNET",
+   "label": "FirstNet Band 14 LTE (758-768 DL)",
+   "freq_mhz": 763.0,
+   "ambient_dbm": -85.0
+  },
+  {
+   "id": "VHF_150",
+   "label": "VHF 150 MHz LMR (P25/FM)",
+   "freq_mhz": 154.0,
+   "ambient_dbm": -85.0,
+   "n_exponent_overrides": {
+    "office": 34.0,
+    "commercial": 26.0,
+    "residential": 32.0
+   },
+   "wall_loss_scale_db": 2.0
+  },
+  {
+   "id": "UHF_450",
+   "label": "UHF 450 MHz LMR (P25/FM)",
+   "freq_mhz": 453.0,
+   "ambient_dbm": -85.0,
+   "n_exponent_overrides": {
+    "office": 32.0,
+    "commercial": 24.0,
+    "residential": 30.0
+   },
+   "wall_loss_scale_db": 1.0
+  },
+  {
+   "id": "PS700",
+   "label": "700 MHz Public Safety LMR (P25, 769-775 base TX)",
+   "freq_mhz": 772.0,
+   "ambient_dbm": -85.0
+  },
+  {
+   "id": "PS800",
+   "label": "800 MHz Public Safety LMR (P25, 851-869 base TX)",
+   "freq_mhz": 860.0,
+   "ambient_dbm": -85.0
+  },
+  {
+   "id": "N71_600",
+   "label": "5G NR n71 (600 MHz, 617-652 DL)",
+   "freq_mhz": 634.5,
+   "ambient_dbm": -85.0,
+   "technology": "5G NR"
+  },
+  {
+   "id": "N41_2500",
+   "label": "5G NR n41 (2.5 GHz TDD, 2496-2690)",
+   "freq_mhz": 2593.0,
+   "ambient_dbm": -85.0,
+   "technology": "5G NR"
+  },
+  {
+   "id": "N77_CBAND",
+   "label": "5G NR n77 (C-band 3.7-3.98 GHz DL)",
+   "freq_mhz": 3840.0,
+   "ambient_dbm": -85.0,
+   "technology": "5G NR"
+  }
+ ],
+ "cables": {
+  "lmr400": {
+   "label": "Coax, 3/8 in class (LMR-400)",
+   "loss_db_per_100m_ghz": {
+    "0.7": 11.3,
+    "0.9": 12.8,
+    "2.0": 19.7,
+    "3.0": 22.9,
+    "4.0": 25.5
+   }
+  },
+  "coax_1_2in": {
+   "label": "Coax, 1/2 in corrugated",
+   "loss_db_per_100m_ghz": {
+    "0.7": 8.5,
+    "0.9": 9.5,
+    "2.0": 14.4,
+    "3.0": 16.2,
+    "4.0": 18.2
+   }
+  },
+  "ica12_50jpl": {
+   "label": "Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL)",
+   "loss_db_per_100m_ghz": {
+    "0.15": 2.7,
+    "0.45": 4.84,
+    "0.6": 5.66,
+    "0.7": 6.16,
+    "0.8": 6.64,
+    "0.9": 7.08,
+    "1.0": 7.51,
+    "1.5": 9.45,
+    "1.7": 10.2,
+    "1.8": 10.5,
+    "2.0": 11.2,
+    "2.1": 11.5,
+    "2.2": 11.8,
+    "2.5": 12.7,
+    "2.7": 13.3,
+    "3.0": 14.1,
+    "3.5": 15.5,
+    "4.0": 16.8,
+    "6.0": 21.6
+   },
+   "grade": "B",
+   "ref": "RFS ICA12-50JPL datasheet REV X, 04 Sep 2025, attenuation at 20 C (dB per 100 m, nominal). Horizontal cable in the Sugar House 26-01038 iBwave designs."
+  },
+  "coax_7_8in": {
+   "label": "Coax, 7/8 in corrugated",
+   "loss_db_per_100m_ghz": {
+    "0.7": 5.2,
+    "0.9": 5.8,
+    "2.0": 8.9,
+    "3.0": 10.0,
+    "4.0": 11.0
+   }
+  },
+  "fiber_sm": {
+   "label": "Fiber, single-mode (head end to remote)",
+   "medium": "fiber",
+   "connector_label": "Fiber connectors (pairs per fiber run)",
+   "loss_db_per_100m_ghz": {
+    "0.7": 0.0,
+    "0.9": 0.0,
+    "2.0": 0.0,
+    "3.0": 0.0,
+    "4.0": 0.0
+   },
+   "loss_note": "Optical fiber is not part of the RF cascade: the RF loss anchors are 0 on purpose. The link is modeled by the remote element (dl_gain_db, max_dl_out_dbm). Only the footage is carried (BOM). Optical loss budget and link margin are not checked."
+  }
+ },
+ "cable_low_freq_note": "Anchors start at 0.7 GHz; below that the 0.7 GHz value is clamped (conservative for VHF 150 / UHF 450 - real low-band loss is lower). Upper anchors 3.0/4.0 GHz added in phase 3 so n41 (2.6 GHz) and n77 C-band (3.8 GHz) cascade runs interpolate instead of clamping at the 2.0 GHz anchor; values are representative, edit per cable datasheet.",
+ "parts": {
+  "splitters": {
+   "2way": {
+    "label": "Splitter, 2-way",
+    "il_db": 3.5
+   },
+   "3way": {
+    "label": "Splitter, 3-way",
+    "il_db": 5.5
+   },
+   "4way": {
+    "label": "Splitter, 4-way",
+    "il_db": 7.5
+   }
+  },
+  "splitter_families_note": "Datasheet splitter sets. An autoplace request with splitter_family uses the family's insertion loss (total loss, the datasheet maximum) in place of parts.splitters for that run. parts.splitters stays the generic estimate.",
+  "splitter_families": {
+   "westell_cs04_07x": {
+    "label": "Westell ClearLink SPD (CS04-070/071/072-429)",
+    "ways": {
+     "2way": {
+      "il_db": 3.25,
+      "part": "CS04-070-429"
+     },
+     "3way": {
+      "il_db": 4.9,
+      "part": "CS04-071-429"
+     },
+     "4way": {
+      "il_db": 6.2,
+      "part": "CS04-072-429"
+     }
+    },
+    "grade": "B",
+    "ref": "Westell IBW-CS04-07X-429-Series-DS-07092024: total loss CS04-070-429 <3.25 dB (450-2700 MHz); CS04-071-429 <=4.9 dB and CS04-072-429 <=6.2 dB (698-2700 MHz). Splitters in the Sugar House 26-01038 iBwave designs."
+   }
+  },
+  "tappers": {
+   "default": {
+    "label": "Tap (through + taps)",
+    "ways": 2,
+    "through_il_db": 0.8,
+    "tap_loss_db": 12.0
+   }
+  },
+  "couplers": {
+   "default": {
+    "label": "Directional coupler (through + coupled)",
+    "through_il_db": 0.6,
+    "coupled_loss_db": 10.0
+   }
+  }
+ },
+ "antennas": {
+  "omni_das": {
+   "label": "Omni ceiling antenna",
+   "gain_db": 2.0,
+   "max_port_dbm": 47.0,
+   "max_port_dbm_grade": "D",
+   "max_port_dbm_ref": "typical DAS antenna power rating 50 W; the calculated port power from the remote, split and losses governs below it (Matt 2026-11-17)"
+  },
+  "panel_das": {
+   "label": "Panel antenna",
+   "gain_db": 7.0,
+   "max_port_dbm": 47.0,
+   "max_port_dbm_grade": "D",
+   "max_port_dbm_ref": "typical DAS antenna power rating 50 W; the calculated port power from the remote, split and losses governs below it (Matt 2026-11-17)"
+  },
+  "surecall_sc528w": {
+   "label": "SureCall SC-528W Ultra Thin omni ceiling antenna",
+   "gain_db": 2.0,
+   "gain_db_by_freq": [
+    {
+     "f_lo_mhz": 617,
+     "f_hi_mhz": 697,
+     "gain_db": 2.0
+    },
+    {
+     "f_lo_mhz": 698,
+     "f_hi_mhz": 960,
+     "gain_db": 4.0
+    },
+    {
+     "f_lo_mhz": 1710,
+     "f_hi_mhz": 2700,
+     "gain_db": 6.0
+    }
+   ],
+   "v_bw_3db_deg": 80.0,
+   "downtilt_deg": 0.0,
+   "v_bw_3db_ref": "Matt 2026-11-30: the iBwave 'Ultra thin antenna' part in the design, 617-2700 MHz, gain 3.85 dBd (6.0 dBi), H-plane 3 dB beamwidth 360 deg, V-plane 3 dB beamwidth 80 deg, electrical downtilt 0 deg; peak gain is at the horizon. Feeds vertical_pattern (predict.py, autoplace.py): antennas without v_bw_3db_deg behave as today.",
+   "max_port_dbm": 47.0,
+   "grade": "B",
+   "ref": "SureCall SC-528W datasheet 2014 V1.0: Max. Gain 2 / 4 / 6 dBi at 617-697 / 698-960 / 1710-2700 MHz, max power 50 W (47 dBm). The datasheet gives peak gain only. Antenna in the Sugar House 26-01038 iBwave designs."
+  },
+  "westell_cs03_022_822": {
+   "label": "Westell CS03-022-822/N-BK omni ceiling antenna",
+   "gain_db_by_freq": [
+    {
+     "f_lo_mhz": 698,
+     "f_hi_mhz": 960,
+     "gain_db": 3.0
+    },
+    {
+     "f_lo_mhz": 1710,
+     "f_hi_mhz": 2700,
+     "gain_db": 4.0
+    },
+    {
+     "f_lo_mhz": 3300,
+     "f_hi_mhz": 4000,
+     "gain_db": 5.0
+    }
+   ],
+   "grade": "B",
+   "ref": "Westell spec sheet IBW-CS03-022-822N-BK-DS.pdf (Documents\\Vendors\\SureCall Specs): 3.0 dBi at 698-960 MHz, 4.0 dBi at 1710-2700 MHz, 5.0 dBi at 3300-4000 MHz, 360 deg azimuth H-plane. The sheet has no pattern data, so the antenna is treated as an ideal circle: no v_bw_3db_deg field and no vertical pattern, peak gain in every direction (Matt 2026-11-30). Design antenna of the Sugar House 26-01038 Westell iBwave maps (ibwave_floor4_aws_cs03)."
+  }
+ },
+ "branch_hardware_note": "Fixed loss between the end of the last cable run and the antenna port: connectors, a jumper and, where several bands share one antenna, a diplexer/combiner. The allowance per antenna branch = connectors*connector.loss_db + jumpers*jumper.loss_db + diplexers*diplexer.loss_db (dB) and is applied in the cascade to every auto antenna when the autoplace request sets branch_losses. Every number below is grade E (estimate): none is taken from a datasheet or a published source; replace with the selected product's insertion loss. connector.per_branch counts individual connectors (a jumper has two ends). diplexer.per_branch applies only when the request covers more than diplexer.when_bands_gt bands.",
+ "branch_hardware": {
+  "connector": {
+   "label": "Connector (mated), each",
+   "loss_db": 0.1,
+   "per_branch": 2,
+   "grade": "E",
+   "ref": "estimate: representative mated-connector loss; no published value or datasheet cited"
+  },
+  "jumper": {
+   "label": "Jumper cable, each",
+   "loss_db": 0.3,
+   "per_branch": 1,
+   "grade": "E",
+   "ref": "estimate: short flexible jumper at the antenna; replace with the cable datasheet at the band frequency and length"
+  },
+  "diplexer": {
+   "label": "Diplexer / combiner, each",
+   "loss_db": 0.5,
+   "per_branch": 1,
+   "when_bands_gt": 1,
+   "grade": "E",
+   "ref": "estimate: representative diplexer insertion loss; replace with the selected OEM part"
+  }
+ },
+ "builders_note": "Quantity rules for the assembly builders (romtool/builders.py, POST /projects/{pid}/builders/{name}). Every rule is {value, grade, ref}: grade C is a calibrated or ANS standard value with its reference named, grade E is an estimate. Change a value here, not in code. Floor height, riser slack and the power sizing inputs are read from autoplace, rflink and estimating config so each number has one home.",
+ "builders": {
+  "rooftop": {
+   "donors_per_carrier": {
+    "value": 1,
+    "grade": "E",
+    "ref": "estimate: one donor antenna per carrier; set donor_count on the request for multi-donor sites"
+   },
+   "donor_outdoor_ft_per_carrier": {
+    "value": 150.0,
+    "grade": "C",
+    "ref": "Matt standard, ibw-budget-defaults 2026-10-22: 150 ft outdoor-rated 1/2 in per carrier"
+   },
+   "donor_plenum_ft_per_carrier": {
+    "value": 150.0,
+    "grade": "C",
+    "ref": "Matt standard, ibw-budget-defaults 2026-10-22: 150 ft indoor plenum 1/2 in per carrier"
+   },
+   "connectors_per_donor_line": {
+    "value": 4,
+    "grade": "E",
+    "ref": "estimate: 2 connectors per cable segment (outdoor and plenum), the same 2-per-run convention the cable BOM uses"
+   },
+   "jumpers_per_donor_line": {
+    "value": 2,
+    "grade": "E",
+    "ref": "rflink.json A02, donor jumper assemblies at both ends"
+   },
+   "surge_per_donor_line": {
+    "value": 1,
+    "grade": "E",
+    "ref": "rflink.json B09, surge suppression at the RF entry, one per donor line"
+   },
+   "grounding_kits_per_donor_line": {
+    "value": 1,
+    "grade": "E",
+    "ref": "estimate: one kit per outdoor coax run"
+   },
+   "weatherproof_kits_per_donor_line": {
+    "value": 2,
+    "grade": "E",
+    "ref": "estimate: one kit per outdoor connection, both ends"
+   },
+   "roof_entries": {
+    "value": 1,
+    "grade": "E",
+    "ref": "rflink.json A04, rooftop cable entry port (assumed; relocate if the donor path is not rooftop)"
+   }
+  },
+  "closet": {
+   "racks": {
+    "value": 1,
+    "grade": "E",
+    "ref": "estimate: one head-end rack per closet; the request can override"
+   },
+   "backboards_per_rack": {
+    "value": 1,
+    "grade": "E",
+    "ref": "estimate: one plywood backboard per rack"
+   },
+   "pdus_per_rack": {
+    "value": 1,
+    "grade": "E",
+    "ref": "estimate: one PDU per rack"
+   },
+   "ground_bars": {
+    "value": 1,
+    "grade": "E",
+    "ref": "estimate: one ground bar per closet"
+   },
+   "ground_cable_ft": {
+    "value": 20.0,
+    "grade": "E",
+    "ref": "estimate: ground cable from the bar to the building ground; measure on site"
+   },
+   "cassettes_per_fiber_run": {
+    "value": 1,
+    "grade": "E",
+    "ref": "estimate: one splice cassette per fiber run"
+   },
+   "cassettes_per_panel": {
+    "value": 3,
+    "grade": "E",
+    "ref": "ANS quote history description of the sliding 1U fiber panel: up to 3 L-type cartridges; confirm the cartridge to cassette ratio"
+   },
+   "housings_per_closet": {
+    "value": 1,
+    "grade": "E",
+    "ref": "estimate: one fiber housing per closet with fiber"
+   },
+   "fiber_jumpers_per_fiber_run": {
+    "value": 2,
+    "grade": "E",
+    "ref": "estimate: one jumper per fiber end"
+   },
+   "labels_per_fiber_run": {
+    "value": 2,
+    "grade": "E",
+    "ref": "estimate: one label per fiber end"
+   },
+   "labels_per_head_end_unit": {
+    "value": 1,
+    "grade": "E",
+    "ref": "estimate: one label per head-end unit"
+   },
+   "rack_shelves_per_head_end_unit": {
+    "value": 1,
+    "grade": "E",
+    "ref": "estimate: one rack shelf per head-end unit; the units themselves come from the element BOM lines"
+   }
+  },
+  "riser": {
+   "sleeves_per_penetration": {
+    "value": 1,
+    "grade": "E",
+    "ref": "estimate: one sleeve per floor slab per shaft"
+   },
+   "firestop_per_penetration": {
+    "value": 1,
+    "grade": "E",
+    "ref": "estimate: one firestop per floor slab per shaft"
+   },
+   "jhook_spacing_m": {
+    "value": 1.5,
+    "grade": "E",
+    "ref": "estimate: J-hook spacing on vertical runs; confirm against the install spec"
+   }
+  },
+  "gps": {
+   "connectors_per_gps": {
+    "value": 2,
+    "grade": "E",
+    "ref": "estimate: one connector at each end of the GPS coax run"
+   },
+   "surge_per_gps": {
+    "value": 1,
+    "grade": "E",
+    "ref": "estimate: one surge arrestor at the GPS coax entry"
+   }
+  },
+  "power": {
+   "runtime_hours": {
+    "value": 12.0,
+    "grade": "C",
+    "ref": "IFC 510.4.2.3 12-hour runtime, the same value as rflink.json booster_load and estimating.json power_plant"
+   }
+  },
+  "monitoring": {
+   "annunciators": {
+    "value": 1,
+    "grade": "E",
+    "ref": "estimate: one public safety annunciator panel per head end; the request can override"
+   },
+   "alarm_wiring_ft_per_annunciator": {
+    "value": 100.0,
+    "grade": "E",
+    "ref": "estimate: alarm and supervision wiring from each annunciator; measure on site"
+   }
+  }
+ },
+ "repeater": {
+  "label": "Off-air repeater (BDA)",
+  "dl_gain_db": 65.0,
+  "max_dl_out_dbm": 33.0,
+  "ports": 2
+ },
+ "remote_note": "Remote unit: an active element fed from the head end (repeater or source) by a fiber run, with its own downlink output cap per band. Modeled like the repeater: out = min(in + dl_gain_db, max_dl_out_dbm), per-band cap via max_dl_out_dbm_per_band. Every value below is grade E (no published figure, no vendor datasheet loaded): replace with the selected OEM remote spec. dl_gain_db 0 means the fiber link is level-neutral (the head-end port power is passed through, then capped); optical splitting and fiber loss are not modeled. Each band is capped independently (composite power sharing across bands is not modeled). The per-band output cap is COMPOSITE: max_dl_out_dbm is the rated total power of the remote on that band, shared by every operator (carrier) on it. Remote elements may set operators_sharing; the cascade then caps one operator's carrier at rated_dbm - 10*log10(operators_sharing). A remote element that does not set operators_sharing is treated as one operator (the old behaviour).",
+ "remote": {
+  "label": "Remote unit (fiber-fed active DAS)",
+  "dl_gain_db": 10.0,
+  "dl_gain_grade": "C",
+  "dl_gain_ref": "fitted 2026-11-11 (run 5) together with the building-type clutter values on 32 ANS designs; a stand-in until the selected OEM remote spec is loaded, then refit clutter",
+  "max_dl_out_dbm": 33.0,
+  "max_dl_out_grade": "C",
+  "max_dl_out_ref": "fitted 2026-11-11 (run 5) together with the building-type clutter values on 32 ANS designs; a stand-in for the selected OEM remote output per band, then refit clutter",
+  "max_dl_out_dbm_per_band": {},
+  "ports": 1,
+  "ports_grade": "E",
+  "ports_ref": "estimate: one RF output feeding the zone distribution tree",
+  "operators_sharing": 3,
+  "operators_sharing_grade": "D",
+  "operators_sharing_ref": "Matt 2026-11-16: assume 3 operators share each remote. Used by autoplace when the request asks for the operator split (remotes.operators = true) without an explicit count; remote.max_dl_out_dbm is the COMPOSITE per-band rating, so the per-operator carrier cap is rated_dbm - 10*log10(operators)"
+ },
+ "source": {
+  "label": "Off-air source (donor)",
+  "subtype_default": "off_air",
+  "donor_gain_db": 11.0,
+  "feeder_loss_db": 0.0,
+  "feeder_note": "feeder_loss_db is an optional extra inline loss (e.g. donor-side jumper). The donor feeder run itself is modeled as an explicit cable_run element from source to repeater so it lands in the BOM.",
+  "subtypes": {
+   "off_air": {
+    "label": "Off-air donor (P25/FM/LTE ambient)",
+    "injection_dbm": null
+   },
+   "direct": {
+    "label": "Direct inject (base station / P25 source feed)",
+    "injection_dbm": 5.0
+   }
+  }
+ },
+ "uplink_note": "Uplink coverage check (autoplace.py applies it during coverage planning; the autoplace request key 'uplink: false' turns it off). A cell-edge handset transmits on edge_rbs resource blocks of rb_bw_hz at handset_tx_dbm; the DAS antenna receives it through the same passive cable and splitter loss the downlink sees (L_dist, computed per antenna from the solved cascade). The received level per resource block must reach the thermal floor -174 dBm/Hz + 10*log10(rb_bw_hz) + system_noise_figure_db plus ul_sinr_db, with margin_db on top: uplink max path loss = handset_tx_dbm - 10*log10(edge_rbs) + antenna_gain_dbi - L_dist - (-174 + 10*log10(rb_bw_hz) + system_noise_figure_db + ul_sinr_db) - margin_db. The check applies with or without remotes: it is blind to whether the receive path starts at a remote or a head end, L_dist is simply the passive loss between the antenna and the feeding active unit.",
+ "coverage_margin": {
+  "body_loss_db": 3.0,
+  "fast_fading_db": 3.0,
+  "calibration_db": 0.0,
+  "grade": "C",
+  "margin_ref": "Matt 2026-11-30: match iBwave. iBwave uses body loss 3 dB, fast fading 3 dB and 50% cell load, so the engine runs body 3.0 and fast fading 3.0 (margin 6 dB total). calibration_db is 0.",
+  "calibration_ref": "Withdrawn (Matt 2026-11-30): the 4.6 dB fit to the four Sugar House 26-01038 iBwave designs was made with compare_ibwave_floor4.py --power known adding antenna_gain_assumed_dbi (6.0 dBi) on top of the boxed schematic values, but the boxes are power per carrier after the antenna gain (EIRP), so every comparison that fed that fit ran 6.0 dB hot. Margin is now body 3.0 plus fast fading 3.0 per iBwave (see margin_ref). The withdrawn fit history: calibrated 2026-11-30 against four Sugar House 26-01038 iBwave designs at 4 SC-528W antennas per floor with ICA12-50JPL and Westell CS04-07x (owner confirmed): QUATRA 4000c 1 floor per CU, SignalMax 4 floors per RU (1 per port), Comba MRUc 8 floors per MRU (1 per port), ADX V LPR 2 floors per remote. With the unit mid-stack and 1/2 in riser per port, only 4.59 to 4.68 dB matched all four, so 4.6 dB; it stood in for model optimism not yet traced to a cause (free-space path loss exponent, diagonal wall undercount, SC-528W peak gain applied in every direction).",
+  "ref": "Body loss and fast fading off by default (owner, 2026-11-29). Matt gave body loss 3 dB and fast fading 5 dB, then set the reference: his Sugar House iBwave designs pass carrier AWS at 4 antennas per floor, which is accurate. With no margin the engine gives AWS 98.2% at 4 antennas (17 dBm per band) and 97.2% (16 dBm), within about 1 dB of that design; adding 3 + 5 dB would demand more than 4. So the edge values (-103, -95) are compared to the mean prediction, as in the iBwave designs. When set, the sum is added to every coverage threshold (single tier and NFPA tiers); the autoplace request key coverage_margin_db overrides the sum."
+ },
+ "coverage_area": {
+  "exclude_classes": {
+   "cellular": [
+    "core"
+   ],
+   "public_safety": []
+  },
+  "ref": "Matt 2026-11-30: cellular gets no dedicated stair or elevator antennas unless noted; public safety covers cores through penetration or a dedicated antenna. Receiver grid points inside classes listed for a system type leave that system's coverage area: every coverage percent for that system drops those points from both the covered count and the area total, and the planner cannot place antennas on them. Paths still trace through the cells (their wall loss is unchanged); only the receiver points leave the area. Exterior points keep their current treatment. A system type with no entry, or no coverage_area block, keeps the whole floor in the area.",
+  "note": "The exclusion applies where the floor carries a clutter map (that is where the classes live): the stored map's final grid (auto classes + overrides + core rectangles) decides, at each receiver grid point. Floors with drawn walls have no class grid and keep the whole floor."
+ },
+ "propagation": {
+  "walls_drawn_model": "p1238_plus_walls",
+  "walls_drawn_model_ref": "Selects which distance exponent applies together with traced walls on floors with drawn wall geometry (predict.py, autoplace.py via resolve_loss_model). p1238_plus_walls (the default, today's behavior): the project environment P.1238 N (per-band n_exponent_overrides win) plus the explicit wall crossings. multiwall_free_space: physics_loss.n (free-space slope, 20) plus the traced walls, which carry all indoor loss beyond free space; ref COST 231 Final Report 1999, Digital Mobile Radio Towards Future Generation Systems, multi-wall model, the multi-wall form the iBwave indoor models follow. floors_drawn walls note: the diagnosis under test (Claude, brief 5 of the 2026-11-30 Sugar House session) says P.1238 N already includes average wall loss, so an environment N plus explicit walls counts the walls twice; that double count is what p1238_plus_walls carries on drawn-wall floors and what a run-level --wall-model p1238_plus_walls (scripts/pmf/pmf.py, scripts/pmf/compare_ibwave_floor4.py) folds in on loss_mode physics floors as well, recorded in the run output. Floors in loss_mode physics trace measured wall crossings on physics_loss.n (20) by the mode's own definition, so the config value does not re-set their N; multiwall_free_space is what those floors already do.",
+  "reflection_gain_enabled": true,
+  "reflection_gain_db_by_walls": [
+   [
+    0,
+    0.402
+   ],
+   [
+    1,
+    1.302
+   ],
+   [
+    2,
+    2.1
+   ],
+   [
+    3,
+    3.163
+   ],
+   [
+    4,
+    4.299
+   ],
+   [
+    5,
+    7.106
+   ]
+  ],
+  "reflection_gain_ref": "Gain per wall crossed fitted on top of the calibrated drywall base (physics_loss.material_calibration_db: 3.87 dB per wall at 2145 MHz; brief 10 AE0). Method: the direct multi-wall composite at the four antenna positions with each path's gain applied per antenna before the antennas combine (the brief 7 engine mechanics), one fitted point per walls-crossed bin 0 to 5 chosen so the mean residual of every bin is flat at zero (Gauss-Newton; interpolated between points, last value held beyond 5). Fit source: the Westell CS03 ray-traced map of Sugar House 26-01038 floor 4 (scripts/pmf/refl/cs03_new_nearest.json), merged wall geometry (15 parallel pairs counted once, 215 lines to 230 walls, cs03_compare.merged_walls), margin 6.0 dB (body 3 plus fast fading 3), per-antenna boxed EIRP from ibwave_floor4_aws_cs03, no vertical pattern. Holdout (brief 10 AG, applied without refitting): the SC-528W design on scripts/pmf/refl/new_nearest.json with the SC boxed EIRP gives mean residual -0.68 dB, coverage 97.0 percent against iBwave 99.0, by-walls span 1.64 dB, the only form of the two brief 10 tried that passed on both designs (the shadow-fill form failed the 1 dB mean-residual rule at -1.25 dB). Fit date 2026-11-30 (Matt); regenerate with scripts/pmf/refl/refl10.py (--stage fit and --stage holdout). Applied by romtool/reflgain.py in predict.py and autoplace.py to same-floor paths only when reflection_gain_enabled is true; the default is false and each run turns it on."
+ },
+ "vertical_pattern": {
+  "form": "A_v(theta) = -min(12 * ((theta - 90 - downtilt_deg) / v_bw_3db_deg)^2, sla_db) dB, applied on top of the peak gain (gain_dbi / config gain_db). theta is the vertical angle from zenith, 90 deg at the horizon, so theta - 90 = phi is the ray angle below the horizon (negative above it) from a ceiling antenna; peak gain is at the horizon. The fields live on the antenna spec (v_bw_3db_deg, downtilt_deg); antennas without v_bw_3db_deg behave as today (peak gain in every direction). The angle uses the antenna height above the receiver plane: the antenna's ceiling height (zone ceiling where it sits in a zone, else the floor's ceiling_height_m, else autoplace.floor_height_m) minus vertical_pattern.receiver_height_m; an antenna on another floor adds the level difference times autoplace.floor_height_m.",
+  "sla_db": 30.0,
+  "receiver_height_m": 1.5,
+  "receiver_height_ref": "Matt 2026-11-30: the iBwave prediction plane is 1.5 m above the floor",
+  "ref": "3GPP TR 38.901 Table 7.3-1 vertical pattern: A_v(theta) = -min(12 (theta - theta_tilt / V_bw3dB)^2, SLA_V), with SLA_V = 30 dB sidelobe level; the beamwidth and tilt are read from the antenna's own spec so any antenna uses its documented values with the same formula"
+ },
+ "ibwave_floor4_aws": {
+  "antenna_labels_west_to_east": [
+   "A-11",
+   "A-14",
+   "A-13",
+   "A-12"
+  ],
+  "antenna_eirp_dbm_west_to_east": [
+   7.35,
+   8.35,
+   7.51,
+   8.49
+  ],
+  "ref": "Matt 2026-11-30: the boxed values on the iBwave schematic of the Sugar House 26-01038 AWS design are power per carrier after the antenna gain (EIRP), so these are EIRP values and no antenna gain is added on top (the only power formula is port out minus coax loss minus splitter loss plus antenna gain). These four positions also carry the Westell values in ibwave_floor4_aws_cs03 (the schematic labels A-23 to A-26 are from another floor of the same SureCall design). compare_ibwave_floor4.py --power known uses the linear mean of the four values at every antenna; --power sensitivity assigns them west to east in the order given; both use them as EIRP."
+ },
+ "ibwave_floor4_aws_cs03": {
+  "antenna_labels_west_to_east": [
+   "A-23",
+   "A-26",
+   "A-24",
+   "A-25"
+  ],
+  "antenna_eirp_dbm_west_to_east": [
+   5.66,
+   6.66,
+   5.86,
+   6.83
+  ],
+  "ref": "Matt 2026-11-30: the boxed EIRP per carrier on the iBwave schematic with the Westell CS03-022-822/N-BK (config antennas.westell_cs03_022_822) on all 4 antennas, same positions, height and cables as the SC-528W design. These are EIRP after the antenna gain. They sit in the same schematic order as the SC-528W values in ibwave_floor4_aws (A-11, A-14, A-13, A-12), so the same west-to-east positions carry A-23 5.66, A-26 6.66, A-24 5.86, A-25 6.83 dBm. Sources: ibwave_floor4_aws_cs03_eirp.png (boxed values) and the prediction maps ibwave_floor4_aws_cs03_cost231.png and ibwave_floor4_aws_cs03_raytrace.png in scripts/pmf/sugarhouse-26-01038; dated 2026-11-30."
+ },
+ "uplink": {
+  "handset_tx_dbm": 23.0,
+  "handset_tx_dbm_grade": "B",
+  "handset_tx_dbm_ref": "3GPP TS 36.101 / 38.101-1 UE power class 3: 23 dBm maximum rated handset output",
+  "edge_rbs": 6,
+  "edge_rbs_grade": "E",
+  "edge_rbs_ref": "estimate: resource blocks a cell-edge phone transmits on (about 1.08 MHz of a wider channel); placeholder, calibrate from the carrier's cell-edge allocation",
+  "rb_bw_hz": 180000.0,
+  "rb_bw_hz_grade": "B",
+  "rb_bw_hz_ref": "3GPP NR/LTE resource block bandwidth: 12 subcarriers x 15 kHz = 180 kHz",
+  "ul_sinr_db": -3.0,
+  "ul_sinr_db_grade": "E",
+  "ul_sinr_db_ref": "estimate: required uplink SINR per resource block at the cell edge (cell-edge QPSK works near 0 dB); placeholder, calibrate",
+  "system_noise_figure_db": 20.0,
+  "system_noise_figure_db_grade": "E",
+  "system_noise_figure_db_ref": "estimate: DAS uplink noise figure at the base station including noise funneling from many antennas and carriers into the base-station receiver; placeholder, will be calibrated",
+  "remote_nf_db": 8.0,
+  "remote_nf_db_grade": "B",
+  "remote_nf_db_ref": "SignalMax remote uplink Noise Figure <8 dB, 8.0 used (SignalMax_Fiber_DAS_User_Guide, verified 2026-11-25; worktree source scripts/pmf/ul_check.py UL_SPECS['signalmax'] and scripts/pmf/README.md; per-OEM value, brief 17 CA.3)",
+  "funneling": "on",
+  "funneling_grade": "B",
+  "funneling_ref": "owner-approved noise funneling: every remote combined into one sector input adds its noise, 10*log10(M) (2026-11-30, scripts/pmf/ul_check.py UL_FUNNEL; switch per brief 17 CA.1, 'off' keeps the fixed system_noise_figure_db placeholder)",
+  "margin_db": 0.0,
+  "margin_db_grade": "E",
+  "margin_db_ref": "estimate: extra uplink margin (body loss, fading); default 0 so the formula shows raw in the limiting report",
+  "sens_note": "brief 17 CE sensitivity: uplink.ul_sinr_db moved +/- 3 dB -> -3.0 (one move at a time, everything else the run's own config)"
+ },
+ "kpi_thresholds_dbm_note": "Coverage threshold(s); presets define required % of floor grid area at/above threshold. Tier scope: tier 1 always evaluates the whole floor; tier 2 evaluates inside critical-area polygons when any exist (else whole floor, with a note). 'scope' on a tier entry overrides the default. Bands whose technology matches nr_ssrsp.technology also get the SS-RSRP preset evaluated (whole floor), on the band's composite RSSI optionally shifted by a per-band ss_rsrp_offset_db.",
+ "kpi_presets": {
+  "single_tier": {
+   "name": "Single tier",
+   "threshold_dbm": -95.0,
+   "min_area_pct": 95.0
+  },
+  "nfpa_two_tier": [
+   {
+    "tier": 1,
+    "name": "general",
+    "threshold_dbm": -95.0,
+    "min_area_pct": 95.0
+   },
+   {
+    "tier": 2,
+    "name": "critical-area",
+    "threshold_dbm": -95.0,
+    "min_area_pct": 99.0
+   }
+  ],
+  "nr_ssrsp": {
+   "name": "5G NR SS-RSRP",
+   "technology": "5G NR",
+   "threshold_dbm": -95.0,
+   "min_area_pct": 95.0,
+   "rsrp_class_note": "Planning buckets (editable, % of floor area per class). 'none' = below the lowest class; classes are evaluated on the SS-RSRP estimate (composite RSSI + band ss_rsrp_offset_db).",
+   "class_table": [
+    {
+     "name": "excellent",
+     "min_dbm": -80.0
+    },
+    {
+     "name": "good",
+     "min_dbm": -90.0
+    },
+    {
+     "name": "fair",
+     "min_dbm": -100.0
+    },
+    {
+     "name": "edge",
+     "min_dbm": -110.0
+    }
+   ]
+  }
+ },
+ "report": {
+  "critical_area_stroke_rgb": [
+   200,
+   40,
+   200
+  ],
+  "critical_area_fill_rgb": [
+   200,
+   40,
+   200
+  ],
+  "color_scale": [
+   {
+    "dbm": -55,
+    "rgb": [
+     22,
+     160,
+     80
+    ]
+   },
+   {
+    "dbm": -65,
+    "rgb": [
+     39,
+     174,
+     96
+    ]
+   },
+   {
+    "dbm": -75,
+    "rgb": [
+     241,
+     196,
+     15
+    ]
+   },
+   {
+    "dbm": -85,
+    "rgb": [
+     230,
+     126,
+     34
+    ]
+   },
+   {
+    "dbm": -95,
+    "rgb": [
+     211,
+     84,
+     0
+    ]
+   },
+   {
+    "dbm": -105,
+    "rgb": [
+     150,
+     40,
+     40
+    ]
+   },
+   {
+    "dbm": -125,
+    "rgb": [
+     45,
+     45,
+     45
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,6 @@
+Installed 4 packages in 738ms
+erased 1355 of 1623 pieces, kept 268 (1524.9 m)
+[unet_nodesk/reflgain_off] predicting A-57 alone at 15.700 dBm EIRP (step_px 1) ...
+[unet_nodesk/reflgain_off] shares {"-95": 11.29, "-100": 19.07, "-103": 24.88, "-110": 49.83}, avg -111.55 dBm (dB mean) -86.29 dBm (mW mean)
+[unet_nodesk_conc/reflgain_off] predicting A-57 alone at 15.700 dBm EIRP (step_px 1) ...
+[unet_nodesk_conc/reflgain_off] shares {"-95": 10.12, "-100": 16.9, "-103": 21.74, "-110": 39.34}, avg -120.20 dBm (dB mean) -86.39 dBm (mW mean)

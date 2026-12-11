@@ -1,0 +1,172 @@
+"""tests/test_seed_nested.py — pmf --seed nested and --nudge-frac (brief 13, Matt 2026-12-01).
+
+- On a rectangle outline and an L outline (both synthetic, small):
+  the same inputs build the same layout twice (cache cleared in between, so the
+  builder itself is deterministic and the cache returns it unchanged), every
+  antenna sits on a grid point of the planner grid and no two share a point.
+- With --nudge-frac 0 the layout for N is the first N antennas of the layout
+  for N+1 (strictly nested: nothing ever moves).
+- With --nudge-frac 0.25 each antenna of N is within 0.25 times the mean
+  spacing sqrt(grid area / (N+1)) of its position in N+1, so one N to N+1 step
+  never moves an antenna farther than the nudge cap and the total move is
+  bounded.
+- pmf.py --seed even and pmf.py --seed spread produce the same run output
+  through the real pmf.py wiring as before the brief 13 edit (full JSON equal
+  to the pre-edit baseline runs stored in tests/fixtures/).
+- pmf.py --seed nested records seed "nested" and its --nudge-frac in the run
+  JSON, and the flag value is read (0.25 default, 0.05 explicit).
+"""
+import json
+import os
+import subprocess
+import sys
+
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+PMF = os.path.join(ROOT, "scripts", "pmf", "pmf.py")
+DEFAULT_CONFIG = os.path.join(ROOT, "config", "default.json")
+FLOOR_FIXTURE = os.path.join(HERE, "fixtures", "seed_pmf_baseline_floor.json")
+for p in (ROOT, os.path.join(ROOT, "scripts", "pmf")):
+    if p not in sys.path:
+        sys.path.insert(0, p)
+
+import seed_modes
+from romtool.autoplace import _Grid
+
+
+class _Stub:
+    """The parts of the planner the seed functions touch."""
+
+    def __init__(self, grid):
+        self.grid = grid
+        self.placed = []
+
+    def add(self, x, y):
+        self.placed.append((float(x), float(y)))
+
+
+_RECT_OUTLINE = [[20, 10], [380, 10], [380, 90], [20, 90]]   # inside a 400 x 100 canvas
+_L_OUTLINE = [[0, 0], [80, 0], [80, 120], [200, 120], [200, 200], [0, 200]]  # 200 x 200 canvas
+
+
+def _grid(name, step=10):
+    if name == "rect":
+        return _Grid({"w_px": 400, "h_px": 100}, step, _RECT_OUTLINE, None)
+    return _Grid({"w_px": 200, "h_px": 200}, step, _L_OUTLINE, None)
+
+
+def _build(grid, N, frac, cache=False):
+    """One seed_nested build; the module cache is left cleared unless asked for."""
+    seed_modes.NE[0] = N
+    seed_modes.NUDGE_FRAC[0] = frac
+    p = _Stub(grid)
+    if cache:
+        seed_modes.seed_nested(p)
+    else:
+        seed_modes._NESTED_CACHE.clear()
+        seed_modes.seed_nested(p)
+    return list(p.placed)
+
+
+@pytest.fixture(autouse=True)
+def _seed_state():
+    """Leave the module holders as every other test expects them."""
+    seed_modes._NESTED_CACHE.clear()
+    seed_modes.NE[0] = 4
+    seed_modes.NUDGE_FRAC[0] = 0.25
+    yield
+    seed_modes._NESTED_CACHE.clear()
+    seed_modes.NE[0] = 4
+    seed_modes.NUDGE_FRAC[0] = 0.25
+
+
+def _points(grid):
+    return set(zip((float(v) for v in grid.xs), (float(v) for v in grid.ys)))
+
+
+def test_seed_nested_same_inputs_same_layout():
+    """Two builds from the same grid, N and nudge fraction agree exactly (the second
+    through the cache), every antenna is a grid point, and none share a point."""
+    for name in ("rect", "L"):
+        grid = _grid(name)
+        pts = _points(grid)
+        for N, frac in ((1, 0.0), (2, 0.0), (4, 0.0), (6, 0.0), (6, 0.25), (8, 0.25), (8, 0.5)):
+            a = _build(grid, N, frac)
+            b = _build(grid, N, frac, cache=True)
+            got = {(x, y) for x, y in a}
+            assert a == b, (name, N, frac)
+            assert len(a) == min(N, grid.n), (name, N, frac)
+            assert got <= pts, (name, N, frac, sorted(got - pts))
+            assert len(got) == len(a), (name, N, frac)
+
+
+def test_seed_nested_is_strictly_nested_at_zero_nudge():
+    """--nudge-frac 0: the layout for N is the first N antennas of the layout for N+1."""
+    for name in ("rect", "L"):
+        grid = _grid(name)
+        for N in (1, 2, 3, 4, 6):
+            smaller = _build(grid, N, 0.0)
+            bigger = _build(grid, N + 1, 0.0)
+            assert smaller == bigger[:N], (name, N)
+
+
+def test_seed_nested_nudge_step_stays_inside_the_cap():
+    """--nudge-frac 0.25: each antenna of N sits within 0.25 * the mean spacing
+    sqrt(grid area / (N+1)) of its position in N+1, for every step tried."""
+    for name in ("rect", "L"):
+        grid = _grid(name)
+        area = float(grid.n) * float(grid.step) ** 2
+        for N in (1, 2, 3, 4, 6, 8):
+            cap = 0.25 * (area / (N + 1)) ** 0.5
+            a = _build(grid, N, 0.25)
+            b = _build(grid, N + 1, 0.25)
+            for i, (x, y) in enumerate(a):
+                d = ((b[i][0] - x) ** 2 + (b[i][1] - y) ** 2) ** 0.5
+                assert d <= cap + 1e-9, (name, N, i, d, cap)
+
+
+def _pmf_run(tmp_path, tag, extra):
+    fp = tmp_path / "rect.json"
+    fp.write_text(json.dumps(json.load(open(FLOOR_FIXTURE))))
+    out = tmp_path / ("pmf_%s.json" % tag)
+    env = dict(os.environ)
+    env["ROMTOOL_CONFIG"] = DEFAULT_CONFIG
+    env.pop("PYTHONPATH", None)
+    cmd = [sys.executable, "-I", PMF, str(fp), "TESTOEM", "16.0", "--ports", "1",
+           "--kmax", "2", "--nmin", "1", "--nmax", "2", "--cov", "50", "--res", "2.0",
+           "--floors", "3", "--bands", "B2_1900", "--span", "20", "--out", str(out)] + extra
+    rc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=600, env=env)
+    assert rc.returncode == 0, rc.stdout + rc.stderr
+    return json.loads(out.read_text())
+
+
+@pytest.mark.parametrize("seed", ["even", "spread"])
+def test_pmf_seed_even_and_spread_outputs_unchanged(tmp_path, seed):
+    """--seed even and --seed spread still produce the pre-brief-13 run output:
+    the run JSON equals the baseline run stored before the edit, except the new
+    nudge_frac recording (nested-only flag, added to every run's JSON)."""
+    fresh = _pmf_run(tmp_path, seed, ["--seed", seed])
+    baseline = json.load(open(os.path.join(HERE, "fixtures", "seed_pmf_baseline_%s.json" % seed)))
+    ignore = {"nudge_frac"}
+    diff = [k for k in sorted(set(fresh) | set(baseline))
+            if k not in ignore and fresh.get(k) != baseline.get(k)]
+    assert not diff, "run JSON keys changed against the pre-edit baseline: %s" % diff
+
+
+def test_pmf_seed_nested_records_seed_and_nudge(tmp_path):
+    """--seed nested is wired end to end: the run JSON records seed "nested" and
+    nudge_frac (0.25 by default, the flag value when given), with a design
+    present, and two runs at the same inputs give the same rows."""
+    d0 = _pmf_run(tmp_path, "n_def", ["--seed", "nested", "--cov", "30"])
+    d1 = _pmf_run(tmp_path, "n_005", ["--seed", "nested", "--nudge-frac", "0.05",
+                                      "--cov", "30"])
+    assert d0["seed"] == "nested" and d0["nudge_frac"] == 0.25
+    assert d1["seed"] == "nested" and d1["nudge_frac"] == 0.05
+    for d in (d0, d1):
+        assert d["design_N"] is not None and d["design_k_fit"] >= 1
+        da = d["design_antennas"]
+        assert da["N"] == d["design_N"]
+        assert len(da["ant_xy_px"]) == d["design_N"]
+    assert d0["rows"] == _pmf_run(tmp_path, "n_def2", ["--seed", "nested", "--cov", "30"])["rows"]

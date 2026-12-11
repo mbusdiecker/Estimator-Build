@@ -1,0 +1,5 @@
+[
+ "q4000c_f1_layout.png -> 60 antennas [q4000c f1: no design reaches 95% on the minimum band (cov at N=60 at 16.0 dBm port: {'B12_700': 100.0, 'B5_850': 100.0, 'B2_1900': 91.7, 'B66_2100': 86.0}); layout shown at N=60, port]",
+ "q4000c_f2_layout.png -> 60 antennas [q4000c f2: no design reaches 95% on the minimum band (cov at N=60 at 16.0 dBm port: {'B12_700': 100.0, 'B5_850': 100.0, 'B2_1900': 95.7, 'B66_2100': 92.4}); layout shown at N=60, port]",
+ "q4000c_f3_layout.png -> 60 antennas [q4000c f3: no design reaches 95% on the minimum band (cov at N=60 at 16.0 dBm port: {'B12_700': 100.0, 'B5_850': 100.0, 'B2_1900': 96.2, 'B66_2100': 91.5}); layout shown at N=60, port]"
+]

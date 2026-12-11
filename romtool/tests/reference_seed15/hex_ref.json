@@ -1,0 +1,215 @@
+{
+ "run": {
+  "oem": "TESTOEM",
+  "port_dbm": 16.0,
+  "ports": 1,
+  "system": "cellular",
+  "cov_target": 98.0,
+  "thr": -103.0,
+  "off": -30.8,
+  "ops": 3.0,
+  "floor_height_m": 4.0,
+  "riser_db_m": 0.1427602716126001,
+  "floors": 3,
+  "sqft_floor": 4306,
+  "nmin": 1,
+  "nmax": 2,
+  "kmax": 2,
+  "res_db": 2.0,
+  "span_db": 20.0,
+  "bands": [
+   "B2_1900"
+  ],
+  "riser_cable": "coax_1_2in",
+  "riser_f_mhz": 1960.0,
+  "splitter_il_db": {
+   "2": 3.5,
+   "3": 5.5,
+   "4": 7.5
+  },
+  "step_px": 2,
+  "dl_gain_db": 60.0,
+  "min_sqft_per_ant": 1000.0,
+  "advance_pts": 5.0,
+  "branch_losses": true,
+  "parts": {},
+  "coverage_margin": {
+   "body_loss_db": 3.0,
+   "fast_fading_db": 3.0,
+   "calibration_db": 0.0,
+   "grade": "C",
+   "margin_ref": "Matt 2026-11-30: match iBwave. iBwave uses body loss 3 dB, fast fading 3 dB and 50% cell load, so the engine runs body 3.0 and fast fading 3.0 (margin 6 dB total). calibration_db is 0.",
+   "calibration_ref": "Withdrawn (Matt 2026-11-30): the 4.6 dB fit to the four Sugar House 26-01038 iBwave designs was made with compare_ibwave_floor4.py --power known adding antenna_gain_assumed_dbi (6.0 dBi) on top of the boxed schematic values, but the boxes are power per carrier after the antenna gain (EIRP), so every comparison that fed that fit ran 6.0 dB hot. Margin is now body 3.0 plus fast fading 3.0 per iBwave (see margin_ref). The withdrawn fit history: calibrated 2026-11-30 against four Sugar House 26-01038 iBwave designs at 4 SC-528W antennas per floor with ICA12-50JPL and Westell CS04-07x (owner confirmed): QUATRA 4000c 1 floor per CU, SignalMax 4 floors per RU (1 per port), Comba MRUc 8 floors per MRU (1 per port), ADX V LPR 2 floors per remote. With the unit mid-stack and 1/2 in riser per port, only 4.59 to 4.68 dB matched all four, so 4.6 dB; it stood in for model optimism not yet traced to a cause (free-space path loss exponent, diagonal wall undercount, SC-528W peak gain applied in every direction).",
+   "ref": "Body loss and fast fading off by default (owner, 2026-11-29). Matt gave body loss 3 dB and fast fading 5 dB, then set the reference: his Sugar House iBwave designs pass carrier AWS at 4 antennas per floor, which is accurate. With no margin the engine gives AWS 98.2% at 4 antennas (17 dBm per band) and 97.2% (16 dBm), within about 1 dB of that design; adding 3 + 5 dB would demand more than 4. So the edge values (-103, -95) are compared to the mean prediction, as in the iBwave designs. When set, the sum is added to every coverage threshold (single tier and NFPA tiers); the autoplace request key coverage_margin_db overrides the sum."
+  },
+  "engine_errors": [],
+  "wall_model": {
+   "flag": null,
+   "config_default": "p1238_plus_walls",
+   "resolved": "p1238_plus_walls",
+   "physics_fold_env_n": false,
+   "vertical_pattern": {
+    "antenna_id": null,
+    "v_bw_3db_deg": null,
+    "downtilt_deg": null,
+    "ref": "config vertical_pattern; antennas without v_bw_3db_deg keep the peak gain in every direction"
+   }
+  },
+  "seed": "hex",
+  "remotes_per_floor": 1,
+  "rmax": 8,
+  "min_channel_dbm": null,
+  "max_ants_per_port": null,
+  "stop_rule": "target",
+  "sqft_source": "outline",
+  "design_antennas": null,
+  "rows": [
+   {
+    "N": 1,
+    "cov_at_port": 32.5,
+    "cov_by_band": {
+     "B2_1900": 32.5
+    },
+    "P_min": null,
+    "P_min_at_span_floor": false,
+    "P_min_mw": null,
+    "headroom_db": null,
+    "headroom_mw": null,
+    "sqft_per_ant": 4306,
+    "area_ok": true,
+    "gain_vs_prev": null,
+    "five_pct_ok": true,
+    "k_fit": 0,
+    "loss_db": null,
+    "delivered_dbm": null,
+    "cov_confirmed": null,
+    "confirmed": false,
+    "cov_next_floor": null,
+    "floors_per_remote": 0,
+    "remotes_bldg": null,
+    "ant_bldg": 3,
+    "hex_scale": 8.0,
+    "hex_fill_sites": 1,
+    "hex_added": 0,
+    "reach_m": [
+     6.5
+    ],
+    "seed_gap_pct": 91.4,
+    "reach_dl_dbm": 16.0
+   },
+   {
+    "N": 2,
+    "cov_at_port": 50.4,
+    "cov_by_band": {
+     "B2_1900": 50.4
+    },
+    "P_min": null,
+    "P_min_at_span_floor": false,
+    "P_min_mw": null,
+    "headroom_db": null,
+    "headroom_mw": null,
+    "sqft_per_ant": 2153,
+    "area_ok": true,
+    "gain_vs_prev": 17.9,
+    "five_pct_ok": true,
+    "k_fit": 0,
+    "loss_db": null,
+    "delivered_dbm": null,
+    "cov_confirmed": null,
+    "confirmed": false,
+    "cov_next_floor": null,
+    "floors_per_remote": 0,
+    "remotes_bldg": null,
+    "ant_bldg": 6,
+    "hex_scale": 4.0,
+    "hex_fill_sites": 2,
+    "hex_added": 0,
+    "reach_m": [
+     4.778,
+     5.782
+    ],
+    "seed_gap_pct": 83.58,
+    "reach_dl_dbm": 16.0
+   }
+  ],
+  "design_N": null,
+  "design_k_fit": null,
+  "design_meets_target": null,
+  "hex_layouts": {
+   "1": {
+    "hex_scale": 8.0,
+    "hex_fill_sites": 1,
+    "hex_added": 0,
+    "hex_rule": "exact",
+    "hex_cover_complete": true,
+    "seed_ant_xy_px": [
+     [
+      0.0,
+      0.0
+     ]
+    ],
+    "reach_m": [
+     6.5
+    ],
+    "seed_gap_pct": 91.4,
+    "dl_dbm": 16.0,
+    "ant_xy_px": [
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "2": {
+    "hex_scale": 4.0,
+    "hex_fill_sites": 2,
+    "hex_added": 0,
+    "hex_rule": "exact",
+    "hex_cover_complete": true,
+    "seed_ant_xy_px": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      363.0,
+      0.0
+     ]
+    ],
+    "reach_m": [
+     4.778,
+     5.782
+    ],
+    "seed_gap_pct": 83.58,
+    "dl_dbm": 16.0,
+    "ant_xy_px": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      363.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  "hex_cache": {
+   "shape_memo": "brief 13 _contrib_k1 shapes: module LRU keyed (engine model, band, position); a shape does not depend on N, so it is computed at most once per grid point for the whole run",
+   "shape_memo_kept": 20000,
+   "shapes_cached": 4556,
+   "reach_memo": "_NestedReach._reach per (grid index, N)",
+   "hist_bin_db": null,
+   "sub_lattice_step_px": null,
+   "env_ROMTOOL_NESTED_SHAPES": null,
+   "env_ROMTOOL_HEX_SEQS": null
+  }
+ },
+ "provenance": {
+  "captured": "post-brief-15 (greedy seed already added; the hex seed paths untouched by the brief 15 edits; the even, spread and nested byte-references in reference_seed13 pin the shared pmf paths)",
+  "cli": "C:\\Users\\MattBusdiecker\\AppData\\Local\\uv\\cache\\builds-v0\\.tmpfPPsiD\\Scripts\\python.exe -I C:\\Users\\MattBusdiecker\\Documents\\AI Automations\\Estimator-Build-physics-ul\\romtool\\scripts\\pmf\\pmf.py C:\\Users\\MattBusdiecker\\Documents\\AI Automations\\Estimator-Build-physics-ul\\romtool\\tests\\reference_seed13\\rect.json TESTOEM 16.0 --ports 1 --kmax 2 --nmin 1 --nmax 2 --cov 98 --res 2.0 --floors 3 --bands B2_1900 --span 20 --seed hex --out C:\\Users\\MattBusdiecker\\Documents\\AI Automations\\Estimator-Build-physics-ul\\romtool\\tests\\hex_run_capture.json",
+  "floor": "tests/reference_seed13/rect.json (copied here)",
+  "md5_pmf": "f6ecf18e6f4b6bd316bd9263a386deda",
+  "md5_seed_modes": "0f13098f294311fc6bd14d30ac52dbad"
+ }
+}

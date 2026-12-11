@@ -1,0 +1,139 @@
+{
+ "provenance": {
+  "brief": "18b Part EA",
+  "power_basis": "SureCall port power (pmf_5xmax.json port_dbm) minus one jumper insertion loss (config branch_hardware.jumper.loss_db); no splitter (single antenna branch, no 4-way split as in Part EB); no coax (cable length unreadable from AOC.ibw, same fallback as brief 18)",
+  "port_dbm": 16.0,
+  "jumper_loss_db": 0.3,
+  "eirp_dbm": 15.7,
+  "ibwave_tables": {
+   "matts_walls": {
+    "-95": 10.8,
+    "-100": 19.3,
+    "-103": 26.5,
+    "-110": 53.8,
+    "average_dbm": -87.06
+   },
+   "our_traced_walls": {
+    "-95": 21.3,
+    "-100": 35.3,
+    "-103": 43.4,
+    "-110": 70.5,
+    "average_dbm": -85.58
+   }
+  }
+ },
+ "runs": {
+  "ibw_walls": {
+   "reflgain_on": {
+    "floor_json": "scripts\\pmf\\aoc2-26-01063\\aoc2_f2_walls_ibw.json",
+    "position_floor_px": [
+     157.8,
+     79.9
+    ],
+    "config_file": "scripts\\pmf\\aoc2-26-01063\\runs\\config.json",
+    "reflection_gain_enabled": true,
+    "margin_db": 6.0,
+    "drywall_loss_2145_db": 4.94,
+    "eirp_dbm": 15.7,
+    "grid": {
+     "cols": 293,
+     "rows": 164,
+     "in_outline_count": 30536
+    },
+    "shares_at_or_above_pct": {
+     "-95": 13.87,
+     "-100": 25.41,
+     "-103": 35.76,
+     "-110": 62.42
+    },
+    "average": {
+     "dbm_mean": -108.74,
+     "mw_mean_dbm": -82.64
+    }
+   },
+   "reflgain_off": {
+    "floor_json": "scripts\\pmf\\aoc2-26-01063\\aoc2_f2_walls_ibw.json",
+    "position_floor_px": [
+     157.8,
+     79.9
+    ],
+    "config_file": "scripts\\pmf\\aoc2-26-01063\\runs\\config_reflgain_off.json",
+    "reflection_gain_enabled": false,
+    "margin_db": 6.0,
+    "drywall_loss_2145_db": 4.94,
+    "eirp_dbm": 15.7,
+    "grid": {
+     "cols": 293,
+     "rows": 164,
+     "in_outline_count": 30536
+    },
+    "shares_at_or_above_pct": {
+     "-95": 10.16,
+     "-100": 17.87,
+     "-103": 24.29,
+     "-110": 45.02
+    },
+    "average": {
+     "dbm_mean": -113.68,
+     "mw_mean_dbm": -83.16
+    }
+   }
+  },
+  "old_traced_walls": {
+   "reflgain_on": {
+    "floor_json": "scripts\\pmf\\aoc2-26-01063\\aoc2_f2_walls.json",
+    "position_floor_px": [
+     153.57,
+     82.76
+    ],
+    "config_file": "scripts\\pmf\\aoc2-26-01063\\runs\\config.json",
+    "reflection_gain_enabled": true,
+    "margin_db": 6.0,
+    "drywall_loss_2145_db": 4.94,
+    "eirp_dbm": 15.7,
+    "grid": {
+     "cols": 285,
+     "rows": 163,
+     "in_outline_count": 29882
+    },
+    "shares_at_or_above_pct": {
+     "-95": 28.1,
+     "-100": 41.38,
+     "-103": 50.97,
+     "-110": 75.45
+    },
+    "average": {
+     "dbm_mean": -103.85,
+     "mw_mean_dbm": -84.28
+    }
+   },
+   "reflgain_off": {
+    "floor_json": "scripts\\pmf\\aoc2-26-01063\\aoc2_f2_walls.json",
+    "position_floor_px": [
+     153.57,
+     82.76
+    ],
+    "config_file": "scripts\\pmf\\aoc2-26-01063\\runs\\config_reflgain_off.json",
+    "reflection_gain_enabled": false,
+    "margin_db": 6.0,
+    "drywall_loss_2145_db": 4.94,
+    "eirp_dbm": 15.7,
+    "grid": {
+     "cols": 285,
+     "rows": 163,
+     "in_outline_count": 29882
+    },
+    "shares_at_or_above_pct": {
+     "-95": 22.75,
+     "-100": 35.95,
+     "-103": 42.07,
+     "-110": 61.42
+    },
+    "average": {
+     "dbm_mean": -107.51,
+     "mw_mean_dbm": -84.87
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,224 @@
+{
+ "transform": {
+  "scale_x": 1.002005,
+  "scale_y": 0.939775,
+  "tx": 3.9183,
+  "ty": 2.1198,
+  "anchor_corners": "old outline P0,P1,P2,P5 (outer footprint corners) fit to nearest point on new outline, least squares per axis",
+  "residuals_m": {
+   "P0": 0.616,
+   "P1": 0.096,
+   "P2": 0.272,
+   "P3_waist": 13.22,
+   "P4_waist": 1.254,
+   "P5": 0.417,
+   "P6_waist": 3.799,
+   "P7_waist": 9.701
+  },
+  "anchor_rms_m": 0.399,
+  "anchor_median_m": 0.345,
+  "anchor_max_m": 0.616
+ },
+ "antennas_new": [
+  {
+   "label": "A-8",
+   "port_row": "north",
+   "old_floor_px": [
+    105.92,
+    38.53
+   ],
+   "new_floor_px": [
+    110.05,
+    38.33
+   ],
+   "new_floor_m": [
+    55.025,
+    19.165
+   ]
+  },
+  {
+   "label": "A-11",
+   "port_row": "north",
+   "old_floor_px": [
+    159.56,
+    37.6
+   ],
+   "new_floor_px": [
+    163.8,
+    37.46
+   ],
+   "new_floor_m": [
+    81.899,
+    18.728
+   ]
+  },
+  {
+   "label": "A-10",
+   "port_row": "north",
+   "old_floor_px": [
+    208.89,
+    32.61
+   ],
+   "new_floor_px": [
+    213.23,
+    32.77
+   ],
+   "new_floor_m": [
+    106.614,
+    16.383
+   ]
+  },
+  {
+   "label": "A-9",
+   "port_row": "north",
+   "old_floor_px": [
+    256.98,
+    36.98
+   ],
+   "new_floor_px": [
+    261.41,
+    36.87
+   ],
+   "new_floor_m": [
+    130.707,
+    18.436
+   ]
+  },
+  {
+   "label": "A-32",
+   "port_row": "connector",
+   "old_floor_px": [
+    71.39,
+    84.35
+   ],
+   "new_floor_px": [
+    75.45,
+    81.39
+   ],
+   "new_floor_m": [
+    37.726,
+    40.695
+   ]
+  },
+  {
+   "label": "A-35",
+   "port_row": "connector",
+   "old_floor_px": [
+    121.03,
+    83.42
+   ],
+   "new_floor_px": [
+    125.19,
+    80.52
+   ],
+   "new_floor_m": [
+    62.595,
+    40.258
+   ]
+  },
+  {
+   "label": "A-34",
+   "port_row": "connector",
+   "old_floor_px": [
+    174.36,
+    84.35
+   ],
+   "new_floor_px": [
+    178.63,
+    81.39
+   ],
+   "new_floor_m": [
+    89.314,
+    40.695
+   ]
+  },
+  {
+   "label": "A-33",
+   "port_row": "connector",
+   "old_floor_px": [
+    223.07,
+    76.56
+   ],
+   "new_floor_px": [
+    227.44,
+    74.07
+   ],
+   "new_floor_m": [
+    113.718,
+    37.034
+   ]
+  },
+  {
+   "label": "A-20",
+   "port_row": "south",
+   "old_floor_px": [
+    13.74,
+    129.86
+   ],
+   "new_floor_px": [
+    17.69,
+    124.16
+   ],
+   "new_floor_m": [
+    8.843,
+    62.079
+   ]
+  },
+  {
+   "label": "A-23",
+   "port_row": "south",
+   "old_floor_px": [
+    63.38,
+    128.61
+   ],
+   "new_floor_px": [
+    67.43,
+    122.98
+   ],
+   "new_floor_m": [
+    33.713,
+    61.492
+   ]
+  },
+  {
+   "label": "A-22",
+   "port_row": "south",
+   "old_floor_px": [
+    116.71,
+    129.86
+   ],
+   "new_floor_px": [
+    120.86,
+    124.16
+   ],
+   "new_floor_m": [
+    60.431,
+    62.079
+   ]
+  },
+  {
+   "label": "A-21",
+   "port_row": "south",
+   "old_floor_px": [
+    164.8,
+    128.3
+   ],
+   "new_floor_px": [
+    169.05,
+    122.69
+   ],
+   "new_floor_m": [
+    84.524,
+    61.346
+   ]
+  }
+ ],
+ "a57_new_floor_px": [
+  157.8,
+  79.9
+ ],
+ "a57_old_floor_px": [
+  153.574,
+  82.765
+ ]
+}

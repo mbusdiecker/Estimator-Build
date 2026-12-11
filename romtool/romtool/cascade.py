@@ -85,6 +85,21 @@ def cable_loss_db(cable_cfg, length_m, f_mhz):
     return per_100 * float(length_m) / 100.0
 
 
+def antenna_gain_db(acfg, f_mhz):
+    """Antenna gain (dBi) at f_mhz. An antenna with gain_db_by_freq (a list of
+    {f_lo_mhz, f_hi_mhz, gain_db} rows from its datasheet) returns the row
+    that holds f_mhz, or None when no row does (the antenna is not rated
+    there). Without gain_db_by_freq the single gain_db applies (default 2.0)."""
+    rows = acfg.get("gain_db_by_freq")
+    if not rows:
+        return float(acfg.get("gain_db", 2.0))
+    f = float(f_mhz)
+    for r in rows:
+        if float(r["f_lo_mhz"]) <= f <= float(r["f_hi_mhz"]):
+            return float(r["gain_db"])
+    return None
+
+
 def build_graph(model, config):
     """Validate the element set and assemble the cascade graph.
 
@@ -436,7 +451,17 @@ def solve_cascade(model, config):
                 )
             elif t == "antenna":
                 acfg = ants_cfg[el["antenna_id"]]
-                gain = _num(el.get("gain_db", acfg.get("gain_db", 2.0)))
+                if el.get("gain_db") is not None:
+                    gain = _num(el["gain_db"])
+                else:
+                    gain = antenna_gain_db(acfg, f_mhz)
+                    if gain is None:
+                        # outside the datasheet bands: fall back to gain_db, say so
+                        gain = _num(acfg.get("gain_db", 2.0))
+                        band_warn.append(
+                            "Antenna '%s': %s (%.1f MHz) is outside the rated bands of "
+                            "'%s'; gain_db %.1f used" % (label, bid, f_mhz,
+                                                         el["antenna_id"], gain))
                 max_port = _num(el.get("max_port_dbm", acfg.get("max_port_dbm", 20.0)))
                 # fixed branch hardware (connectors, jumper, diplexer) between
                 # the last run and the antenna port; 0 when not set

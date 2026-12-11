@@ -1,0 +1,3 @@
+1ec5c0c27f25535a4d2aaa314cbffb27 *scripts/pmf/seed_modes.py
+e1dc1a5dcdd2b2c44e32407da8cd0b53 *scripts/pmf/pmf.py
+4155230696012f4372eda2108464d681 *romtool/autoplace.py

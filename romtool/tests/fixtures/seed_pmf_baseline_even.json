@@ -1,0 +1,134 @@
+{
+ "oem": "TESTOEM",
+ "port_dbm": 16.0,
+ "ports": 1,
+ "system": "cellular",
+ "cov_target": 50.0,
+ "thr": -103.0,
+ "off": -30.8,
+ "ops": 3.0,
+ "floor_height_m": 4.0,
+ "riser_db_m": 0.1427602716126001,
+ "floors": 3,
+ "sqft_floor": 4306,
+ "nmin": 1,
+ "nmax": 2,
+ "kmax": 2,
+ "res_db": 2.0,
+ "span_db": 20.0,
+ "bands": [
+  "B2_1900"
+ ],
+ "riser_cable": "coax_1_2in",
+ "riser_f_mhz": 1960.0,
+ "splitter_il_db": {
+  "2": 3.5,
+  "3": 5.5,
+  "4": 7.5
+ },
+ "step_px": 2,
+ "dl_gain_db": 60.0,
+ "min_sqft_per_ant": 1000.0,
+ "advance_pts": 5.0,
+ "branch_losses": true,
+ "parts": {},
+ "coverage_margin": {
+  "body_loss_db": 3.0,
+  "fast_fading_db": 3.0,
+  "calibration_db": 0.0,
+  "grade": "C",
+  "margin_ref": "Matt 2026-11-30: match iBwave. iBwave uses body loss 3 dB, fast fading 3 dB and 50% cell load, so the engine runs body 3.0 and fast fading 3.0 (margin 6 dB total). calibration_db is 0.",
+  "calibration_ref": "Withdrawn (Matt 2026-11-30): the 4.6 dB fit to the four Sugar House 26-01038 iBwave designs was made with compare_ibwave_floor4.py --power known adding antenna_gain_assumed_dbi (6.0 dBi) on top of the boxed schematic values, but the boxes are power per carrier after the antenna gain (EIRP), so every comparison that fed that fit ran 6.0 dB hot. Margin is now body 3.0 plus fast fading 3.0 per iBwave (see margin_ref). The withdrawn fit history: calibrated 2026-11-30 against four Sugar House 26-01038 iBwave designs at 4 SC-528W antennas per floor with ICA12-50JPL and Westell CS04-07x (owner confirmed): QUATRA 4000c 1 floor per CU, SignalMax 4 floors per RU (1 per port), Comba MRUc 8 floors per MRU (1 per port), ADX V LPR 2 floors per remote. With the unit mid-stack and 1/2 in riser per port, only 4.59 to 4.68 dB matched all four, so 4.6 dB; it stood in for model optimism not yet traced to a cause (free-space path loss exponent, diagonal wall undercount, SC-528W peak gain applied in every direction).",
+  "ref": "Body loss and fast fading off by default (owner, 2026-11-29). Matt gave body loss 3 dB and fast fading 5 dB, then set the reference: his Sugar House iBwave designs pass carrier AWS at 4 antennas per floor, which is accurate. With no margin the engine gives AWS 98.2% at 4 antennas (17 dBm per band) and 97.2% (16 dBm), within about 1 dB of that design; adding 3 + 5 dB would demand more than 4. So the edge values (-103, -95) are compared to the mean prediction, as in the iBwave designs. When set, the sum is added to every coverage threshold (single tier and NFPA tiers); the autoplace request key coverage_margin_db overrides the sum."
+ },
+ "engine_errors": [],
+ "wall_model": {
+  "flag": null,
+  "config_default": "p1238_plus_walls",
+  "resolved": "p1238_plus_walls",
+  "physics_fold_env_n": false,
+  "vertical_pattern": {
+   "antenna_id": null,
+   "v_bw_3db_deg": null,
+   "downtilt_deg": null,
+   "ref": "config vertical_pattern; antennas without v_bw_3db_deg keep the peak gain in every direction"
+  }
+ },
+ "seed": "even",
+ "remotes_per_floor": 1,
+ "rmax": 8,
+ "min_channel_dbm": null,
+ "max_ants_per_port": null,
+ "stop_rule": "target",
+ "sqft_source": "bbox",
+ "design_antennas": {
+  "N": 2,
+  "delivered_dbm": 11.93,
+  "k_fit": 2,
+  "ant_xy_px": [
+   [
+    99.0,
+    48.0
+   ],
+   [
+    300.0,
+    48.0
+   ]
+  ]
+ },
+ "rows": [
+  {
+   "N": 1,
+   "cov_at_port": 69.2,
+   "cov_by_band": {
+    "B2_1900": 69.2
+   },
+   "P_min": 11.0,
+   "P_min_at_span_floor": false,
+   "P_min_mw": 12.59,
+   "headroom_db": 5.0,
+   "headroom_mw": 27.22,
+   "sqft_per_ant": 4306,
+   "area_ok": true,
+   "gain_vs_prev": null,
+   "five_pct_ok": true,
+   "k_fit": 2,
+   "loss_db": 4.07,
+   "delivered_dbm": 11.93,
+   "cov_confirmed": 55.8,
+   "confirmed": true,
+   "cov_next_floor": 49.6,
+   "floors_per_remote": 2,
+   "remotes_bldg": 2,
+   "ant_bldg": 3
+  },
+  {
+   "N": 2,
+   "cov_at_port": 99.9,
+   "cov_by_band": {
+    "B2_1900": 99.9
+   },
+   "P_min": 6.0,
+   "P_min_at_span_floor": false,
+   "P_min_mw": 3.98,
+   "headroom_db": 10.0,
+   "headroom_mw": 35.83,
+   "sqft_per_ant": 2153,
+   "area_ok": true,
+   "gain_vs_prev": 30.7,
+   "five_pct_ok": true,
+   "k_fit": 2,
+   "loss_db": 4.07,
+   "delivered_dbm": 11.93,
+   "cov_confirmed": 86.8,
+   "confirmed": true,
+   "cov_next_floor": 72.5,
+   "floors_per_remote": 2,
+   "remotes_bldg": 2,
+   "ant_bldg": 6
+  }
+ ],
+ "design_N": 2,
+ "design_k_fit": 2,
+ "design_meets_target": true
+}

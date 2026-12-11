@@ -1,0 +1,29 @@
+engine in-outline points: 29882, mean -84.88 dBm (dB), -71.87 dBm (mW)
+DC.1: best shift -0.70 dB, SSE 91.498 (8 levels)
+share table (threshold | engine | engine+shift):
+    -60    0.13    0.11
+    -65    0.42    0.35
+    -70    1.28    1.11
+    -75    4.19    3.55
+    -80   14.69   12.32
+    -85   57.63   51.18
+    -90   83.89   81.26
+    -95   94.65   93.71
+   -100   98.42   98.08
+   -103   99.42   99.25
+   -110  100.00   99.98
+residual (engine+shift minus digitized, dB):
+  within 5 m of an antenna           n   1483  mean +0.77  median +0.50  p90 +4.80
+  5 to 15 m                          n  17971  mean -0.80  median -1.20  p90 +4.64
+  beyond 15 m                        n   3331  mean -1.30  median -1.56  p90 +6.23
+  open office (clutter o)            n   8908  mean -1.57  median -1.94  p90 +2.24
+  closed rooms (clutter d)           n    849  mean -2.09  median -0.76  p90 +5.44
+  light office (clutter l)           n  12403  mean -0.25  median -0.46  p90 +6.30
+  core (clutter c)                   n    171  mean +0.28  median +0.60  p90 +7.90
+  next to the core (within 9 m)      n   4162  mean -0.59  median -1.22  p90 +5.80
+re-running the driver's A-11 step-4 prediction (band B66_2100 at 2145.0 MHz, EIRP 9.979 dBm)...
+DC.3: A-11 alone at 9.979 dBm: coverage at -103 unshifted 44.81 pct, with the -0.70 dB shift 44.13 pct (brief 16 baseline 73.10)
+   driver stored unshifted 44.81 (check)
+wrote C:\Users\MattBusdiecker\Documents\AI Automations\Estimator-Build-physics-ul\romtool\scripts\pmf\aoc2-26-01063\runs\ibwave_f2_gap.json
+wrote C:\Users\MattBusdiecker\Documents\AI Automations\Estimator-Build-physics-ul\romtool\scripts\pmf\aoc2-26-01063\runs\ibwave_f2_engine_vs_ibwave.png
+wrote C:\Users\MattBusdiecker\Documents\AI Automations\Estimator-Build-physics-ul\romtool\scripts\pmf\aoc2-26-01063\runs\ibwave_f2_residual.png
