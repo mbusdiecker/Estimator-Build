@@ -21,9 +21,13 @@ from . import config as cfgmod
 from .cascade import CascadeError, solve_cascade
 from .geometry import polygon_membership, ray_wall_crossings
 from .raycache import WallRays, slow_rays as ray_slow_rays
-from .clutter_map import ClutterField, ClutterMapError
+from .clutter_map import ClutterField, ClutterMapError, coverage_area_drop
 from .lossmodel import LossModelError, resolve_loss_model
-from .physics import composite_dbm, itu_p1238_pl_db, scale_wall_loss_db
+from . import reflgain
+from .physics import (antenna_height_above_plane_m, composite_dbm,
+                      element_pattern_spec, material_wall_loss_db,
+                      material_wall_loss_db_cal, scale_wall_loss_db,
+                      vertical_pattern_db)
 from .zones import height_offset_fn
 
 
@@ -39,7 +43,12 @@ def _has_band(config, band_id):
     return any(b["id"] == band_id for b in config.get("bands", []))
 
 
-def collect_antennas(model, solve_result, band_id):
+def _pattern_spec(config, el):
+    """(v_bw_deg, tilt_deg) for one antenna element, or None."""
+    return element_pattern_spec(config, el)
+
+
+def collect_antennas(model, solve_result, band_id, config=None):
     """Solved antennas joined with their model coordinates."""
     bands = solve_result.get("bands") or {}
     if band_id not in bands:
@@ -57,6 +66,7 @@ def collect_antennas(model, solve_result, band_id):
                     "antenna '%s' is not part of the solved cascade for band '%s'"
                     % (el.get("id"), band_id)
                 )
+            pat = _pattern_spec(config, el)
             out.append({
                 "element_id": el["id"],
                 "label": el.get("label") or el["id"],
@@ -65,6 +75,8 @@ def collect_antennas(model, solve_result, band_id):
                 "level": fl.get("level", 0),
                 "floor_id": fl.get("id"),
                 "eirp_dbm": rec["eirp_dbm"],
+                "v_bw_3db_deg": pat[0] if pat else None,
+                "downtilt_deg": pat[1] if pat else None,
             })
     if not out:
         raise PredictError("no antennas available for prediction")
@@ -141,7 +153,7 @@ def predict_floor(model, config, floor_id, band_id, step_px=1, solve_result=None
         solve_result = solve_cascade(model, config)
         if solve_result["errors"]:
             raise CascadeError(solve_result["errors"])
-    antennas = collect_antennas(model, solve_result, band_id)
+    antennas = collect_antennas(model, solve_result, band_id, config)
 
     w_px = int(floor.get("w_px", 0))
     h_px = int(floor.get("h_px", 0))
@@ -166,9 +178,17 @@ def predict_floor(model, config, floor_id, band_id, step_px=1, solve_result=None
     if loss.get("clutter_map"):
         try:
             field = ClutterField(loss["clutter_map"], config, float(floor.get("ppm", 10.0)),
-                                 wall_db=loss.get("physics_wall_db"))
+                                 wall_db=loss.get("physics_wall_db"),
+                                 wall_db_by_class=loss.get("physics_wall_db_by_class"))
         except ClutterMapError as exc:
             raise PredictError(str(exc))
+    model_warnings.extend(loss.get("warnings") or [])
+    # reflection gain per wall crossed (config propagation.reflection_gain_*):
+    # None when the switch is off, so nothing below changes
+    try:
+        refl = reflgain.build(config, loss, float(floor.get("ppm", 10.0)))
+    except reflgain.ReflectionGainError as exc:
+        raise PredictError(str(exc))
     wall_scale_db = float(band.get("wall_loss_scale_db") or 0.0)
     floor_loss = float(config.get("floor_loss_db_per_floor", 15.4))
     ref_mhz = float(config.get("wall_loss_ref_mhz", 2000.0))
@@ -178,24 +198,50 @@ def predict_floor(model, config, floor_id, band_id, step_px=1, solve_result=None
     same_floor_walls = WallRays(floor.get("walls", []))
     mat_scaled = {}
     for mid in materials:
-        mat_scaled[mid] = scale_wall_loss_db(materials[mid]["loss_db"], f_mhz, ref_mhz) + wall_scale_db
+        # the material's iBwave loss table when it has one, else loss_db scaled
+        # to the band (the same rule the clutter-map physics mode uses), plus
+        # the flat physics_loss.material_calibration_db offset per material
+        mat_scaled[mid] = (material_wall_loss_db_cal(mid, materials[mid], f_mhz,
+                                                     config, ref_mhz) + wall_scale_db)
 
     cols = max(1, int(math.ceil(w_px / step)))
     rows = max(1, int(math.ceil(h_px / step)))
     n_pts = rows * cols
+    # coverage-area exclusion (config coverage_area): classes listed for the
+    # floor's effective system type leave the KPI area when a clutter map
+    # carries the classes. area_keep is the per-point mask of kept points.
+    try:
+        area_drop, area_info = coverage_area_drop(
+            config, loss.get("system_type"), loss.get("clutter_map"))
+    except ClutterMapError as exc:
+        raise PredictError(str(exc))
+    area_keep = None
+    if area_drop is not None:
+        area_keep = [not area_drop(ci * step, ri * step)
+                     for ri in range(rows) for ci in range(cols)]
     # cached crossing counts for same-floor antennas: per-point loss is
     # sum(count[m] * wall_db[m]) instead of a per-point ray loop; the grid
     # lists use the same ci * step / ri * step int coordinates the loop below
     # evaluates
     use_counts = bool(same_floor_walls) and not ray_slow_rays()
     grid_xs = grid_ys = None
-    if use_counts:
+    if use_counts or refl is not None:
         row_xs = [ci * step for ci in range(cols)]
         grid_xs = row_xs * rows
         grid_ys = []
         for ri in range(rows):
             grid_ys.extend([ri * step] * cols)
     const20 = 20.0 * math.log10(f_mhz)
+    # vertical pattern (config vertical_pattern): per the antenna spec. The
+    # angle below the horizon uses the antenna height above the receiver
+    # plane (the floor's ceiling height minus vertical_pattern.receiver_height_m)
+    # over the horizontal distance; an antenna on another floor adds the level
+    # difference times autoplace.floor_height_m. Antennas without v_bw_3db_deg
+    # keep today's numbers.
+    vp = config.get("vertical_pattern") or {}
+    sla_db = float(vp.get("sla_db", 30.0))
+    fh_m = float((config.get("autoplace") or {}).get("floor_height_m", 4.0))
+    n_pattern = int(sum(1 for a in antennas if a["v_bw_3db_deg"] is not None))
 
     lin = [0.0] * n_pts
     best_val = [None] * n_pts
@@ -206,8 +252,11 @@ def predict_floor(model, config, floor_id, band_id, step_px=1, solve_result=None
         ax, ay = ant["x_px"], ant["y_px"]
         eirp = ant["eirp_dbm"]
         aid = ant["element_id"]
+        v_bw = ant["v_bw_3db_deg"]
+        tilt = float(ant["downtilt_deg"] or 0.0)
         same = ant["floor_id"] == floor_id
         floor_term = 0.0
+        dlevel = 0
         if not same:
             dlevel = abs(int(ant["level"] or 0) - int(grid_level or 0))
             floor_term = floor_loss * dlevel
@@ -215,6 +264,15 @@ def predict_floor(model, config, floor_id, band_id, step_px=1, solve_result=None
         # zone ceiling height: slant distance in the N term (same floor only)
         dv = dv_at(ax, ay) if (dv_at is not None and same) else 0.0
         dv2 = dv * dv
+        h_above = None
+        if v_bw is not None:
+            h_above = antenna_height_above_plane_m(floor, config, dv)
+            if not same:
+                h_above = h_above + dlevel * fh_m
+        refl_db = None
+        if same and refl is not None:
+            # same-floor path gain by walls crossed, added before the antennas combine
+            refl_db = refl.path_gain_db(same_floor_walls, ax, ay, grid_xs, grid_ys, ppm)
         counts_same = None
         if same and use_counts:
             counts_same = list(same_floor_walls.counts(ax, ay, grid_xs, grid_ys).items())
@@ -248,6 +306,12 @@ def predict_floor(model, config, floor_id, band_id, step_px=1, solve_result=None
                 else:
                     pl += floor_term
                 r = eirp - pl
+                if refl_db is not None:
+                    r += refl_db[base + ci]
+                if h_above is not None:
+                    # vertical pattern loss at the ray's angle below the horizon
+                    phi = math.degrees(math.atan2(h_above, d_m))
+                    r += vertical_pattern_db(phi, v_bw, tilt, sla_db)
                 i = base + ci
                 lin[i] += 10.0 ** (r / 10.0)
                 bv = best_val[i]
@@ -264,6 +328,15 @@ def predict_floor(model, config, floor_id, band_id, step_px=1, solve_result=None
 
     # Critical-area polygons on this floor (NFPA tier 2): evaluated per
     # polygon and as a union, on the same grid coordinates as values.
+    def _keep(mask):
+        """Coverage-area mask: the coverage-area kept points AND the scope
+        mask, so excluded points leave every scope they touch."""
+        if area_keep is None:
+            return mask
+        return [m and k for m, k in zip(mask, area_keep)]
+
+    # Critical-area polygons on this floor (NFPA tier 2): evaluated per
+    # polygon and as a union, on the same grid coordinates as values.
     critical_areas = floor.get("critical_areas") or []
     has_cas = bool(critical_areas)
     if has_cas:
@@ -272,14 +345,24 @@ def predict_floor(model, config, floor_id, band_id, step_px=1, solve_result=None
     else:
         members = [True] * n_pts
         per_poly = []
+    members, per_poly = _keep(members), [_keep(m) for m in per_poly]
 
     # KPI: % of grid points at/above threshold, per preset.
     def covered_pct_whole(threshold):
-        cnt = 0
-        for v in values:
+        if area_keep is None:
+            cnt = 0
+            for v in values:
+                if v is not None and v >= threshold - 1e-9:
+                    cnt += 1
+            return round(100.0 * cnt / n_pts, 2) if n_pts else 0.0
+        n_in = n_cov = 0
+        for v, k in zip(values, area_keep):
+            if not k:
+                continue
+            n_in += 1
             if v is not None and v >= threshold - 1e-9:
-                cnt += 1
-        return round(100.0 * cnt / n_pts, 2) if n_pts else 0.0
+                n_cov += 1
+        return round(100.0 * n_cov / n_in, 2) if n_in else None
 
     def polygon_row(ca, mask, threshold, min_pct):
         summary = _covered_summary(values, mask, threshold, n_pts)
@@ -301,11 +384,11 @@ def predict_floor(model, config, floor_id, band_id, step_px=1, solve_result=None
         "threshold_dbm": single.get("threshold_dbm", -95.0),
         "min_area_pct": single.get("min_area_pct", 95.0),
         "scope": "whole_floor",
-        "covered_pct": covered_pct_whole(single.get("threshold_dbm", -95.0)),
         "pass": False,
     })
-    presets_meta[0]["pass"] = bool(
-        presets_meta[0]["covered_pct"] >= float(single.get("min_area_pct", 95.0)))
+    _p0 = presets_meta[0]["covered_pct"] = covered_pct_whole(single.get("threshold_dbm", -95.0))
+    presets_meta[0]["pass"] = bool(_p0 is not None
+                                   and _p0 >= float(single.get("min_area_pct", 95.0)))
 
     nfpa_tiers = config.get("kpi_presets", {}).get("nfpa_two_tier", [])
     tier2_eval = None
@@ -344,7 +427,8 @@ def predict_floor(model, config, floor_id, band_id, step_px=1, solve_result=None
         else:
             entry["scope"] = "whole_floor"
             entry["covered_pct"] = covered_pct_whole(float(entry["threshold_dbm"]))
-            entry["pass"] = bool(entry["covered_pct"] >= min_pct)
+            entry["pass"] = bool(entry["covered_pct"] is not None
+                                 and entry["covered_pct"] >= min_pct)
             if tier_no == 2 and not has_cas:
                 entry["note"] = ("no critical-area polygons on this floor; "
                                  "tier 2 evaluated over the whole floor")
@@ -358,13 +442,18 @@ def predict_floor(model, config, floor_id, band_id, step_px=1, solve_result=None
     if nr_preset and band.get("technology") == nr_preset.get("technology", "5G NR"):
         rsrp_offset = float(band.get("ss_rsrp_offset_db") or 0.0)
         rsrp_values = [None if v is None else v + rsrp_offset for v in values]
+        # coverage-area exclusion: buckets and the threshold share the kept
+        # point set as their denominator
+        nr_vals = ([v for v, k in zip(rsrp_values, area_keep) if k]
+                   if area_keep is not None else rsrp_values)
+        nr_n = len(nr_vals)
 
         def covered_rsrp(threshold):
             cnt = 0
-            for v in rsrp_values:
+            for v in nr_vals:
                 if v is not None and v >= threshold - 1e-9:
                     cnt += 1
-            return round(100.0 * cnt / n_pts, 2) if n_pts else 0.0
+            return round(100.0 * cnt / nr_n, 2) if nr_n else 0.0
 
         nr_thr = float(nr_preset.get("threshold_dbm", -95.0))
         nr_min = float(nr_preset.get("min_area_pct", 95.0))
@@ -379,7 +468,7 @@ def predict_floor(model, config, floor_id, band_id, step_px=1, solve_result=None
         for ci, (cname, cmin) in enumerate(ordered):
             hi = ordered[ci - 1][1] if ci > 0 else None
             cnt = 0
-            for v in rsrp_values:
+            for v in nr_vals:
                 if v is None:
                     continue
                 if v < cmin - 1e-9:
@@ -387,12 +476,12 @@ def predict_floor(model, config, floor_id, band_id, step_px=1, solve_result=None
                 if hi is not None and v >= hi - 1e-9:
                     continue
                 cnt += 1
-            class_pct[cname] = round(100.0 * cnt / n_pts, 2) if n_pts else 0.0
+            class_pct[cname] = round(100.0 * cnt / nr_n, 2) if nr_n else 0.0
         if ordered:
             floor_db = ordered[-1][1]
             class_pct["none"] = round(100.0 * sum(
-                1 for v in rsrp_values if v is not None and v < floor_db - 1e-9
-            ) / n_pts, 2) if n_pts else 0.0
+                1 for v in nr_vals if v is not None and v < floor_db - 1e-9
+            ) / nr_n, 2) if nr_n else 0.0
         nr_entry = {
             "preset": "nr_ssrsp",
             "name": nr_preset.get("name", "5G NR SS-RSRP"),
@@ -422,7 +511,23 @@ def predict_floor(model, config, floor_id, band_id, step_px=1, solve_result=None
                                 "cols": loss["clutter_map"]["cols"],
                                 "rows": loss["clutter_map"]["rows"],
                                 "mean_db_per_m": round(field.mean_db, 4)}}
-               if field is not None else {})),
+               if field is not None else {}),
+            **({"wall_model": loss["wall_model"]} if loss.get("wall_model") else {})),
+        "vertical_pattern": {"receiver_height_m": vp.get("receiver_height_m"),
+                             "receiver_height_ref": vp.get("receiver_height_ref"),
+                             "sla_db": sla_db,
+                             "n_antennas_with_pattern": n_pattern,
+                             "antenna_height_above_plane_m": round(
+                                 antenna_height_above_plane_m(floor, config), 2),
+                             "applied": n_pattern > 0},
+        **({"reflection_gain": {"enabled": True,
+                                "points": [list(pt) for pt in refl.points],
+                                "ref": (config.get("propagation") or {}).get("reflection_gain_ref"),
+                                "applied": True}} if refl is not None else {}),
+        "coverage_area": dict(area_info,
+                              system_type=loss.get("system_type"),
+                              n_points_excluded=(n_pts - sum(area_keep))
+                              if area_keep is not None else 0),
         "wall_loss_scale_db": wall_scale_db,
         "model_warnings": model_warnings,
         "floor": {"id": floor_id, "name": floor.get("name"), "level": grid_level,

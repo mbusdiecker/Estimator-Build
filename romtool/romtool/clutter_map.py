@@ -260,7 +260,7 @@ def clutter_params(config, **over):
     p = {"cell_m": 3.0, "dark_threshold": 128, "min_wall_len_m": 0.9,
          "smooth_cells": 1, "core_fill_pct": 55.0, "light_cpm": 0.05,
          "dense_cpm": 0.20, "exterior_max_dark_pct": 0.1, "detect_exterior": True,
-         "wall_merge_m": 0.3}
+         "wall_merge_m": 0.3, "core_rect_exclusive": False}
     for k in p:
         if k in cm:
             p[k] = cm[k]
@@ -280,6 +280,7 @@ def clutter_params(config, **over):
         p["exterior_max_dark_pct"] = float(p["exterior_max_dark_pct"])
         p["detect_exterior"] = bool(p["detect_exterior"])
         p["wall_merge_m"] = float(p["wall_merge_m"])
+        p["core_rect_exclusive"] = bool(p["core_rect_exclusive"])
     except (TypeError, ValueError):
         raise ClutterMapError("clutter map options must be numbers")
     if not 0.5 <= p["cell_m"] <= 50.0:
@@ -398,6 +399,8 @@ def build_clutter_map(gray, iw, ih, floor, config, outline=None, **options):
 
     cpm = [[0.0] * cols for _ in range(rows)]
     wpm = [[0.0] * cols for _ in range(rows)]
+    wpmx = [[0.0] * cols for _ in range(rows)]
+    wpmy = [[0.0] * cols for _ in range(rows)]
     for r in range(rows):
         for c in range(cols):
             hs = vs = hl = vl = ws = wv = 0
@@ -415,6 +418,12 @@ def build_clutter_map(gray, iw, ih, floor, config, outline=None, **options):
             wh = (ws / hl) / p["cell_m"] if hl else 0.0
             wvv = (wv / vl) / p["cell_m"] if vl else 0.0
             wpm[r][c] = 0.5 * (wh + wvv)
+            # directional wall densities: hw are wall lines seen on horizontal
+            # scans (vertical walls, crossed per metre of travel in x) and vw
+            # those on vertical scans (horizontal walls, per metre of travel
+            # in y), so cpm_x = wh and cpm_y = wvv
+            wpmx[r][c] = wh
+            wpmy[r][c] = wvv
 
     empty = [[dk[r][c] <= p["exterior_max_dark_pct"] / 100.0 * cell_area[r][c]
               for c in range(cols)] for r in range(rows)]
@@ -459,12 +468,20 @@ def build_clutter_map(gray, iw, ih, floor, config, outline=None, **options):
             line.append(inv[cid])
         auto.append("".join(line))
     cmap = {
-        "version": 1, "cell_m": p["cell_m"], "cell_px": cell_px, "cols": cols,
+        "version": 2, "cell_m": p["cell_m"], "cell_px": cell_px, "cols": cols,
         "rows": rows, "ppm": ppm, "codes": dict(codes),
         "grid": list(auto), "auto_grid": list(auto), "overrides": {},
         # measured wall crossings per metre per square (the physics loss mode
         # multiplies these by a wall material loss instead of using class dB/m)
         "cpm": [[round(v, 4) for v in row] for row in wpm],
+        # per-direction crossings per metre: cpm_x from horizontal scans (walls
+        # crossed per metre of travel in x), cpm_y from vertical scans (per
+        # metre of travel in y). Maps from version 1 have only cpm.
+        "cpm_x": [[round(v, 4) for v in row] for row in wpmx],
+        "cpm_y": [[round(v, 4) for v in row] for row in wpmy],
+        # floor canvas in pixels (the metres are floor_px / ppm); used by the
+        # core rectangle helper to turn fraction rectangles into cells
+        "floor_px": [w_px, h_px],
         "source": {"image_w": iw, "image_h": ih, "options": p, "run_px": run_len},
         "stats": stats, "warnings": warnings,
     }
@@ -494,22 +511,101 @@ def _cells_of(cmap, spec, ppm):
     return [_cell_of(cmap, spec, ppm)]
 
 
-def regrid(cmap):
-    """Rebuild cmap['grid'] from auto_grid plus overrides; refresh stats."""
-    codes = cmap["codes"]
-    inv = {v: k for k, v in codes.items()}
+def regrid(cmap, config=None):
+    """Rebuild cmap['grid'] from auto_grid plus overrides; refresh stats.
+
+    With config clutter_map.core_rect_exclusive on and core rectangles recorded
+    on the map (core_overrides), cells the auto detector classed core outside
+    every recorded rectangle lose the core class and go back to 'the class the
+    builder gives with core detection off' (dense_rooms / light_office / open
+    from the cell's measured cpm). Matt drew the cores from the plan, so
+    auto core outside them is crop-edge wall poche, not a core. The adjusted
+    cells are recorded on cmap['core_detection_adjust'] with the switch and the
+    build options used; running again on an already-adjusted map changes
+    nothing."""
+    inv = {v: k for k, v in cmap["codes"].items()}
     grid = [list(row) for row in cmap["auto_grid"]]
     for key, cid in cmap["overrides"].items():
         r, c = (int(v) for v in key.split(","))
         if 0 <= r < cmap["rows"] and 0 <= c < cmap["cols"] and cid in inv:
             grid[r][c] = inv[cid]
+    _demote_auto_core_outside_rects(cmap, config, grid)
     cmap["grid"] = ["".join(row) for row in grid]
-    stats = {cid: 0 for cid in codes.values()}
+    stats = {cid: 0 for cid in cmap["codes"].values()}
     for row in cmap["grid"]:
         for ch in row:
-            stats[codes[ch]] += 1
+            stats[cmap["codes"][ch]] += 1
     cmap["stats"] = stats
     return cmap
+
+
+def _rect_exclusive_on(cmap, config):
+    """The core_rect_exclusive switch: config wins, else the map's own build
+    options (build_clutter_map stores them); off when neither carries it."""
+    for src in ((config or {}).get("clutter_map") or {},
+                (cmap.get("source") or {}).get("options") or {}):
+        if "core_rect_exclusive" in src:
+            return bool(src["core_rect_exclusive"])
+    return False
+
+
+def _coreoff_class(cpm_val, opts):
+    """The class the builder gives with core detection off: exterior kept its
+    own auto result (these cells were not exterior), core fill is skipped, and
+    the density thresholds decide."""
+    if cpm_val >= float(opts.get("dense_cpm", 0.20)):
+        return "dense_rooms"
+    if cpm_val >= float(opts.get("light_cpm", 0.05)):
+        return "light_office"
+    return "open"
+
+
+def _demote_auto_core_outside_rects(cmap, config, grid):
+    """Apply the core_rect_exclusive rule to the overrides-applied working grid
+    and to auto_grid; record what changed. Candidacy is the AUTO class: cells a
+    manual override moved into or out of core are left alone."""
+    if not _rect_exclusive_on(cmap, config):
+        return
+    overrides = cmap.get("core_overrides") or []
+    if not overrides or not isinstance(cmap.get("cpm"), list):
+        return
+    core_id = "core"
+    cpm = cmap["cpm"]
+    rows, cols = int(cmap["rows"]), int(cmap["cols"])
+    rects = [(rec.get("cell_rows") or [0, -1], rec.get("cell_cols") or [0, -1])
+             for rec in overrides]
+
+    def in_any_rect(r, c):
+        for (r0, r1), (c0, c1) in rects:
+            if r0 <= r <= r1 and c0 <= c <= c1:
+                return True
+        return False
+
+    opts = (cmap.get("source") or {}).get("options") or {}
+    if not opts and config is not None:
+        opts = clutter_params(config)
+    char_of = {cid: ch for ch, cid in cmap["codes"].items()}
+    demoted = [(r, c) for r in range(rows) for c in range(cols)
+               if cmap["codes"][cmap["auto_grid"][r][c]] == core_id
+               and "%d,%d" % (r, c) not in cmap["overrides"]
+               and not in_any_rect(r, c)]
+    classes_of = {}
+    auto = [list(row) for row in cmap["auto_grid"]]
+    for r, c in demoted:
+        cls = _coreoff_class(float(cpm[r][c]), opts)
+        classes_of.setdefault(cls, 0)
+        classes_of[cls] += 1
+        grid[r][c] = char_of[cls]
+        auto[r][c] = char_of[cls]
+    if demoted:
+        cmap["auto_grid"] = ["".join(row) for row in auto]
+        cmap.setdefault("core_detection_adjust", []).append({
+            "cells": [[r, c] for r, c in demoted],
+            "classes": classes_of,
+            "rule": "core_rect_exclusive", "from_class": core_id,
+            "rects": [rec.get("rect_frac") for rec in overrides],
+            "ref": (config or {}).get("clutter_map", {}).get("core_rect_exclusive_ref"),
+        })
 
 
 def apply_overrides(cmap, config, ppm, set_cells=None, clear_cells=None, clear_all=False):
@@ -534,7 +630,127 @@ def apply_overrides(cmap, config, ppm, set_cells=None, clear_cells=None, clear_a
                     raise ClutterMapError("unknown clutter class '%s' (known: %s)"
                                           % (cid, ", ".join(sorted(classes))))
                 cmap["overrides"]["%d,%d" % (r, c)] = cid
-    return regrid(cmap)
+    return regrid(cmap, config)
+
+
+def mark_core_rect(cmap, x0, x1, y0, y1, config, ppm=None, label=""):
+    """Mark a rectangle as clutter class core and set the core crossing density.
+
+    The rectangle is given as fractions of the floor outline (x0 x1 y0 y1, 0 =
+    west/top edge, 1 = east/bottom edge). The squares become core: a square is
+    marked when its CENTER lies inside the rectangle (half-open per axis, so a
+    center on the east/south edge is out), which snaps the drawn core without
+    the touch-oversize of taking every cell the rectangle crosses. Their
+    crossing densities come from physics_loss.core_walls_per_crossing (2)
+    divided by the core's extent in the travel direction: a path that crosses
+    the core in x passes the two concrete faces over the core's x width and a
+    path in y over its y height, so cpm_x = 2 / (x width in metres) and
+    cpm_y = 2 / (y height in metres). The isotropic cpm keeps 2 / short side
+    in metres (the geometric worst case the 2-wall rule is stated against) for
+    readers that only carry the mean density. This is geometry, not a fitted
+    value. Returns {"cells": [(row, col), ...], "record": {provenance}}; the
+    record also lands on cmap["core_overrides"].
+    """
+    classes, _ = class_table(config)
+    if "core" not in classes:
+        raise ClutterMapError("config clutter_map.classes needs 'core' to mark a core rectangle")
+    try:
+        x0, x1 = sorted((float(x0), float(x1)))
+        y0, y1 = sorted((float(y0), float(y1)))
+    except (TypeError, ValueError):
+        raise ClutterMapError("core rectangle fractions must be numbers")
+    if not (0.0 <= x0 < x1 <= 1.0) or not (0.0 <= y0 < y1 <= 1.0):
+        raise ClutterMapError("core rectangle fractions must span within 0..1 "
+                              "(x %.3g..%.3g, y %.3g..%.3g)" % (x0, x1, y0, y1))
+    ppm = float(ppm if ppm is not None else cmap.get("ppm", 0.0))
+    if ppm <= 0:
+        raise ClutterMapError("mark_core_rect needs the floor ppm")
+    cs = float(cmap["cell_px"])
+    rows, cols = int(cmap["rows"]), int(cmap["cols"])
+    fw_px, fh_px = cmap.get("floor_px") or (cols * cs, rows * cs)
+    # cell centers sit at (index + 0.5) * cs; first index with center inside
+    # the rectangle (>= west/north edge), last with center before the
+    # east/south edge; a rectangle covering no center marks no cell
+    c_first = max(0, min(cols - 1, int(math.floor(x0 * fw_px / cs + 0.5))))
+    c_last = max(-1, min(cols - 1, int(math.ceil(x1 * fw_px / cs - 0.5)) - 1))
+    r_first = max(0, min(rows - 1, int(math.floor(y0 * fh_px / cs + 0.5))))
+    r_last = max(-1, min(rows - 1, int(math.ceil(y1 * fh_px / cs - 0.5)) - 1))
+    cells = [(r, c) for r in range(r_first, r_last + 1)
+             for c in range(c_first, c_last + 1)]
+    w_m, h_m = fw_px / ppm, fh_px / ppm
+    wx_m, hy_m = (x1 - x0) * w_m, (y1 - y0) * h_m
+    short_m = min(wx_m, hy_m)
+    if short_m <= 0:
+        raise ClutterMapError("core rectangle has no short side")
+    ph = (config or {}).get("physics_loss") or {}
+    core_walls = float(ph.get("core_walls_per_crossing", 2.0))
+    cpm_core = round(core_walls / short_m, 4)
+    cpm_x_core = round(core_walls / wx_m, 4)
+    cpm_y_core = round(core_walls / hy_m, 4)
+    for r, c in cells:
+        cmap["overrides"]["%d,%d" % (r, c)] = "core"
+        if isinstance(cmap.get("cpm"), list):
+            cmap["cpm"][r][c] = cpm_core
+        if isinstance(cmap.get("cpm_x"), list):
+            cmap["cpm_x"][r][c] = cpm_x_core
+        if isinstance(cmap.get("cpm_y"), list):
+            cmap["cpm_y"][r][c] = cpm_y_core
+    rec = {"rect_frac": [x0, x1, y0, y1], "label": label or None, "cells": len(cells),
+           "cell_rows": [r_first, r_last], "cell_cols": [c_first, c_last],
+           "snap": "center",
+           "x_side_m": round(wx_m, 3),
+           "y_side_m": round(hy_m, 3), "short_side_m": round(short_m, 3),
+           "core_walls_per_crossing": core_walls, "cpm_per_m": cpm_core,
+           "cpm_x_per_m": cpm_x_core, "cpm_y_per_m": cpm_y_core,
+           "ref": ph.get("core_walls_ref")}
+    cmap.setdefault("core_overrides", []).append(rec)
+    regrid(cmap, config)
+    return {"cells": cells, "record": rec}
+
+
+# ---------------------------------------------------------------- coverage area
+
+def coverage_area_drop(config, system_type, cmap):
+    """Receiver-point drop function for config coverage_area: clutter classes
+    listed in coverage_area.exclude_classes[<system_type>] leave that system's
+    coverage area. The floor's clutter map final grid (auto classes + overrides
+    + core rectangles) decides the class at each receiver point; a floor without
+    a clutter map has no classes and keeps the whole floor. Paths still trace
+    through the cells exactly as before, only the receiver points leave.
+    Returns (drop_fn or None, info dict). drop_fn(x_px, y_px) is True when the
+    point's clutter cell carries an excluded class. Raises ClutterMapError when
+    the config names a class that is not in config clutter_map.classes."""
+    ca = config.get("coverage_area") or {}
+    classes = (ca.get("exclude_classes") or {}).get(system_type or "") or []
+    info = {"excluded_classes": sorted(classes) if classes else [],
+            "applied": False}
+    if not classes or not cmap:
+        return None, info
+    grid = cmap.get("grid")
+    codes = cmap.get("codes")
+    cell_px = cmap.get("cell_px")
+    if not grid or not codes or not cell_px:
+        info["note"] = "clutter map carries no class grid; whole floor kept"
+        return None, info
+    classes_cfg, _ = class_table(config)
+    unknown = [c for c in classes if c not in classes_cfg]
+    if unknown:
+        raise ClutterMapError(
+            "coverage_area.exclude_classes names class(es) not in config "
+            "clutter_map.classes: %s" % ", ".join(sorted(unknown)))
+    chars = {ch for ch, cid in codes.items() if cid in set(classes)}
+    if not chars:
+        return None, info
+    cols, rows = int(cmap["cols"]), int(cmap["rows"])
+    cs = float(cell_px)
+
+    def drop(x, y):
+        i = min(max(int(x // cs), 0), cols - 1)
+        j = min(max(int(y // cs), 0), rows - 1)
+        return grid[j][i] in chars
+
+    info["applied"] = True
+    return drop, info
 
 
 # -------------------------------------------------------------------- field
@@ -542,13 +758,19 @@ def apply_overrides(cmap, config, ppm, set_cells=None, clear_cells=None, clear_a
 class _Entry:
     """Lazily computed residual loss at the lattice nodes for one antenna."""
 
-    __slots__ = ("field", "ax", "ay", "base", "vals")
+    __slots__ = ("field", "ax", "ay", "base", "bx", "by", "vals")
 
     def __init__(self, field, ax, ay):
         self.field = field
         self.ax = ax
         self.ay = ay
         self.base = field.db_at(ax, ay)
+        if field.aniso:
+            # the antenna's own square: crossings per metre of travel in x and
+            # in y. The linear term |dx|*bx + |dy|*by replaces base * d.
+            self.bx, self.by = field.db_dir_at(ax, ay)
+        else:
+            self.bx = self.by = None
         self.vals = [None] * ((field.cols + 1) * (field.rows + 1))
 
     def node(self, i, j):
@@ -557,8 +779,12 @@ class _Entry:
         if v is None:
             f = self.field
             x, y = i * f.cs, j * f.cs
-            d_m = math.hypot(x - self.ax, y - self.ay) / f.ppm
-            v = f.trace(self.ax, self.ay, x, y) - self.base * d_m
+            if f.aniso:
+                v = f.trace(self.ax, self.ay, x, y) - (
+                    self.bx * abs(x - self.ax) + self.by * abs(y - self.ay)) / f.ppm
+            else:
+                d_m = math.hypot(x - self.ax, y - self.ay) / f.ppm
+                v = f.trace(self.ax, self.ay, x, y) - self.base * d_m
             self.vals[k] = v
         return v
 
@@ -577,31 +803,65 @@ class ClutterField:
 
     _CACHE_MAX = 600
 
-    def __init__(self, cmap, config, ppm, wall_db=None):
+    def __init__(self, cmap, config, ppm, wall_db=None, wall_db_by_class=None):
         """wall_db (physics loss mode): dB per wall crossing. Each square's dB/m
         is then its measured crossings per metre (cmap["cpm"]) x wall_db, and
-        exterior squares are 0; the class table is not used."""
+        exterior squares are 0; the class table is not used. wall_db_by_class:
+        per-clutter-class dB per crossing from physics_loss.class_materials
+        (a class without an entry uses wall_db; core took concrete before the
+        2026-11-30 drywall-cores ruling, drywall after it).
+        When the map carries per-direction wall densities (cpm_x/cpm_y) the
+        field is directional: dbx is dB per metre of travel in x, dby per metre
+        of travel in y; maps without them fall back to the isotropic mean."""
         classes, _ = class_table(config)
         self.cols, self.rows = int(cmap["cols"]), int(cmap["rows"])
         self.cs = float(cmap["cell_px"])
         self.ppm = float(ppm)
+        self.aniso = False
+        self.faces = []
+        self.core_db = 0.0
+        self.dbx = self.dby = None
         codes = cmap["codes"]
         if wall_db is not None:
             cpm = cmap.get("cpm")
             if not cpm or len(cpm) != self.rows or any(len(r) != self.cols for r in cpm):
                 raise ClutterMapError("physics loss mode needs the measured wall density "
                                       "(cpm) on the clutter map; rebuild the map from the plan")
+            cpx, cpy = cmap.get("cpm_x"), cmap.get("cpm_y")
+            aniso = (cpx and cpy
+                     and len(cpx) == self.rows and len(cpy) == self.rows
+                     and all(len(r) == self.cols for r in cpx)
+                     and all(len(r) == self.cols for r in cpy))
+            if (cpx or cpy) and not aniso:
+                raise ClutterMapError("clutter map cpm_x/cpm_y do not match its grid size; "
+                                      "rebuild the map")
+            self.aniso = bool(aniso)
+            by_class = wall_db_by_class or {}
             self.db, live = [], []
-            for row, crow in zip(cmap["grid"], cpm):
-                for ch, v in zip(row, crow):
-                    val = 0.0 if codes[ch] == "exterior" else float(v) * float(wall_db)
+            if self.aniso:
+                self.dbx, self.dby = [], []
+            for ri in range(self.rows):
+                row, crow = cmap["grid"][ri], cpm[ri]
+                xrow = cpx[ri] if self.aniso else None
+                yrow = cpy[ri] if self.aniso else None
+                for ci in range(self.cols):
+                    cls = codes[row[ci]]
+                    wd = 0.0 if cls == "exterior" else float(by_class.get(cls, wall_db))
+                    if self.aniso:
+                        vx, vy = float(xrow[ci]) * wd, float(yrow[ci]) * wd
+                        self.dbx.append(vx)
+                        self.dby.append(vy)
+                        val = 0.5 * (vx + vy)   # axis mean (seeding stats only)
+                    else:
+                        val = float(crow[ci]) * wd
                     self.db.append(val)
-                    if codes[ch] != "exterior":
+                    if cls != "exterior":
                         live.append(val)
             self.mean_db = sum(live) / len(live) if live else 0.0
             self.min_db = min(live) if live else 0.0
             self.max_db = max(live) if live else 0.0
             self._cache = {}
+            self._core_faces(cmap, config, by_class.get("core", wall_db))
             return
         db = {}
         for ch, cid in codes.items():
@@ -625,13 +885,78 @@ class ClutterField:
         self.max_db = max(live) if live else 0.0
         self._cache = {}
 
+    def _core_faces(self, cmap, config, core_db):
+        """physics_loss.core_model "faces": each recorded core rectangle
+        (cmap core_overrides) becomes its 4 drawn faces, each paying the core
+        material loss once per crossing, and its cells carry no density. This is
+        how iBwave treats a drawn concrete box: a receiver inside pays one face,
+        a receiver behind it pays two (Sugar House floor 4 COST 231 comparison,
+        2026-11-30). "density" keeps the prorated 2-crossings-per-width cells."""
+        self.faces = []
+        self.core_db = float(core_db or 0.0)
+        ph = (config or {}).get("physics_loss") or {}
+        if (ph.get("core_model") or "density") != "faces":
+            return
+        recs = cmap.get("core_overrides") or []
+        if not recs:
+            return
+        fw_px, fh_px = cmap.get("floor_px") or (self.cols * self.cs, self.rows * self.cs)
+        for rec in recs:
+            (r0, r1), (c0, c1) = rec["cell_rows"], rec["cell_cols"]
+            for r in range(int(r0), int(r1) + 1):
+                for c in range(int(c0), int(c1) + 1):
+                    k = r * self.cols + c
+                    self.db[k] = 0.0
+                    if self.aniso:
+                        self.dbx[k] = self.dby[k] = 0.0
+            x0, x1, y0, y1 = rec["rect_frac"]
+            X0, X1, Y0, Y1 = x0 * fw_px, x1 * fw_px, y0 * fh_px, y1 * fh_px
+            self.faces.extend([(X0, Y0, X1, Y0), (X1, Y0, X1, Y1),
+                               (X1, Y1, X0, Y1), (X0, Y1, X0, Y0)])
+        live = [v for v, ch in zip(self.db, (ch for row in cmap["grid"] for ch in row))
+                if cmap["codes"][ch] != "exterior"]
+        self.mean_db = sum(live) / len(live) if live else 0.0
+        self.min_db = min(live) if live else 0.0
+        self.max_db = max(live) if live else 0.0
+
+    def face_loss(self, ax, ay, px, py):
+        """Core face loss (dB) on the straight line A->P: core_db per face crossed."""
+        if not self.faces:
+            return 0.0
+        dx, dy = px - ax, py - ay
+        n = 0
+        for x1, y1, x2, y2 in self.faces:
+            ex, ey = x2 - x1, y2 - y1
+            den = dx * ey - dy * ex
+            if den == 0.0:
+                continue
+            t = ((x1 - ax) * ey - (y1 - ay) * ex) / den
+            u = ((x1 - ax) * dy - (y1 - ay) * dx) / den
+            # half-open on u so a ray through a corner pays one face, not two
+            if 0.0 < t <= 1.0 and 0.0 <= u < 1.0:
+                n += 1
+        return n * self.core_db
+
     def db_at(self, x, y):
         i = min(max(int(x // self.cs), 0), self.cols - 1)
         j = min(max(int(y // self.cs), 0), self.rows - 1)
         return self.db[j * self.cols + i]
 
+    def db_dir_at(self, x, y):
+        """(dB per metre of x travel, dB per metre of y travel) in the square
+        containing (x, y); directional mode only."""
+        i = min(max(int(x // self.cs), 0), self.cols - 1)
+        j = min(max(int(y // self.cs), 0), self.rows - 1)
+        k = j * self.cols + i
+        return self.dbx[k], self.dby[k]
+
     def trace(self, ax, ay, px, py):
-        """Exact sum of dB/m x length (m) of the line through the squares."""
+        """Exact path loss of the straight line through the squares.
+
+        Isotropic squares: dB/m x length in the square. Directional squares:
+        the x and y densities apply to the segment's x and y extents, so the
+        walls a path geometrically crosses are what it pays:
+            |dx_seg_m| * dbx + |dy_seg_m| * dby per square."""
         cs = self.cs
         inv = 1.0 / cs
         x0, y0, x1, y1 = ax * inv, ay * inv, px * inv, py * inv
@@ -654,6 +979,8 @@ class ClutterField:
         else:
             sy, tmy, tdy = 0, inf, inf
         cols, rows, db = self.cols, self.rows, self.db
+        dbx, dby = self.dbx, self.dby
+        adx, ady = abs(dx), abs(dy)
         total = 0.0
         t = 0.0
         for _ in range(cols + rows + 6):
@@ -661,7 +988,11 @@ class ClutterField:
             if tn > 1.0:
                 tn = 1.0
             if 0 <= ci < cols and 0 <= cj < rows:
-                total += db[cj * cols + ci] * (tn - t)
+                k = cj * cols + ci
+                if dbx is not None:
+                    total += (dbx[k] * adx + dby[k] * ady) * (tn - t)
+                else:
+                    total += db[k] * (tn - t)
             if tn >= 1.0:
                 break
             t = tn
@@ -671,7 +1002,10 @@ class ClutterField:
             else:
                 cj += sy
                 tmy += tdy
-        return total * (length * cs / self.ppm)
+        if dbx is not None:
+            # |dx| and |dy| are already extents in cell units (1 unit = cs/ppm m)
+            return total * (cs / self.ppm) + self.face_loss(ax, ay, px, py)
+        return total * (length * cs / self.ppm) + self.face_loss(ax, ay, px, py)
 
     def entry(self, ax, ay, cache=True):
         if not cache:
@@ -708,6 +1042,11 @@ class ClutterField:
         node = ent.node
         r = ((1.0 - fu) * (1.0 - fv) * node(i, j) + fu * (1.0 - fv) * node(i + 1, j)
              + (1.0 - fu) * fv * node(i, j + 1) + fu * fv * node(i + 1, j + 1))
+        if self.aniso:
+            # linear term uses the antenna's own square's directional densities:
+            # |dx| * bx + |dy| * by (zero residual inside that square, so a
+            # uniform map is exact everywhere)
+            return (ent.bx * abs(x - ent.ax) + ent.by * abs(y - ent.ay)) / self.ppm + r
         return ent.base * d_m + r
 
     def loss_list(self, ent, xs, ys):

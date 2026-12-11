@@ -63,6 +63,151 @@ def scale_wall_loss_db(loss_ref_db, f_mhz, ref_mhz=2000.0):
     return loss_ref_db * math.log10(f_mhz) / math.log10(float(ref_mhz))
 
 
+def material_wall_loss_db(material, f_mhz, ref_mhz=2000.0):
+    """Wall penetration loss (dB) of one `wall_materials` entry at f_mhz.
+
+    When the entry carries `loss_table_mhz_db` ([frequency MHz, dB per
+    crossing] points, the iBwave material tables), the value interpolates
+    linearly in the log10-frequency domain between the table points and
+    clamps to the end values outside the table range; this is exactly the
+    interpolation scripts/pmf/ibwloss.py applies to the drywall -1 sentinel.
+    Without a table the reference loss_db scales to f_mhz (P.2040-style,
+    log-frequency linear) at ref_mhz.
+    """
+    if f_mhz <= 0:
+        raise ValueError("frequency must be positive")
+    table = (material or {}).get("loss_table_mhz_db")
+    if not table:
+        return scale_wall_loss_db(float((material or {}).get("loss_db", 0.0)),
+                                  f_mhz, ref_mhz)
+    pts = sorted((float(f), float(d)) for f, d in table)
+    lf = math.log10(float(f_mhz))
+    if lf <= math.log10(pts[0][0]):
+        return pts[0][1]
+    if lf >= math.log10(pts[-1][0]):
+        return pts[-1][1]
+    for (f0, d0), (f1, d1) in zip(pts, pts[1:]):
+        if math.log10(f0) <= lf <= math.log10(f1):
+            t = (lf - math.log10(f0)) / (math.log10(f1) - math.log10(f0))
+            return d0 + t * (d1 - d0)
+    return pts[-1][1]
+
+
+def material_calibration_db(config, material_name):
+    """Flat dB offset (config physics_loss.material_calibration_db[material]).
+
+    Applied wherever the engine reads per-material wall loss (brief 10 Part
+    AE0): the drywall entry makes the engine read the fitted 3.87 dB per wall
+    at 2145 MHz everywhere, on every frequency, on top of the unchanged
+    wall_materials table. Returns 0.0 when the calibration is absent for the
+    material, when config carries none, or when the entry is not a number
+    (the dict also carries a ref key).
+    """
+    cal = ((config or {}).get("physics_loss") or {}).get("material_calibration_db") or {}
+    off = cal.get(material_name)
+    if off is None:
+        return 0.0
+    try:
+        return float(off)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def material_wall_loss_db_cal(material_name, material, f_mhz, config, ref_mhz=None):
+    """material_wall_loss_db plus the material's flat calibration offset.
+
+    The engine-side read of per-material wall loss: the table (or loss_db
+    scaling) value plus physics_loss.material_calibration_db for the material
+    name, a flat dB offset at every frequency (the drywall fit sits on the
+    Westell COST 231 map of Sugar House 26-01038 floor 4, report 9 AD.2).
+    ref_mhz falls back to config wall_loss_ref_mhz (default 2000) like the
+    other engine readers.
+    """
+    ref = float(ref_mhz) if ref_mhz is not None else float(
+        ((config or {}).get("wall_loss_ref_mhz")) or 2000.0)
+    return (material_wall_loss_db(material, f_mhz, ref)
+            + material_calibration_db(config, material_name))
+
+
+def vertical_pattern_db(phi_deg, v_bw_deg, tilt_deg=0.0, sla_db=30.0):
+    """Vertical pattern loss (dB, <= 0) at the ray's angle below the horizon.
+
+    The 3GPP TR 38.901 Table 7.3-1 form with the tilt written below the
+    horizon angle: A_v(theta) = -min(12 ((theta - 90 - tilt) / v_bw)^2, SLA_v),
+    theta measured from zenith, so theta - 90 = phi is the ray angle below
+    the horizon (negative above it) from a ceiling antenna. phi 0 (horizon)
+    gives 0 (peak gain); directly below with v_bw 80 gives -12*(90/80)^2 =
+    -15.19 dB; the loss clamps at sla_db. Callers pass the antenna spec's
+    v_bw_3db_deg / downtilt_deg; a caller with no v_bw field must not call
+    this (antennas without the field keep the peak gain in every direction).
+    """
+    if float(v_bw_deg) <= 0:
+        raise ValueError("v_bw_3db_deg must be > 0")
+    x = (float(phi_deg) - float(tilt_deg)) / float(v_bw_deg)
+    return -min(12.0 * x * x, float(sla_db))
+
+
+def antenna_height_above_plane_m(floor, config, dv_m=0.0):
+    """Antenna height (m) above the receiver plane on its own floor.
+
+    The antenna is ceiling-mounted: the ceiling height is the zone ceiling
+    where the antenna sits in one (dv_m is that zone's height offset over
+    autoplace.floor_height_m, from zones.height_offset_fn), else the floor's
+    ceiling_height_m, else autoplace.floor_height_m. The receiver plane is
+    vertical_pattern.receiver_height_m above the floor (Matt 2026-11-30: the
+    iBwave prediction plane is 1.5 m). Negative ceilings (a zone below the
+    old default) are treated as 0 above the plane (the pattern at the
+    horizon), not folded onto the formula.
+    """
+    vp = config.get("vertical_pattern") or {}
+    rh = float(vp.get("receiver_height_m", 1.5))
+    base = float((config.get("autoplace") or {}).get("floor_height_m", 4.0))
+    ceiling = floor.get("ceiling_height_m")
+    h = (base + float(dv_m or 0.0)) if ceiling is None else float(ceiling)
+    return max(h - rh, 0.0)
+
+
+def vertical_pattern_for(config, antenna_spec):
+    """(v_bw_deg, tilt_deg, sla_db) from an antenna spec + config, or None
+    when the spec carries no v_bw_3db_deg (the antenna behaves as today)."""
+    if not isinstance(antenna_spec, dict):
+        return None
+    v_bw = antenna_spec.get("v_bw_3db_deg")
+    if v_bw is None:
+        return None
+    vp = config.get("vertical_pattern") or {}
+    return (float(v_bw), float(antenna_spec.get("downtilt_deg") or 0.0),
+            float(vp.get("sla_db", 30.0)))
+
+
+def element_pattern_spec(config, el):
+    """(v_bw_deg, tilt_deg) for one antenna element from config, or None.
+
+    Explicit v_bw_3db_deg on the element wins; otherwise the config antennas
+    spec of the element's antenna_id (pmf runs pass it as a part). Elements
+    with no v_bw_3db_deg anywhere keep today's behavior (peak gain in every
+    direction). Returns None as well when config is falsy.
+    """
+    if not config or not isinstance(el, dict):
+        return None
+    if el.get("v_bw_3db_deg") is not None:
+        spec = {"v_bw_3db_deg": el["v_bw_3db_deg"],
+                "downtilt_deg": el.get("downtilt_deg") or 0.0}
+    elif el.get("antenna_id"):
+        spec = (config.get("antennas") or {}).get(el["antenna_id"]) or None
+    else:
+        return None
+    pat = vertical_pattern_for(config, spec)
+    if pat is None:
+        return None
+    return pat[0], pat[1]
+
+
+def antenna_spec_pattern(config, antenna_id):
+    """(v_bw_deg, tilt_deg) of one config antennas entry, or None."""
+    return vertical_pattern_for(config, (config.get("antennas") or {}).get(antenna_id))
+
+
 def dbm_to_mw(dbm):
     return 10.0 ** (float(dbm) / 10.0)
 

@@ -27,11 +27,91 @@ no stored map); the building type clutter fills squares outside every zone.
 Zone ceiling heights change the distance term in predict and autoplace, not N.
 """
 
-from .physics import scale_wall_loss_db
+import math
+
+from .physics import material_wall_loss_db, material_wall_loss_db_cal, scale_wall_loss_db
 from .zones import effective_clutter_map
 
 DEFAULT_MIN_WALLS = 1
 LOSS_MODES = ("calibrated", "physics")
+WALL_MODELS = ("p1238_plus_walls", "multiwall_free_space")
+CONCRETE_TEXT_FALLBACK = (
+    "concrete share {pct:.1f}% sits above the {thr:.0f}% review threshold "
+    "({kind}): cores and concrete are modeled as drywall from the Sugar House "
+    "26-01038 floor 4 ray-trace calibration, which reads warm where concrete "
+    "dominates; the design needs an iBwave check.")
+
+
+def wall_length_share(walls, material="concrete"):
+    """Share of the drawn wall length that carries `material` (px length)."""
+    total, hit = 0.0, 0.0
+    for w in walls or []:
+        try:
+            length = math.hypot(float(w["x2"]) - float(w["x1"]),
+                                float(w["y2"]) - float(w["y1"]))
+        except (KeyError, TypeError, ValueError):
+            continue
+        total += length
+        if w.get("material") == material:
+            hit += length
+    return hit / total if total > 0.0 else None
+
+
+def core_cell_share(cmap):
+    """Share of the non-exterior clutter cells that are classed core (the
+    concrete boxes: clutter cells carry no material of their own, so the
+    cores are the concrete on the plan)."""
+    codes = cmap.get("codes") or {}
+    total, hit = 0, 0
+    for row in cmap.get("grid") or []:
+        for ch in row:
+            cid = codes.get(ch)
+            if cid is None or cid == "exterior":
+                continue
+            total += 1
+            if cid == "core":
+                hit += 1
+    return hit / total if total else None
+
+
+def concrete_share_warning(config, share, kind):
+    """The physics_loss.concrete_warning_text warning when `share` sits above
+    the physics_loss.concrete_warning_share trigger. None otherwise, or when
+    the share is not measurable. A review trigger, not a measured limit
+    (Matt, 2026-11-30)."""
+    ph = config.get("physics_loss") or {}
+    try:
+        thr = float(ph.get("concrete_warning_share", 0.25))
+    except (TypeError, ValueError):
+        thr = 0.25
+    if share is None or not share > thr:
+        return None
+    text = ph.get("concrete_warning_text") or CONCRETE_TEXT_FALLBACK
+    return text.format(pct=round(share * 100.0, 1), thr=round(thr * 100.0, 1), kind=kind)
+
+
+def wall_model(config):
+    """(model, physics_fold) from config propagation.
+
+    `model`: which distance exponent rides together with traced walls on
+    drawn-wall floors: p1238_plus_walls (the default, today) = the project
+    environment P.1238 N plus the wall crossings; multiwall_free_space =
+    physics_loss.n (free space, 20) plus the traced walls (COST 231 Final
+    Report 1999, multi-wall model). Floors in loss_mode physics trace measured
+    wall crossings on physics_loss.n (20) by the mode's own definition, so the
+    configured model does not re-set their N. `physics_fold`: a run-level
+    --wall-model p1238_plus_walls (scripts/pmf/pmf.py,
+    scripts/pmf/compare_ibwave_floor4.py) folds the project environment P.1238
+    N in on top of the traced densities of physics floors as well (the double
+    count the p1238_plus_walls ref describes); it is false whenever no run
+    flag set it, so the default keeps every floor on today's numbers.
+    """
+    prop = config.get("propagation") or {}
+    model = prop.get("walls_drawn_model") or "p1238_plus_walls"
+    if model not in WALL_MODELS:
+        raise LossModelError("unknown propagation.walls_drawn_model '%s' (known: %s)"
+                             % (model, ", ".join(WALL_MODELS)))
+    return model, bool(prop.get("physics_fold_env_n"))
 
 
 def active_loss_mode(model, floor):
@@ -44,7 +124,13 @@ def active_loss_mode(model, floor):
 
 def _physics(config, cmap, band):
     """Physics mode: free-space distance exponent plus measured wall crossings x
-    material loss. No fitted values."""
+    material loss. No fitted values. A material with loss_table_mhz_db uses the
+    table (log10-frequency interpolation, clamped at the ends) instead of
+    scaling loss_db; physics_loss.class_materials gives a clutter class its own
+    material (core cells follow physics_loss.class_materials: drywall per the
+    2026-11-30 drywall-cores ruling, before that concrete). Maps without
+    per-direction wall densities (cpm_x/cpm_y) fall back to the isotropic mean
+    and say so."""
     ph = config.get("physics_loss") or {}
     mats = config.get("wall_materials") or {}
     mat = ph.get("wall_material", "drywall")
@@ -54,13 +140,32 @@ def _physics(config, cmap, band):
         raise LossModelError("loss_mode physics needs a clutter map built from the floor plan "
                              "(it carries the measured wall crossings per metre)")
     ref = float(config.get("wall_loss_ref_mhz", 2000.0))
-    wall_db = scale_wall_loss_db(float(mats[mat]["loss_db"]), float(band["freq_mhz"]), ref)
+    f_mhz = float(band["freq_mhz"])
+    wall_db = material_wall_loss_db_cal(mat, mats[mat], f_mhz, config, ref)
+    by_class = {}
+    for cls, mid in (ph.get("class_materials") or {}).items():
+        if mid not in mats:
+            raise LossModelError("physics_loss.class_materials['%s'] material '%s' is not in "
+                                 "wall_materials" % (cls, mid))
+        by_class[cls] = material_wall_loss_db_cal(mid, mats[mid], f_mhz, config, ref)
+    warnings = []
+    if not (cmap.get("cpm_x") and cmap.get("cpm_y")):
+        warnings.append(
+            "clutter map has no per-direction wall density (cpm_x/cpm_y): wall crossings use "
+            "the isotropic mean (cpm), so diagonal and corridor paths are not corrected")
+    note = concrete_share_warning(config, core_cell_share(cmap),
+                                  "core cells over non-exterior clutter cells")
+    if note:
+        warnings.append(note)
     return {
         "source": "physics", "n": float(ph.get("n", 20.0)), "n_source": "physics_loss",
         "clutter_db_per_m": 0.0, "clutter_source": "physics_walls", "clutter_ref": ph.get("ref"),
         "grade_n": ph.get("n_grade"), "grade_clutter": ph.get("wall_grade"),
         "reference_n": ph.get("n_ref"), "clutter_map": cmap,
         "physics_wall_db": round(wall_db, 4), "physics_wall_material": mat,
+        "physics_wall_db_by_class": ({cls: round(v, 4) for cls, v in by_class.items()}
+                                     or None),
+        "warnings": warnings,
     }
 
 
@@ -145,6 +250,16 @@ def resolve_loss_model(model, config, floor, band, env, system_type=None):
     cmap = floor_clutter_map(model, config, floor, system_type=st) if no_walls else None
     if no_walls and active_loss_mode(model, floor) == "physics":
         res = _physics(config, cmap, band)
+        wm, fold = wall_model(config)
+        res["wall_model"] = {"model": wm, "physics_fold_env_n": fold}
+        if fold:
+            # run-level --wall-model p1238_plus_walls: fold the project
+            # environment P.1238 N in on top of the traced wall densities
+            # (the double count the diagnosis describes)
+            env_n = float(envs[env]["n"])
+            overrides = band.get("n_exponent_overrides") or {}
+            res["n"] = float(overrides[env]) if env in overrides else env_n
+            res["n_source"] = "physics_fold_env_n"
         res.update({"system_type": st, "building_type": bt_id})
         return res
     use_bt = bt_id is not None and no_walls
@@ -182,6 +297,10 @@ def resolve_loss_model(model, config, floor, band, env, system_type=None):
             res.update({"source": "clutter_map", "clutter_db_per_m": 0.0,
                         "clutter_source": "clutter_map", "clutter_ref": None,
                         "grade_clutter": "E", "clutter_map": cmap})
+            note = concrete_share_warning(config, core_cell_share(cmap),
+                                          "core cells over non-exterior clutter cells")
+            if note:
+                res["warnings"] = [note]
         return res
 
     env_n = float(envs[env]["n"])
@@ -189,7 +308,16 @@ def resolve_loss_model(model, config, floor, band, env, system_type=None):
         n, src = float(overrides[env]), "band_override"
     else:
         n, src = env_n, "environment"
-    return {
+    wm, fold = wall_model(config)
+    wall_model_used = None
+    if n_walls:
+        # walls drawn: the configured model picks the distance exponent that
+        # rides with the traced wall crossings (config propagation)
+        wall_model_used = wm
+        if wm == "multiwall_free_space":
+            n = float((config.get("physics_loss") or {}).get("n", 20.0))
+            src = "walls_drawn_model_multiwall"
+    res = {
         "source": ("walls_drawn" if n_walls else
                    ("clutter_map" if cmap else "environment")),
         "n": n,
@@ -203,4 +331,12 @@ def resolve_loss_model(model, config, floor, band, env, system_type=None):
         "grade_clutter": "E" if cmap else None,
         "reference_n": None,
         "clutter_map": cmap or None,
+        "wall_model": ({"model": wall_model_used, "physics_fold_env_n": False}
+                       if wall_model_used else None),
     }
+    if n_walls:
+        note = concrete_share_warning(config, wall_length_share(floor.get("walls")),
+                                      "drawn concrete wall length over drawn wall length")
+        if note:
+            res["warnings"] = [note]
+    return res

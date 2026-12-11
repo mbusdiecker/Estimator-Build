@@ -1,0 +1,3 @@
+{"id": "f1", "name": "F1", "level": 0, "ppm": 10.0, "w_px": 400,
+ "h_px": 100, "walls": [], "elements": [], "system_type": "cellular",
+ "outline": [[0.0, 0.0], [400.0, 0.0], [400.0, 100.0], [0.0, 100.0]]}
