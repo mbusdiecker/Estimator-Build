@@ -65,3 +65,14 @@ input:focus, select:focus { outline: none; border-color: var(--accent); }
 #toast.show { opacity: 1; }
 #toast.err { border-color: var(--bad); color: #ffb4b4; }
 a { color: var(--accent); }
+
+/* floor checkpoints (outline, walls) */
+#stopBar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 10px 0;
+  padding: 6px 10px; background: #16202a; border: 1px solid #f37d28; border-radius: 4px; font-size: 12px; }
+#stopBar[hidden] { display: none; }
+#stopBar .stp { color: #f37d28; font-weight: 600; }
+#stopBar .msg { margin-right: 4px; }
+#stopBar button { padding: 3px 8px; font-size: 12px; }
+#stopBar button.on { background: #2c3a4d; border-color: var(--accent); color: var(--accent); }
+#stopBar button:disabled { opacity: .5; cursor: wait; }
+#stopBar select, #stopBar input { font-size: 12px; }

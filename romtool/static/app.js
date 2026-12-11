@@ -13,6 +13,9 @@ const S = {
   sel: null, selWall: null,
   zoneDraft: null, zoneHover: null, zonePoly: null, zoneWasDrag: false, selZone: null,
   drag: null, hoverPt: null, calib: null, imgCache: {}, zoom: 6,
+  // floor checkpoints: wall chain, outline draft, erase box, snapping
+  wallChain: null, wallDownScr: null, outlineDraft: null, eraseDraft: null, eraseHover: null,
+  snap: null, snapLine: true, snapCorner: true, unetBusy: false,
 };
 
 function toast(msg, err) {
@@ -172,7 +175,9 @@ function render() {
     ctx.strokeStyle = c; ctx.lineWidth = (w.material === "concrete" ? 4 : 2.5) * Math.min(1, S.zoom / 4 + 0.6);
     if (S.selWall === w.id) { ctx.strokeStyle = "#fff"; }
     if (S.tool === "wall" && w.material === S.mat && S.hoverPt) ctx.globalAlpha = 0.95;
+    if (w.height_m) ctx.setLineDash([7, 4]);  // half wall
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.setLineDash([]);
     ctx.globalAlpha = 1;
   }
 
@@ -222,12 +227,44 @@ function render() {
     for (const [px, py] of pts) ctx.fillRect(px - 2, py - 2, 4, 4);
   }
 
-  // ghost wall
-  if (S.wallDraft && S.hoverPt) {
-    const [x1, y1] = toScr(S.wallDraft[0], S.wallDraft[1]);
-    const [x2, y2] = toScr(S.hoverPt[0], S.hoverPt[1]);
+  // ghost wall (drag start or click chain, to the snapped cursor)
+  const wFrom = S.wallDraft || S.wallChain;
+  if (S.tool === "wall" && wFrom && S.hoverPt) {
+    const to = S.snap ? S.snap.pt : S.hoverPt;
+    const [x1, y1] = toScr(wFrom[0], wFrom[1]);
+    const [x2, y2] = toScr(to[0], to[1]);
     ctx.strokeStyle = (mats[S.mat] || {}).color || "#fff";
+    if ($("chkHalf").checked) ctx.setLineDash([7, 4]);
     ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // outline draft
+  if (S.outlineDraft && S.outlineDraft.length) {
+    const to = S.snap ? S.snap.pt : S.hoverPt;
+    const pts = S.outlineDraft.map((p) => toScr(p[0], p[1]));
+    if (to) pts.push(toScr(to[0], to[1]));
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (const [px, py] of pts.slice(1)) ctx.lineTo(px, py);
+    ctx.strokeStyle = "#f37d28"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#f37d28";
+    for (const [px, py] of pts) ctx.fillRect(px - 3, py - 3, 6, 6);
+  }
+  // erase box
+  if (S.eraseDraft && S.eraseHover) {
+    const [a, b] = toScr(S.eraseDraft[0], S.eraseDraft[1]);
+    const [c, d] = toScr(S.eraseHover[0], S.eraseHover[1]);
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = "#d24d4d"; ctx.lineWidth = 1.5;
+    ctx.strokeRect(Math.min(a, c), Math.min(b, d), Math.abs(c - a), Math.abs(d - b));
+    ctx.setLineDash([]);
+  }
+  // snap marker: square = corner, circle = on a line
+  if (S.snap && S.snap.kind && (S.tool === "wall" || S.tool === "outline")) {
+    const [sx, sy] = toScr(S.snap.pt[0], S.snap.pt[1]);
+    ctx.strokeStyle = "#05cdfb"; ctx.lineWidth = 1.5; ctx.beginPath();
+    if (S.snap.kind === "corner") ctx.rect(sx - 5, sy - 5, 10, 10);
+    else ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+    ctx.stroke();
   }
   // ghost cable
   if (S.cableFrom && S.hoverPt) {
@@ -315,6 +352,13 @@ cv.addEventListener("mousemove", (ev) => {
   S.hoverPt = [mx, my];
   if (S.tool === "box" && S.boxDraft) { S.boxHover = [mx, my]; render(); return; }
   if (S.tool === "zone" && S.zoneDraft) { S.zoneHover = [mx, my]; render(); return; }
+  if (S.tool === "erase" && S.eraseDraft) { S.eraseHover = [mx, my]; render(); return; }
+  if (S.tool === "wall" || S.tool === "outline") {
+    const from = S.tool === "wall" ? (S.wallDraft || S.wallChain)
+      : (S.outlineDraft && S.outlineDraft.length ? S.outlineDraft[S.outlineDraft.length - 1] : null);
+    S.snap = snapPoint([mx, my], from, ev.shiftKey);
+    render(); return;
+  }
   if (S.drag) {
     S.drag.el.x = mx; S.drag.el.y = my; render(); return;
   }
@@ -322,7 +366,12 @@ cv.addEventListener("mousemove", (ev) => {
 });
 cv.addEventListener("mousedown", (ev) => {
   const [mx, my] = canvasPos(ev);
-  if (S.tool === "wall") { S.wallDraft = [mx, my]; return; }
+  if (S.tool === "wall") {
+    if (ev.button !== 0) return;
+    S.wallDraft = snapPoint([mx, my], S.wallChain, ev.shiftKey).pt;
+    S.wallDownScr = [ev.clientX, ev.clientY]; return;
+  }
+  if (S.tool === "erase") { S.eraseDraft = [mx, my]; S.eraseHover = [mx, my]; return; }
   if (S.tool === "box") { S.boxDraft = [mx, my]; S.boxHover = [mx, my]; return; }
   if (S.tool === "zone") { S.zoneDraft = [mx, my]; S.zoneHover = [mx, my]; S.zoneWasDrag = false; return; }
   if (S.tool === "select") {
@@ -334,12 +383,22 @@ cv.addEventListener("mouseup", async (ev) => {
   const [mx, my] = canvasPos(ev);
   if (S.tool === "box" && S.boxDraft) { await finishBox(mx, my); return; }
   if (S.tool === "zone" && S.zoneDraft) { await finishZoneRect(mx, my); return; }
+  if (S.tool === "erase" && S.eraseDraft) { await finishErase(ev, mx, my); return; }
   if (S.tool === "wall" && S.wallDraft) {
-    const [x1, y1] = S.wallDraft; S.wallDraft = null;
-    if (Math.hypot(x1 - mx, y1 - my) > 2 / S.zoom) {
-      await addWall(x1, y1, mx, my);
+    const a = S.wallDraft; S.wallDraft = null;
+    const moved = Math.hypot(ev.clientX - S.wallDownScr[0], ev.clientY - S.wallDownScr[1]) > 4;
+    if (moved) {  // drag: one wall
+      const b = snapPoint([mx, my], a, ev.shiftKey).pt;
+      S.wallChain = null;
+      if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 2 / S.zoom) await addWall(a[0], a[1], b[0], b[1]);
+    } else {      // click: chain walls corner to corner until Esc, double-click or right-click
+      const p = snapPoint([mx, my], S.wallChain, ev.shiftKey).pt;
+      if (S.wallChain && Math.hypot(p[0] - S.wallChain[0], p[1] - S.wallChain[1]) > 2 / S.zoom) {
+        await addWall(S.wallChain[0], S.wallChain[1], p[0], p[1]);
+      }
+      S.wallChain = p;
     }
-    render(); return;
+    S.snap = null; render(); return;
   }
   if (S.drag) {
     const d = S.drag; S.drag = null;
@@ -387,6 +446,19 @@ cv.addEventListener("click", async (ev) => {
     } else toast("Now click the second point");
     return;
   }
+  if (S.tool === "outline") {
+    if (!S.outlineDraft) S.outlineDraft = [];
+    const last = S.outlineDraft.length ? S.outlineDraft[S.outlineDraft.length - 1] : null;
+    const p = snapPoint([mx, my], last, ev.shiftKey).pt;
+    if (S.outlineDraft.length >= 3) {
+      const [x0, y0] = S.outlineDraft[0];
+      if (Math.hypot(x0 - p[0], y0 - p[1]) < 8 / S.zoom) { await commitOutline(); return; }
+    }
+    S.outlineDraft.push([Math.round(p[0]), Math.round(p[1])]);
+    $("btnFinishPoly").hidden = S.outlineDraft.length < 3;
+    render();
+    return;
+  }
   if (S.tool === "poly") {
     if (!S.polyDraft) S.polyDraft = [];
     if (S.polyDraft.length >= 3) {
@@ -426,9 +498,13 @@ window.addEventListener("keydown", (e) => {
     S.elTool = null; S.cableFrom = null; S.wallDraft = null;
     S.calib = null; S.polyDraft = null; S.selCa = null;
     S.zoneDraft = null; S.zonePoly = null;
+    S.wallChain = null; S.outlineDraft = null; S.eraseDraft = null; S.snap = null;
     const fp = $("btnFinishPoly"); if (fp) fp.hidden = true;
     render();
   }
+  const inField = e.target && e.target.matches && e.target.matches("input, select, textarea");
+  if (e.key === "Enter" && S.tool === "outline" && S.outlineDraft && !inField) commitOutline();
+  if (e.key === "Delete" && S.selWall && !S.sel && !inField) deleteWalls([S.selWall]);
   if (e.key === "Delete" && S.sel) deleteElement(S.sel);
   else if (e.key === "Delete" && S.selZone && !(e.target && e.target.matches("input, select, textarea"))) deleteZone(S.selZone);
 });
@@ -447,21 +523,266 @@ function nearestWall(mx, my) {
   return bestD < 8 / S.zoom ? best : null;
 }
 
+/* ---------------- floor checkpoints ------------------------------------
+   Plan in, then two stops before antenna placement:
+   1. outline: accept the traced building outline, or redraw it (box or corners);
+   2. walls: UNet R3 traces the walls; erase, draw (Shift = straight, snap to
+      line / corner), set material and half-wall height, then accept.
+   Autoplace refuses a floor with checkpoints until the walls are accepted. */
+function halfHeight() {
+  if (!$("chkHalf").checked) return null;
+  const v = parseFloat($("inpHalfH").value);
+  return v > 0 ? v : null;
+}
+function snapTargets() {
+  const f = floor(), corners = [], segs = [];
+  for (const w of f.walls) { corners.push([w.x1, w.y1], [w.x2, w.y2]); segs.push([w.x1, w.y1, w.x2, w.y2]); }
+  const ol = f.outline || [];
+  for (let i = 0; i < ol.length; i++) {
+    const a = ol[i], b = ol[(i + 1) % ol.length];
+    corners.push(a); segs.push([a[0], a[1], b[0], b[1]]);
+  }
+  for (const p of S.outlineDraft || []) corners.push(p);
+  return { corners, segs };
+}
+// Snap a point. Shift keeps the segment from `from` horizontal or vertical; a corner
+// snap then sets only the free coordinate, and a line snap lands where the straight
+// segment meets the line.
+function snapPoint(p, from, shift) {
+  let [x, y] = p, horiz = null;
+  if (shift && from) {
+    horiz = Math.abs(x - from[0]) >= Math.abs(y - from[1]);
+    if (horiz) y = from[1]; else x = from[0];
+  }
+  const f = floor();
+  if (!f || (!S.snapLine && !S.snapCorner)) return { pt: [x, y], kind: null };
+  const tol = 10 / S.zoom, T = snapTargets();
+  if (S.snapCorner) {
+    let best = null, bd = tol;
+    for (const c of T.corners) {
+      const d = Math.hypot(c[0] - x, c[1] - y);
+      if (d < bd) { bd = d; best = c; }
+    }
+    if (best) {
+      const pt = horiz === null ? [best[0], best[1]] : horiz ? [best[0], y] : [x, best[1]];
+      return { pt, kind: "corner" };
+    }
+  }
+  if (S.snapLine) {
+    let best = null, bd = tol;
+    for (const [x1, y1, x2, y2] of T.segs) {
+      const dx = x2 - x1, dy = y2 - y1;
+      if (horiz === null) {
+        const len2 = dx * dx + dy * dy || 1;
+        const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / len2));
+        const q = [x1 + t * dx, y1 + t * dy], d = Math.hypot(q[0] - x, q[1] - y);
+        if (d < bd) { bd = d; best = q; }
+      } else if (horiz && Math.abs(dy) > 1e-9) {
+        const t = (y - y1) / dy;
+        if (t < 0 || t > 1) continue;
+        const xi = x1 + t * dx, d = Math.abs(xi - x);
+        if (d < bd) { bd = d; best = [xi, y]; }
+      } else if (!horiz && Math.abs(dx) > 1e-9) {
+        const t = (x - x1) / dx;
+        if (t < 0 || t > 1) continue;
+        const yi = y1 + t * dy, d = Math.abs(yi - y);
+        if (d < bd) { bd = d; best = [x, yi]; }
+      }
+    }
+    if (best) return { pt: best, kind: "line" };
+  }
+  return { pt: [x, y], kind: null };
+}
+async function deleteWalls(ids) {
+  if (!ids.length) return;
+  try {
+    const r = await api(P() + "/floors/" + S.floorId + "/walls/delete", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids }) });
+    const f = floor(), gone = new Set(ids);
+    f.walls = f.walls.filter((w) => !gone.has(w.id));
+    if (gone.has(S.selWall)) { S.selWall = null; inspect(null); }
+    toast("Erased " + r.deleted + " wall" + (r.deleted === 1 ? "" : "s"));
+  } catch (e) { toast(e.message, true); }
+  render(); renderStop();
+}
+async function finishErase(ev, mx, my) {
+  const [x0, y0] = S.eraseDraft;
+  S.eraseDraft = null; S.eraseHover = null;
+  const f = floor();
+  if (Math.hypot(mx - x0, my - y0) * S.zoom < 4) {   // a click: the nearest wall
+    const wl = nearestWall(mx, my);
+    if (wl) await deleteWalls([wl.id]); else render();
+    return;
+  }
+  const [ax, bx] = [Math.min(x0, mx), Math.max(x0, mx)], [ay, by] = [Math.min(y0, my), Math.max(y0, my)];
+  const ids = f.walls.filter((w) => {
+    const cx = (w.x1 + w.x2) / 2, cy = (w.y1 + w.y2) / 2;
+    return cx >= ax && cx <= bx && cy >= ay && cy <= by;
+  }).map((w) => w.id);
+  if (!ids.length) { toast("No wall has its middle inside the box"); render(); return; }
+  if (ids.length > 3 && !confirm("Erase " + ids.length + " walls?")) { render(); return; }
+  await deleteWalls(ids);
+}
+async function commitOutline() {
+  const pts = S.outlineDraft || [];
+  if (pts.length < 3) { toast("an outline needs at least 3 corners", true); return; }
+  const f = floor();
+  try {
+    const r = await api(P() + "/floors/" + S.floorId + "/perimeter", {
+      method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ points: pts }) });
+    f.outline = r.outline; f.perimeter = { method: "manual" };
+    if (f.checkpoints) f.checkpoints = { outline: false, walls: false };
+    S.outlineDraft = null; S.snap = null; $("btnFinishPoly").hidden = true;
+    toast("Outline saved: " + r.outline.length + " corners. Accept it to go on");
+  } catch (e) { toast(e.message, true); }
+  render(); renderStop();
+}
+function pickTool(name) {
+  const b = document.querySelector('.tool[data-tool="' + name + '"]');
+  if (b) b.click();
+}
+async function setCheckpoint(stage, accepted) {
+  const f = floor();
+  const r = await api(P() + "/floors/" + S.floorId + "/checkpoint", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ stage, accepted }) });
+  f.checkpoints = r.checkpoints;
+  renderStop(); render();
+}
+async function acceptOutline() {
+  const f = floor();
+  if (!f.outline || f.outline.length < 3) { toast("draw or trace an outline first", true); return; }
+  try { await setCheckpoint("outline", true); } catch (e) { toast(e.message, true); return; }
+  pickTool("select");
+  if (!f.walls.some((w) => w.source === "unet")) await runUnet();
+}
+async function runUnet() {
+  const f = floor();
+  if (S.unetBusy) return;
+  if (f.walls.some((w) => w.source === "unet") &&
+      !confirm("Trace the walls again? The model's walls are replaced. Walls you drew stay.")) return;
+  S.unetBusy = true; renderStop();
+  toast("Tracing walls with UNet R3. This takes about 30 to 90 seconds");
+  try {
+    const r = await api(P() + "/floors/" + S.floorId + "/walls/unet", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    f.walls = r.all_walls; f.checkpoints = r.checkpoints;
+    toast("UNet found " + r.walls.length + " walls in " + r.stats.seconds +
+          " s. Step 2: fix them, then Accept walls");
+  } catch (e) { toast(e.message, true); }
+  S.unetBusy = false; render(); renderStop();
+}
+async function acceptWalls() {
+  try { await setCheckpoint("walls", true); } catch (e) { toast(e.message, true); return; }
+  pickTool("select");
+  toast("Walls accepted. Autoplace can run");
+}
+async function runAutoplace() {
+  const keep = S.floorId;
+  const bands = Array.from($("bandBox").querySelectorAll("input:checked")).map((c) => c.value);
+  if (!bands.length) { toast("check at least one band first", true); return; }
+  toast("Placing antennas for " + bands.length + " band" + (bands.length === 1 ? "" : "s") + "...");
+  try {
+    const r = await api(P() + "/floors/" + keep + "/autoplace", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bands }) });
+    await loadProject(S.pid);
+    S.floorId = keep; buildFloorTabs(); setPpmBox(); render();
+    toast("Autoplace: " + r.antenna_count + " antennas, target " + (r.target_met ? "met" : "NOT met") +
+          ((r.warnings || []).length ? "\n" + r.warnings.join("\n") : ""), !r.target_met);
+  } catch (e) { toast(e.message, true); }
+}
+async function retraceOutline() {
+  const f = floor();
+  try {
+    const r = await api(P() + "/floors/" + S.floorId + "/perimeter/trace", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    f.outline = r.outline; f.perimeter = { method: r.method, warnings: r.warnings };
+    f.checkpoints = { outline: false, walls: false };
+    toast("Outline traced again: " + r.outline.length + " corners");
+  } catch (e) { toast(e.message, true); }
+  render(); renderStop();
+}
+function renderStop() {
+  const bar = $("stopBar"), f = floor();
+  if (!bar) return;
+  bar.innerHTML = "";
+  if (!f) { bar.hidden = true; return; }
+  const cp = f.checkpoints;
+  const txt = (s, cls) => { const e = document.createElement("span"); e.className = cls || "msg"; e.textContent = s; bar.appendChild(e); return e; };
+  const btn = (label, fn, cls, title) => {
+    const b = document.createElement("button"); b.textContent = label;
+    if (cls) b.className = cls; if (title) b.title = title;
+    b.onclick = async () => { try { await fn(); } catch (e) { toast(e.message, true); } };
+    bar.appendChild(b); return b;
+  };
+  if (!cp) {
+    if (!f.image) { bar.hidden = true; return; }
+    bar.hidden = false;
+    txt("This floor has not been checked.");
+    btn("Start floor check", () => setCheckpoint("outline", false));
+    return;
+  }
+  bar.hidden = false;
+  if (!cp.outline) {
+    txt("Step 1 of 2", "stp");
+    txt("Check the building outline (cyan line).");
+    btn("Accept outline", acceptOutline, "primary", "Accept the outline and trace the walls");
+    btn("Redraw box", () => pickTool("box"), S.tool === "box" ? "on" : "", "Drag a box around the building; the outline is traced inside it");
+    btn("Draw outline", () => pickTool("outline"), S.tool === "outline" ? "on" : "", "Click the corners yourself");
+    btn("Retrace", retraceOutline);
+  } else if (!cp.walls) {
+    txt("Step 2 of 2", "stp");
+    txt("Check the walls (" + f.walls.length + "). Shift keeps a wall straight. Esc ends a wall chain.");
+    const run = btn(S.unetBusy ? "Tracing walls..." : (f.walls.some((w) => w.source === "unet") ? "Retrace AI walls" : "Run AI walls"), runUnet);
+    run.disabled = S.unetBusy;
+    btn("Erase", () => pickTool("erase"), S.tool === "erase" ? "on" : "", "Click a wall, or drag a box");
+    btn("Draw wall", () => pickTool("wall"), S.tool === "wall" ? "on" : "");
+    btn("Snap to line", () => { S.snapLine = !S.snapLine; renderStop(); }, S.snapLine ? "on" : "");
+    btn("Snap to corner", () => { S.snapCorner = !S.snapCorner; renderStop(); }, S.snapCorner ? "on" : "");
+    const sel = document.createElement("select"); sel.title = "Material for new walls";
+    for (const [k, v] of Object.entries(S.cfg.wall_materials)) {
+      const o = document.createElement("option"); o.value = k; o.textContent = v.label; sel.appendChild(o);
+    }
+    sel.value = S.mat;
+    sel.onchange = () => { S.mat = sel.value; $("matSel").value = sel.value; };
+    bar.appendChild(sel);
+    const lab = document.createElement("label"); lab.className = "msg";
+    const chk = document.createElement("input"); chk.type = "checkbox"; chk.checked = $("chkHalf").checked;
+    chk.onchange = () => { $("chkHalf").checked = chk.checked; };
+    const hin = document.createElement("input"); hin.size = 3; hin.value = $("inpHalfH").value; hin.title = "half wall height, meters";
+    hin.onchange = () => { $("inpHalfH").value = hin.value; };
+    lab.appendChild(chk); lab.appendChild(document.createTextNode(" Half wall, m ")); lab.appendChild(hin);
+    bar.appendChild(lab);
+    btn("Back to outline", () => setCheckpoint("outline", false));
+    btn("Accept walls", acceptWalls, "primary", "Accept the walls; antenna placement can then run");
+  } else {
+    txt("Floor checked.", "stp");
+    txt("Outline and walls are accepted.");
+    btn("Autoplace antennas", runAutoplace, "primary");
+    btn("Reopen walls", () => setCheckpoint("walls", false));
+  }
+}
+$("chkHalf").onchange = () => renderStop();
+
 /* ---------------- palette actions -------------------------------------- */
 document.querySelectorAll(".tool[data-tool]").forEach((b) => {
   b.onclick = () => {
     S.tool = b.dataset.tool; S.elTool = null; S.cableFrom = null;
     S.zoneDraft = null; S.zonePoly = null;
+    S.wallChain = null; S.eraseDraft = null; S.snap = null;
+    if (S.tool !== "outline") S.outlineDraft = null;
     $("btnFinishPoly").hidden = !((S.tool === "poly" && S.polyDraft) || (S.tool === "zone" && S.zonePoly));
     document.querySelectorAll(".tool").forEach((x) => x.classList.remove("active"));
     b.classList.add("active");
-    toast(S.tool === "wall" ? "Drag on canvas to draw a wall (" + S.mat + ")" :
+    toast(S.tool === "wall" ? "Wall (" + S.mat + "): click corner to corner, or drag. Shift keeps it straight. Esc, double-click or right-click ends a chain" :
+          S.tool === "outline" ? "Outline: click the corners. Shift keeps an edge straight. Click the first corner, Enter or Finish to close" :
+          S.tool === "erase" ? "Erase: click a wall, or drag a box to erase every wall whose middle is inside it" :
           S.tool === "box" ? "Drag a box around the building; the outline is traced inside it" :
           S.tool === "zone" ? "Zone: drag a rectangle, or click corners (Finish polygon, or click the first corner) to close" :
           S.tool === "cable" ? "Click chain element, then receiving element" :
           S.tool === "poly" ? "Click polygon corners; click near the first corner (or Finish) to close" :
           "Select tool");
-    render();
+    render(); renderStop();
   };
 });
 document.querySelectorAll(".tool[data-el]").forEach((b) => {
@@ -472,7 +793,11 @@ document.querySelectorAll(".tool[data-el]").forEach((b) => {
     toast("Click the floor to place: " + S.elTool + (S.elTool === "antenna" ? " (" + $("antSel").value + ")" : ""));
   };
 });
-$("matSel").onchange = () => (S.mat = $("matSel").value);
+$("matSel").onchange = () => { S.mat = $("matSel").value; renderStop(); };
+cv.addEventListener("dblclick", () => { if (S.tool === "wall") { S.wallChain = null; render(); } });
+cv.addEventListener("contextmenu", (ev) => {
+  if (S.tool === "wall" && S.wallChain) { ev.preventDefault(); S.wallChain = null; S.snap = null; render(); }
+});
 
 async function placeElement(kind, mx, my) {
   const body = { type: kind, x: Math.round(mx), y: Math.round(my) };
@@ -501,10 +826,12 @@ async function addWall(x1, y1, x2, y2) {
   try {
     const r = await api(P() + "/floors/" + S.floorId + "/walls", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ x1: Math.round(x1), y1: Math.round(y1), x2: Math.round(x2), y2: Math.round(y2), material: S.mat }),
+      body: JSON.stringify({ x1: Math.round(x1), y1: Math.round(y1), x2: Math.round(x2), y2: Math.round(y2),
+                             material: S.mat, height_m: halfHeight(), source: "manual" }),
     });
     floor().walls.push(...r.walls);
-    toast("Wall added: " + S.mat);
+    toast("Wall added: " + S.mat + (r.walls[0].height_m ? ", half wall " + r.walls[0].height_m + " m" : ""));
+    renderStop();
   } catch (e) { toast(e.message, true); }
 }
 async function addCable(fromId, toId) {
@@ -581,6 +908,8 @@ async function finishBox(mx, my) {
       body: JSON.stringify({ roi }),
     });
     f.outline = r.outline; f.roi = r.roi; f.perimeter = { method: r.method, warnings: r.warnings };
+    if (f.checkpoints) f.checkpoints = { outline: false, walls: false };
+    renderStop();
     (r.warnings || []).forEach((w) => toast(w, true));
     toast("Outline traced: " + (r.area_m2 != null ? Math.round(r.area_m2) + " m2" : "area unknown") +
           ", " + r.outline.length + " points");
@@ -606,7 +935,8 @@ async function commitPoly() {
   } catch (e) { toast(e.message, true); }
   render();
 }
-$("btnFinishPoly").onclick = () => (S.tool === "zone" ? commitZonePoly() : commitPoly());
+$("btnFinishPoly").onclick = () => (S.tool === "zone" ? commitZonePoly()
+  : S.tool === "outline" ? commitOutline() : commitPoly());
 
 async function deleteCriticalArea(id) {
   try {
@@ -763,8 +1093,36 @@ function inspectWall(wl) {
   const head = document.createElement("div"); head.className = "head";
   head.textContent = "wall — " + (S.cfg.wall_materials[wl.material] || {}).label || wl.material;
   box.appendChild(head);
-  buildField(box, wl, { label: "material", key: "material", type: "select", val: wl.material,
-    options: Object.entries(S.cfg.wall_materials).map(([k, v]) => [k, v.label]) });
+  const patchWall = async (body, what) => {
+    try {
+      const r = await api(P() + "/walls/" + wl.id, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (!("height_m" in r.wall)) delete wl.height_m;
+      Object.assign(wl, r.wall); toast("wall " + what); inspectWall(wl); render();
+    } catch (e) { toast(e.message, true); }
+  };
+  const mrow = document.createElement("div"); mrow.className = "fld";
+  const mlab = document.createElement("label"); mlab.textContent = "material";
+  const msel = document.createElement("select");
+  for (const [k, v] of Object.entries(S.cfg.wall_materials)) {
+    const o = document.createElement("option"); o.value = k; o.textContent = v.label; msel.appendChild(o);
+  }
+  msel.value = wl.material;
+  msel.onchange = () => patchWall({ material: msel.value }, "material = " + msel.value);
+  mrow.appendChild(mlab); mrow.appendChild(msel); box.appendChild(mrow);
+  const hrow = document.createElement("div"); hrow.className = "fld";
+  const hlab = document.createElement("label"); hlab.textContent = "half wall height m (blank = full)";
+  const hin = document.createElement("input"); hin.size = 5; hin.value = wl.height_m ?? "";
+  hin.onchange = () => {
+    const v = hin.value.trim();
+    patchWall({ height_m: v === "" ? null : parseFloat(v) }, v === "" ? "full height" : "height " + v + " m");
+  };
+  hrow.appendChild(hlab); hrow.appendChild(hin); box.appendChild(hrow);
+  if (wl.source) {
+    const src = document.createElement("div"); src.className = "fld";
+    src.textContent = "source: " + (wl.source === "unet" ? "UNet R3 model" : "drawn by hand");
+    box.appendChild(src);
+  }
   const del = document.createElement("button");
   del.textContent = "Delete wall"; del.className = "mini";
   del.onclick = async () => {
@@ -1099,6 +1457,7 @@ $("brandSel").onchange = saveGradeControls;
 $("oemSel").onchange = saveGradeControls;
 
 function buildFloorTabs() {
+  renderStop();
   const tabs = $("floorTabs"); tabs.innerHTML = "";
   for (const f of S.project.model.floors) {
     const b = document.createElement("button");
@@ -1108,6 +1467,7 @@ function buildFloorTabs() {
       if (ev.target.classList.contains("x")) { deleteFloor(f.id); return; }
       S.floorId = f.id; setPpmBox(); buildFloorTabs();
       S.predict = null; S.selZone = null; S.zonePoly = null; S.zoneDraft = null;
+      S.wallChain = null; S.outlineDraft = null; S.eraseDraft = null;
       render(); renderNfpa(); renderZoneList();
     };
     tabs.appendChild(b);
@@ -1163,15 +1523,25 @@ $("imgFile").onchange = async () => {
   const file = $("imgFile").files[0];
   if (!file) return;
   const fd = new FormData(); fd.append("file", file);
+  const f = floor();
   try {
-    const r = await api(P() + "/floors/" + S.floorId + "/image", { method: "POST", body: fd });
-    Object.assign(floor(), r.floor);
-    floor().image = { url: P() + "/floors/" + S.floorId + "/image", mime: r.floor.mime };
-    S.imgCache = {};
-    toast("Image uploaded; set ppm or calibrate");
+    toast("Loading the plan...");
+    const r = await api(P() + "/floors/" + S.floorId + "/plan?trace=false", { method: "POST", body: fd });
+    Object.assign(f, r.floor);
+    f.image = { url: P() + "/floors/" + S.floorId + "/image?t=" + Date.now(), mime: "image/png" };
+    S.imgCache = {}; setPpmBox();
+    try {
+      const t = await api(P() + "/floors/" + S.floorId + "/perimeter/trace", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      f.outline = t.outline; f.perimeter = { method: t.method, warnings: t.warnings };
+      toast("Plan loaded. Step 1: check the cyan outline, then Accept outline");
+    } catch (e) {
+      toast("Plan loaded, but no outline was found (" + e.message + "). Use Redraw box or Draw outline", true);
+    }
+    f.checkpoints = { outline: false, walls: false };
   } catch (e) { toast(e.message, true); }
   $("imgFile").value = "";
-  render();
+  render(); renderStop();
 };
 $("btnCalib").onclick = () => {
   S.calib = [];

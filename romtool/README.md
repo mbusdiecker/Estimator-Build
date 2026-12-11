@@ -626,6 +626,101 @@ per wall material (a small integer array per material) and apply
   speed-ups and whether the results are identical. The floor JSON is what
   `python -m romtool.plan_walls ... --out floor.json` writes.
 
+## Half walls (wall height_m, 2026-12-10)
+
+A wall can carry an optional `height_m` (metres above the floor). A wall
+without it is full height and works as before. A half wall blocks a grid
+point only when the straight ray from the antenna down to the radio crosses
+the wall line below the wall top:
+
+- Antenna height is `autoplace.floor_height_m` plus the zone ceiling offset
+  (the same base and offset the slant distance uses).
+- Radio height is `rx_height_m.value` in `config/default.json` (1.5 m, grade
+  E). A floor with half walls and no `rx_height_m` in its config is an error.
+- Ray height at the crossing: `z = h_ant + (h_rx - h_ant) * t`, where `t` is
+  the fraction of the horizontal path from the antenna to the crossing. The
+  wall adds its full material loss when `z < height_m` and nothing otherwise.
+- The crossing test is `geometry.seg_cross` (open segments), the same rule
+  full walls use. `WallRays.counts()` adds the half-wall counts to the
+  full-wall counts, so `_contrib`, the autoplace coverage loop and
+  `predict_floor` need no other change. `half_crossings()` is the
+  `ROMTOOL_SLOW_RAYS` twin.
+
+Two consequences follow from the geometry. A wall lower than the radio height
+never blocks, because the ray from a ceiling antenna never drops below the
+radio. A taller partition blocks only points close behind it. The model has no
+diffraction or partial Fresnel loss over the wall top, so a point just past
+the shadow edge gets the full no-wall level. A plan without `height_m` on any
+wall gives byte-identical predictions and placements (checked against HEAD on
+the example project and a walled autoplace floor). Tests:
+`tests/test_half_walls.py`.
+
+The clutter-map loss mode scores walls from plan pixels, not from the wall
+list, so `height_m` has no effect there.
+
+## Floor checkpoints and UNet R3 walls (2026-12-10)
+
+A plan import now stops twice for a person to check the floor before
+antennas are placed. The floor gets `checkpoints: {"outline": false, "walls": false}`
+when `POST .../plan` stores the image.
+
+1. Outline. The stop bar above the canvas shows Step 1. Check the traced
+   building outline. Accept outline moves on. Redraw box picks the box tool
+   (drag a box, the outline is traced inside it). Draw outline picks the
+   corner tool: click each corner, hold Shift to keep an edge horizontal or
+   vertical, and close the shape by clicking the first corner, pressing Enter
+   or clicking Finish. Retrace runs the automatic trace again.
+2. Walls. Accepting the outline runs the UNet R3 wall model on the stored
+   plan image inside the outline (about 40 s on a 3000 x 2286 px plan). The
+   model's walls get `source: "unet"`, drywall by default and concrete for the
+   cores it finds. Then fix them by hand:
+   - Erase: click a wall, or drag a box to erase every wall whose midpoint
+     is inside it. The Delete key erases the selected wall.
+   - Draw wall: click corner to corner to chain walls, or drag one wall.
+     Shift keeps the wall horizontal or vertical. Esc, a double click or a
+     right click ends a chain.
+   - Snap to line and Snap to corner are toggles. Corner snap uses wall ends
+     and outline corners. Line snap lands on the nearest wall or outline
+     edge. With Shift held, a snap only moves the free coordinate.
+   - The material list and the Half wall box with its height in metres set
+     the next walls drawn. The Inspector changes the material or height of
+     a selected wall (blank height means full height).
+   - Retrace AI walls replaces the model's walls and keeps the walls drawn
+     by hand.
+   Accept walls finishes the check and the bar offers Autoplace antennas,
+   which runs autoplace for the bands checked in the band list.
+
+`POST .../autoplace` returns 409 on a floor with checkpoints until the walls
+are accepted, unless the body has `force: true`. Floors made before this
+change have no checkpoints and are not gated. Changing the outline (PATCH
+perimeter, retrace, clear) resets both checkpoints.
+
+Endpoints:
+
+- `POST /projects/{pid}/floors/{fid}/checkpoint` with
+  `{"stage": "outline"|"walls", "accepted": true|false}`. Walls can be
+  accepted only after the outline. Taking back the outline also takes back
+  the walls.
+- `POST /projects/{pid}/floors/{fid}/walls/unet` with
+  `{"replace": "unet"|"all"|"none"}` (default `unet`). Returns the new walls,
+  all walls, run stats and the checkpoints. 503 when the model client or its
+  packages are missing, 422 when the trace fails.
+- `POST /projects/{pid}/floors/{fid}/walls/delete` with `{"ids": [...]}`.
+- `POST .../walls` and `PATCH .../walls/{id}` accept `height_m` (null or
+  blank for full height) and `source` (`unet` or `manual`).
+
+The model settings are the `wall_ai` block in `config/default.json`
+(`client_dir`, `model_file`, tile sizes and thresholds). The env var
+`ROMTOOL_CADWALL_DIR` overrides `client_dir`. The model needs extra packages:
+run the server with `uv run --with onnxruntime --with opencv-python-headless
+--with scikit-image ...`. Code: `romtool/unet_walls.py`. Tests:
+`tests/test_checkpoints.py` (the real model test is skipped when the packages
+are missing).
+
+Known limits: the PNG and JPEG upload accepts images larger than the 8 MP
+outline trace limit, so a large raster plan loads but its outline trace fails
+and needs Redraw box or Draw outline. PDF plans render under the limit.
+
 ## Autoplace extensions: remotes, taps, branch losses, routes, clutter map
 
 

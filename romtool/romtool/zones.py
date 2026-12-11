@@ -59,6 +59,17 @@ def _base_height(config):
     return float((config.get("autoplace") or {}).get("floor_height_m", 4.0))
 
 
+def wall_heights(config):
+    """(antenna base height m, radio height m) for the half-wall test. The
+    antenna height is the base plus the zone offset dv (same base the zone
+    offsets use). The radio height is config rx_height_m.value; None when the
+    config has no rx_height_m (only an error if the floor has half walls)."""
+    rx = config.get("rx_height_m")
+    if isinstance(rx, dict):
+        rx = rx.get("value")
+    return _base_height(config), (float(rx) if rx is not None else None)
+
+
 def _points(raw, errors):
     if not isinstance(raw, list) or len(raw) < 3:
         errors.append("zone polygon needs at least 3 points")

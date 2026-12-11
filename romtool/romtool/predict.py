@@ -24,7 +24,7 @@ from .raycache import WallRays, slow_rays as ray_slow_rays
 from .clutter_map import ClutterField, ClutterMapError
 from .lossmodel import LossModelError, resolve_loss_model
 from .physics import composite_dbm, itu_p1238_pl_db, scale_wall_loss_db
-from .zones import height_offset_fn
+from .zones import height_offset_fn, wall_heights
 
 
 class PredictError(Exception):
@@ -201,6 +201,7 @@ def predict_floor(model, config, floor_id, band_id, step_px=1, solve_result=None
     best_val = [None] * n_pts
     best_id = [""] * n_pts
     dv_at = height_offset_fn(floor, config)
+    h_base, h_rx = wall_heights(config)
 
     for ant in antennas:
         ax, ay = ant["x_px"], ant["y_px"]
@@ -217,7 +218,8 @@ def predict_floor(model, config, floor_id, band_id, step_px=1, solve_result=None
         dv2 = dv * dv
         counts_same = None
         if same and use_counts:
-            counts_same = list(same_floor_walls.counts(ax, ay, grid_xs, grid_ys).items())
+            counts_same = list(same_floor_walls.counts(
+                ax, ay, grid_xs, grid_ys, h_ant=h_base + dv, h_rx=h_rx).items())
         for ri in range(rows):
             y = ri * step
             dy = y - ay
@@ -244,6 +246,9 @@ def predict_floor(model, config, floor_id, band_id, step_px=1, solve_result=None
                     else:
                         for w in ray_wall_crossings(same_floor_walls.index,
                                                     (ax, ay), (x, y)):
+                            pl += mat_scaled[w[8]["material"]]
+                        for w in same_floor_walls.half_crossings(
+                                (ax, ay), (x, y), h_base + dv, h_rx):
                             pl += mat_scaled[w[8]["material"]]
                 else:
                     pl += floor_term

@@ -44,8 +44,8 @@
     <div class="ptitle">Floor</div>
     <div id="floorTabs" class="tabs"></div>
     <button id="btnAddFloor" class="mini">+ Floor</button>
-    <div class="ptitle">Floorplan image</div>
-    <input type="file" id="imgFile" accept="image/png,image/jpeg">
+    <div class="ptitle">Floorplan (PDF, PNG or JPEG)</div>
+    <input type="file" id="imgFile" accept="application/pdf,image/png,image/jpeg">
     <div class="row">
       <button id="btnCalib" class="mini">Calibrate scale</button>
       <label class="lbl">ppm <input id="inpPpm" size="5" title="pixels per meter"></label>
@@ -58,9 +58,13 @@
       <button class="tool" data-tool="poly">Critical area</button>
       <button class="tool" data-tool="box">Building box</button>
       <button class="tool" data-tool="zone">Zone</button>
+      <button class="tool" data-tool="outline">Draw outline</button>
+      <button class="tool" data-tool="erase">Erase walls</button>
     </div>
     <button id="btnFinishPoly" class="mini" hidden>Finish polygon</button>
     <label class="lbl">Wall material <select id="matSel"></select></label>
+    <label class="chk"><input type="checkbox" id="chkHalf"> Half wall, height (m)
+      <input id="inpHalfH" size="4" value="1.2" title="height of new half walls, meters"></label>
     <label class="lbl">Cable type <select id="cableSel"></select></label>
     <div class="ptitle">Place element</div>
     <div class="palette">
@@ -85,7 +89,7 @@
     <div class="ptitle">Heatmap legend</div>
     <div id="legend"></div>
   </aside>
-  <section id="stage"><canvas id="cv" width="980" height="660"></canvas></section>
+  <section id="stage"><div id="stopBar" hidden></div><canvas id="cv" width="980" height="660"></canvas></section>
   <aside id="side">
     <div class="ptitle">KPI (per band)</div>
     <div id="kpis" class="kpis">Run solve, then enable the heatmap overlay.</div>

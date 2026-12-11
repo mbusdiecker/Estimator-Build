@@ -503,7 +503,19 @@ class WallRays(object):
     """
 
     def __init__(self, walls):
-        self.walls = list(walls)
+        # half walls (height_m set) block only the rays that pass below their
+        # top; they are kept out of the full-wall counts, index and hash so a
+        # plan without half walls gives exactly the old results
+        allw = list(walls)
+        self.walls = [w for w in allw if w.get("height_m") is None]
+        self.half = [w for w in allw if w.get("height_m") is not None]
+        for w in self.half:
+            h = float(w["height_m"])
+            if not h > 0.0:
+                raise ValueError("wall height_m must be > 0 (got %r)" % w["height_m"])
+        self.half_index = build_wall_index(self.half)
+        self.half_hash = (wall_geometry_hash(self.half),
+                          tuple(float(w["height_m"]) for w in self.half))
         self.index = build_wall_index(self.walls)
         self.hash = wall_geometry_hash(self.walls)
         mats = []
@@ -517,20 +529,116 @@ class WallRays(object):
         self._w_ar = None
 
     def __bool__(self):
-        return bool(self.walls)
+        return bool(self.walls) or bool(self.half)
 
     def _wall_array(self):
         if self._w_ar is None:
             self._w_ar = _wall_array(self.walls)
         return self._w_ar
 
-    def counts(self, ax, ay, xs, ys, force_backend=None, use_cache=True):
+    def counts(self, ax, ay, xs, ys, force_backend=None, use_cache=True,
+               h_ant=None, h_rx=None):
         """Per-material crossing counts for the whole grid.
 
         Returns {material: uint16 ndarray} aligned with the xs/ys point
         order (a full grid -> same order as predict/autoplace use). Arrays
         are read-only; treat them as immutable.
+
+        h_ant / h_rx (m above the floor) are needed only when the floor has
+        half walls: a half wall counts for a point when the straight ray from
+        the antenna (h_ant) down to the point (h_rx) crosses it below its
+        height_m. Without half walls the result is the full-wall counts.
         """
+        full = self._full_counts(ax, ay, xs, ys, force_backend, use_cache)
+        if not self.half:
+            return full
+        half = self.half_counts(ax, ay, xs, ys, h_ant, h_rx, use_cache)
+        if not half:
+            return full
+        out = dict(full)
+        for m, arr in half.items():
+            if m in out:
+                arr = (out[m].astype(np.uint32) + arr).astype(np.uint16)
+            arr.flags.writeable = False
+            out[m] = arr
+        return out
+
+    def half_counts(self, ax, ay, xs, ys, h_ant, h_rx, use_cache=True):
+        """Per-material counts of half walls that block the ray from the
+        antenna at (ax, ay, h_ant) to each point at h_rx. A wall blocks when
+        the ray height where it crosses the wall line is below height_m. The
+        crossing test is seg_cross (open segments), the same as full walls."""
+        if not self.half:
+            return {}
+        if h_ant is None or h_rx is None:
+            raise ValueError("floor has half walls (height_m): antenna and "
+                             "radio heights are required")
+        arr_x, arr_y, ghash = _grid_arrays(xs, ys)
+        ax = float(ax)
+        ay = float(ay)
+        h_ant = float(h_ant)
+        h_rx = float(h_rx)
+        key = ("half", self.half_hash, ghash, ax, ay, h_ant, h_rx)
+        if use_cache:
+            with _LOCK:
+                hit = _CACHE.get(key)
+                if hit is not None:
+                    _STATS["hits"] += 1
+                    _CACHE.move_to_end(key)
+                    return hit[1]
+                _STATS["misses"] += 1
+        rx = arr_x - ax
+        ry = arr_y - ay
+        val = {}
+        with np.errstate(divide="ignore", invalid="ignore"):
+            for w in self.half:
+                x1, y1 = float(w["x1"]), float(w["y1"])
+                sx, sy = float(w["x2"]) - x1, float(w["y2"]) - y1
+                qx, qy = x1 - ax, y1 - ay
+                denom = rx * sy - ry * sx
+                t = (qx * sy - qy * sx) / denom
+                u = (qx * ry - qy * rx) / denom
+                hit = (denom != 0) & (t > 0.0) & (t < 1.0) & (u > 0.0) & (u < 1.0)
+                z = h_ant + (h_rx - h_ant) * t
+                hit &= z < float(w["height_m"])
+                m = w.get("material")
+                row = hit.astype(np.uint16)
+                val[m] = row if m not in val else (val[m] + row)
+        for row in val.values():
+            row.flags.writeable = False
+        if use_cache:
+            with _LOCK:
+                nbytes = arr_x.shape[0] * 2 * max(len(val), 1) + 256
+                cap = _resolve_limit()
+                _STATS["stores"] += 1
+                if cap > 0 and nbytes <= cap:
+                    _CACHE[key] = (nbytes, val)
+                    _STATS["bytes"] += nbytes
+                    _prune_locked()
+                else:
+                    _STATS["oversize_skips"] += 1
+        return val
+
+    def half_crossings(self, p1, p2, h_ant, h_rx):
+        """Slow-path twin of half_counts for one ray: the half-wall index
+        entries that block p1 (antenna, h_ant) -> p2 (point, h_rx)."""
+        if not self.half:
+            return []
+        if h_ant is None or h_rx is None:
+            raise ValueError("floor has half walls (height_m): antenna and "
+                             "radio heights are required")
+        out = []
+        ax, ay = float(p1[0]), float(p1[1])
+        rx, ry = float(p2[0]) - ax, float(p2[1]) - ay
+        for w in ray_wall_crossings(self.half_index, p1, p2):
+            sx, sy = w[2] - w[0], w[3] - w[1]
+            qx, qy = w[0] - ax, w[1] - ay
+            t = (qx * sy - qy * sx) / (rx * sy - ry * sx)
+            if h_ant + (h_rx - h_ant) * t < float(w[8]["height_m"]):
+                out.append(w)
+        return out
+
+    def _full_counts(self, ax, ay, xs, ys, force_backend=None, use_cache=True):
         if not self.walls:
             return {}
         arr_x, arr_y, ghash = _grid_arrays(xs, ys)

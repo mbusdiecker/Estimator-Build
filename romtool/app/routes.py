@@ -78,6 +78,7 @@ from romtool.governance import (GovernanceError, StateRuleError,
                                 next_states, quote_warnings, quote_view,
                                 validate_quote_payload)
 from romtool.predict import PredictError, predict_floor
+from romtool import unet_walls
 from romtool.rflink import RfLinkError, draft_for_project
 from romtool.sanity import run_sanity
 from romtool.zones import ZoneError, normalize_zone, resolve_zone, resolve_zones
@@ -1729,6 +1730,19 @@ def _store_floor_image(floor, data, mime, w, h):
     floor["h_px"] = int(h)
 
 
+def _wall_height(value):
+    """Half-wall height in meters, or None for a full-height wall."""
+    if value is None or value == "":
+        return None
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        v = float("nan")
+    _require(v == v and 0 < v < 100, "height_m must be a number of meters above 0 "
+             "(or null for a full-height wall)")
+    return v
+
+
 def _floor_public(floor):
     img = floor.get("image")
     out = {k: v for k, v in floor.items() if k != "image"}
@@ -2073,6 +2087,7 @@ def import_floor_plan(
     except ClutterMapError as exc:
         raise _clutter_error(exc)
     _store_floor_image(floor, stored, "image/png", iw, ih)
+    floor["checkpoints"] = {"outline": False, "walls": False}
 
     opts = {k: v for k, v in (("dark_threshold", dark_threshold), ("gap_m", gap_m),
                               ("keep_regions", keep_regions)) if v is not None}
@@ -2123,6 +2138,7 @@ def retrace_floor_perimeter(pid: int, fid: str, payload: dict = Body(default_fac
     except PerimeterError as exc:
         raise _perim_error(exc)
     _apply_trace(floor, res, area)
+    _reset_checkpoints(floor)
     if "roi" in payload:
         if roi_poly:
             floor["roi"] = roi_poly
@@ -2148,6 +2164,7 @@ def edit_floor_perimeter(pid: int, fid: str, payload: dict = Body(...)):
     if payload.get("clear"):
         floor.pop("outline", None)
         floor.pop("perimeter", None)
+        _reset_checkpoints(floor)
     elif "points" in payload or "nudges" in payload:
         try:
             ol = edit_outline(floor.get("outline"), ppm=_known_ppm(floor),
@@ -2158,6 +2175,7 @@ def edit_floor_perimeter(pid: int, fid: str, payload: dict = Body(...)):
         meta = dict(floor.get("perimeter") or {})
         meta["method"] = "manual"
         floor["perimeter"] = meta
+        _reset_checkpoints(floor)
     if area is not None:
         if not floor.get("outline"):
             raise HTTPException(status_code=422, detail={"errors": ["no outline to scale from"]})
@@ -2187,6 +2205,11 @@ def add_walls(pid: int, fid: str, payload: dict = Body(...)):
             "x2": _num(wl.get("x2", 0)), "y2": _num(wl.get("y2", 0)),
             "material": mat,
         }
+        hm = _wall_height(wl.get("height_m"))
+        if hm is not None:
+            wall["height_m"] = hm
+        if wl.get("source") in ("unet", "manual"):
+            wall["source"] = wl["source"]
         floor["walls"].append(wall)
         created.append(wall)
     _save(pid, proj["name"], model)
@@ -2208,6 +2231,12 @@ def patch_wall(pid: int, wid: str, payload: dict = Body(...)):
                 for key in ("x1", "y1", "x2", "y2"):
                     if key in payload:
                         wl[key] = _num(payload[key])
+                if "height_m" in payload:
+                    hm = _wall_height(payload["height_m"])
+                    if hm is None:
+                        wl.pop("height_m", None)
+                    else:
+                        wl["height_m"] = hm
                 _save(pid, proj["name"], model)
                 return {"wall": wl}
     raise HTTPException(status_code=404, detail="wall %s not found" % wid)
@@ -2224,6 +2253,96 @@ def delete_wall(pid: int, wid: str):
             _save(pid, proj["name"], model)
             return {"deleted": wid}
     raise HTTPException(status_code=404, detail="wall %s not found" % wid)
+
+
+@router.post("/projects/{pid}/floors/{fid}/walls/delete")
+def delete_walls_batch(pid: int, fid: str, payload: dict = Body(...)):
+    """Delete several walls at once (the wall checkpoint's erase box).
+    Body: {"ids": [...]}. Unknown ids are ignored."""
+    proj = _load_or_404(pid)
+    model = proj["model"]
+    floor = _find_floor(model, fid)
+    ids = set(payload.get("ids") or [])
+    before = len(floor.get("walls", []))
+    floor["walls"] = [wl for wl in floor.get("walls", []) if wl.get("id") not in ids]
+    _save(pid, proj["name"], model)
+    return {"deleted": before - len(floor["walls"])}
+
+
+@router.post("/projects/{pid}/floors/{fid}/walls/unet")
+def unet_walls_route(pid: int, fid: str, payload: dict = Body(default_factory=dict)):
+    """Trace interior walls on the stored plan with the cadwall UNet R3 model.
+    The accepted outline (or the client's autocrop when the floor has none) limits
+    the search. Body: {"replace": "unet" | "all" | "none"} chooses which existing
+    walls go first (default "unet": earlier model walls only, hand-drawn walls stay).
+    Resets the wall checkpoint: a person checks the result before autoplace."""
+    proj = _load_or_404(pid)
+    model = proj["model"]
+    floor = _find_floor(model, fid)
+    cfg = _proj_config(model)
+    payload = payload or {}
+    replace = payload.get("replace", "unet")
+    _require(replace in ("unet", "all", "none"), "replace must be unet, all or none")
+    iw, ih, gray = _floor_image_gray(floor)
+    wa = unet_walls.settings(cfg)
+    mats = cfg["wall_materials"]
+    wmat, cmat = wa.get("wall_material", "drywall"), wa.get("concrete_material", "concrete")
+    _require(wmat in mats and cmat in mats, "wall_ai materials must be wall_materials keys")
+    try:
+        res = unet_walls.trace_walls(gray, iw, ih, floor.get("outline"), cfg)
+    except unet_walls.WallAIUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    except unet_walls.WallAIError as exc:
+        raise HTTPException(status_code=422, detail={"errors": [str(exc)]})
+    if replace == "all":
+        floor["walls"] = []
+    elif replace == "unet":
+        floor["walls"] = [wl for wl in floor.get("walls", []) if wl.get("source") != "unet"]
+    created = []
+    for wl in res["walls"]:
+        wall = {"id": _new_id("w"), "x1": wl["x1"], "y1": wl["y1"], "x2": wl["x2"],
+                "y2": wl["y2"], "material": cmat if wl["concrete"] else wmat,
+                "source": "unet"}
+        floor["walls"].append(wall)
+        created.append(wall)
+    cp = floor.setdefault("checkpoints", {})
+    cp["walls"] = False
+    _save(pid, proj["name"], model)
+    return {"walls": created, "all_walls": floor["walls"], "stats": res["stats"],
+            "checkpoints": cp}
+
+
+CHECKPOINT_STAGES = ("outline", "walls")
+
+
+@router.post("/projects/{pid}/floors/{fid}/checkpoint")
+def set_checkpoint(pid: int, fid: str, payload: dict = Body(...)):
+    """Record a person's check of the floor model. Body: {"stage": "outline" |
+    "walls", "accepted": true | false}. Walls can only be accepted after the
+    outline. Taking back the outline also takes back the walls."""
+    proj = _load_or_404(pid)
+    model = proj["model"]
+    floor = _find_floor(model, fid)
+    stage = payload.get("stage")
+    _require(stage in CHECKPOINT_STAGES, "stage must be outline or walls")
+    ok = bool(payload.get("accepted", True))
+    cp = floor.setdefault("checkpoints", {})
+    if stage == "outline":
+        _require(not ok or floor.get("outline"), "the floor has no outline to accept")
+        cp["outline"] = ok
+        if not ok:
+            cp["walls"] = False
+    else:
+        _require(not ok or cp.get("outline"), "accept the outline before the walls")
+        cp["walls"] = ok
+    _save(pid, proj["name"], model)
+    return {"checkpoints": cp}
+
+
+def _reset_checkpoints(floor):
+    """The outline changed: both checks must be done again."""
+    if "checkpoints" in floor:
+        floor["checkpoints"] = {"outline": False, "walls": False}
 
 
 @router.get("/projects/{pid}/floors/{fid}/walls")
@@ -2559,7 +2678,11 @@ def autoplace(pid: int, fid: str, payload: dict = Body(default_factory=dict)):
     payload = payload or {}
     dry = bool(payload.get("dry_run", False))
     model = json.loads(json.dumps(proj["model"])) if dry else proj["model"]
-    _find_floor(model, fid)  # 404 if missing
+    fl = _find_floor(model, fid)  # 404 if missing
+    cp = fl.get("checkpoints")
+    if cp is not None and not cp.get("walls") and not payload.get("force"):
+        raise HTTPException(status_code=409, detail={"errors": [
+            "check the floor first: accept the outline and the walls (or send force: true)"]})
     cfg = _proj_config(model)
     try:
         result = autoplace_floor(model, cfg, fid, payload)

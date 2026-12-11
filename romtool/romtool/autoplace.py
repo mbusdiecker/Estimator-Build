@@ -45,7 +45,7 @@ from .cascade import (remote_max_out_dbm, remote_operators_sharing,
 from .clutter_map import ClutterField, ClutterMapError
 from .lossmodel import (LossModelError, floor_clutter_map, resolve_loss_model,
                         system_types)
-from .zones import height_offset_fn, height_offset_range, resolve_zones, zone_at
+from .zones import height_offset_fn, height_offset_range, resolve_zones, wall_heights, zone_at
 from .physics import scale_wall_loss_db, uplink_max_path_loss_db
 from .geometry import ray_wall_crossings
 from . import raycache
@@ -202,6 +202,7 @@ class _Band:
         except KeyError:
             raise AutoplaceError("unknown band '%s'" % band_id)
         self.id = band_id
+        self.h_base, self.h_rx = wall_heights(config)
         self.label = band.get("label", band_id)
         self.f = float(band["freq_mhz"])
         self.const20 = 20.0 * math.log10(self.f)
@@ -308,8 +309,9 @@ def _contrib(grid, b, ax, ay, eirp, extra_db, walls, dv=None):
         # loops; the loss per point is sum(count[m] * loss_db[m]) of the wall
         # materials, the same additions the old loop made in wall order
         counts = None
+        h_ant = b.h_base + dv
         if hasattr(walls, "counts") and not raycache.slow_rays():
-            counts = walls.counts(ax, ay, xs, ys)
+            counts = walls.counts(ax, ay, xs, ys, h_ant=h_ant, h_rx=b.h_rx)
             counts = list(counts.items()) if counts else None
         if counts is not None:
             for k2, (x, y, p, d) in enumerate(zip(xs, ys, pw, dist)):
@@ -328,6 +330,9 @@ def _contrib(grid, b, ax, ay, eirp, extra_db, walls, dv=None):
                 loss = 0.0
                 for w in ray_wall_crossings(idx, (ax, ay), (x, y)):
                     loss += mats[w[8]["material"]]
+                if hasattr(walls, "half_crossings"):
+                    for w in walls.half_crossings((ax, ay), (x, y), h_ant, b.h_rx):
+                        loss += mats[w[8]["material"]]
                 v = k * p * 10.0 ** (-loss / 10.0)
                 if cl:
                     v *= 10.0 ** (cl * d)
@@ -1538,8 +1543,10 @@ class _Planner:
         total = 0.0
         ent = None
         counts = None
+        b0 = next(iter(self.bands.values()))
+        h_ant = b0.h_base + (b0.dv_at(ax, ay) if b0.dv_at is not None else 0.0)
         if self.walls and hasattr(self.walls, "counts") and not raycache.slow_rays():
-            counts = self.walls.counts(ax, ay, xs, ys)
+            counts = self.walls.counts(ax, ay, xs, ys, h_ant=h_ant, h_rx=b0.h_rx)
             counts = list(counts.items())
         for r, _ in unmet:
             b = self.bands[r.band]
@@ -1588,6 +1595,10 @@ class _Planner:
                                 if hasattr(self.walls, "index") else self.walls,
                                 (ax, ay), (xs[i], ys[i])):
                             loss += b.mats[w[8]["material"]]
+                        if hasattr(self.walls, "half_crossings"):
+                            for w in self.walls.half_crossings(
+                                    (ax, ay), (xs[i], ys[i]), h_ant, b0.h_rx):
+                                loss += b.mats[w[8]["material"]]
                         v *= 10.0 ** (-loss / 10.0)
                 if arr[i] + v >= thr:
                     cnt += 1

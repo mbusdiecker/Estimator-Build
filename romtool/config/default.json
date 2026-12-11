@@ -145,6 +145,22 @@
     "pdf_dpi_min": 72,
     "pdf_dpi_max": 300
   },
+  "wall_ai": {
+    "grade": "E",
+    "ref": "cadwall UNet R3 (2026-12-10, client README): segments interior walls from a plan image. Walls run through doorways and cubicle partitions are skipped, so a person checks the walls before antenna placement. client_dir and model_file point at the local client; ROMTOOL_CADWALL_DIR overrides client_dir. The model was trained on pages 4800 to 10300 px on the long side, so a stored plan with a long side below min_long_px is upscaled to target_long_px first. tile_fracs, hi, lo and min_ink are the client defaults (drawwalls.py). mask_margin_frac widens the accepted outline by that share of the long side so exterior walls on the outline edge are kept. wall_material and concrete_material are the materials given to plain walls and to walls around stairs, elevators and shafts; both are guesses that the wall checkpoint lets a person change.",
+    "client_dir": "C:/Users/MattBusdiecker/Documents/AI Automations/cadwall-model/cadwall-unet-r3-20261210/client",
+    "model_file": "cadwall-unet-r3.onnx",
+    "target_long_px": 7000,
+    "min_long_px": 4800,
+    "tile_fracs": [0.12, 0.18, 0.24],
+    "hi": 0.4,
+    "lo": 0.2,
+    "min_ink": 0.5,
+    "mask_margin_frac": 0.005,
+    "concrete_cores": true,
+    "wall_material": "drywall",
+    "concrete_material": "concrete"
+  },
   "plan_walls": {
     "grade": "D",
     "ref": "provisional, from the 2026-11-18 QA of 16 job plans; tune on more plans. Sheet cleanup before the perimeter trace (plan_walls.isolate_building): frame_edge_tol_frac 0.015 is how close a cluster's box must sit to the raw line-work bounding box to count as hugging an edge; frame_min_sides 3 sides must hug; frame_hollow_band_frac 0.35 of the cluster box from each edge is the interior tested for hollowness and frame_hollow_frac 0.15 is the share of its ink allowed there (a frame ring is hollow, a building has interior walls); a frame candidate also needs other line work strictly inside it, so an outline-only building is never dropped. Title block: tb_slabs 40 density slabs across the sheet, tb_blank_frac 0.10 of the mean slab ink (tb_blank_lines 12 thin crossings allowed) marks a near-empty slab, tb_gap_frac 0.02 of the drawing is the separation band before the rest, tb_min_share 0.03 / tb_max_share 0.75 bound the strip's share of the line length, tb_axis_share 0.80 of it must be axis-aligned (tb_ang_tol_deg 5), tb_span_frac 0.50 of the edge must be spanned, and at least tb_dense_frac 0.20 of the strip's density slabs must be dense (a title block is patchy: long parallel verticals with sparse divider rows between); tb_max_depth_frac 0.45 caps the strip depth; tb_contact_frac 0.005 of the drawing is the touch distance that cancels a strip whose segments attach to kept line work (a building's exterior wall always touches its interior work). Cluster: cluster_gap_frac 0.02 of the drawing dilate to close gaps, bridge_frac 0.005 bridges raster jitter when labeling clusters, sat_min_share 0.15 / sat_gap_frac 0.05 / sat_min_dim_frac 0.15 keep detached wings and drop legend boxes, north arrows and scale bars. Flags: flag_keep_share 0.50 (kept line length), flag_frame_sides 3 sides at flag_touch_tol_frac 0.01 (outline still frame-like), flag_outline_bbox_frac 0.90 of the cleaned bounding box at under flag_density_half 0.35 of the busiest quarter's density of the cleaned line work (mostly empty outline). hug_tol_frac 0.02 / hug_min_sides 2 / hug_max_area_frac 0.35 flags cleaned line work that hugs the sheet box while covering only a small part of it (title-block-only sheets).",
@@ -205,6 +221,7 @@
   },
   "floor_loss_db_per_floor": 15.4,
   "wall_loss_ref_mhz": 2000.0,
+  "rx_height_m": { "value": 1.5, "grade": "E", "ref": "estimate: handheld radio or phone at chest to head height, used only for half walls (walls with height_m). 3GPP TR 38.901 uses 1.5 m UE height for UMi and 1.0 m for InH; confirm per project" },
   "physics_loss": {
     "n": 20.0, "n_grade": "P", "n_ref": "free-space distance exponent (Friis): 20*log10(f)+20*log10(d)-28 is free-space path loss in dB at 1 m reference; walls are added explicitly instead of being folded into N",
     "wall_material": "drywall", "wall_grade": "G",

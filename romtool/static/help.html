@@ -58,7 +58,8 @@ footer a { color:var(--accent); }
 <h2 id="s2">2. Add floors and upload the floorplan image</h2>
 <ol>
   <li><b>+ Floor</b> prompts for a name and a level number (0 = ground).</li>
-  <li>Pick a PNG or JPEG under <b>Floorplan image</b>. The image is stored with the floor and the pixel size becomes the prediction grid (<code>w_px</code> x <code>h_px</code>).</li>
+  <li>Pick a PDF, PNG or JPEG under <b>Floorplan</b>. The plan is stored with the floor as an image and its pixel size becomes the prediction grid (<code>w_px</code> x <code>h_px</code>). The building outline is traced right away.</li>
+  <li>The bar above the canvas then walks you through two checks. <b>Step 1</b>: check the cyan outline. Click <b>Accept outline</b>, or fix it with <b>Redraw box</b> (drag a box around the building) or <b>Draw outline</b> (click the corners, Shift keeps an edge straight, Enter or a click on the first corner closes it). <b>Step 2</b> starts the UNet R3 wall model, which takes about 30 to 90 seconds. Fix its walls (see section 4), then click <b>Accept walls</b>. <b>Autoplace antennas</b> is offered only after both checks.</li>
   <li>Cable runs are graph edges between elements; placing them "on" a floor is bookkeeping only &mdash; the chain can span floors (see the <a href="/help#s6">example project</a>: riser from SP1 to SP3 feeds floor 2).</li>
 </ol>
 
@@ -73,7 +74,10 @@ footer a { color:var(--accent); }
 <h2 id="s4">4. Draw walls</h2>
 <ol>
   <li>Pick a wall material from the <b>Wall material</b> list. Each material carries a tabulated penetration loss in dB at 2 GHz (concrete 15, CMU 10, drywall 4, glass 5, low-E glass 8, wood 4, metal 30 &mdash; all editable in config) and its drawing color.</li>
-  <li>Select the <b>Wall</b> tool and drag on the canvas to draw the wall segment.</li>
+  <li>Select the <b>Wall</b> tool. Click corner to corner to draw a chain of walls, or drag to draw one wall. Hold <b>Shift</b> to keep the wall horizontal or vertical. Esc, a double click or a right click ends a chain.</li>
+  <li><b>Snap to line</b> and <b>Snap to corner</b> in the check bar pull the cursor onto nearby walls and outline edges or onto their ends. A cyan square marks a corner snap and a cyan circle a line snap.</li>
+  <li>For a half wall (a counter, a low partition), tick <b>Half wall</b> and enter its height in meters before drawing. Half walls draw dashed. A ray from a ceiling antenna is blocked only where it passes the wall below its top.</li>
+  <li><b>Erase walls</b>: click a wall, or drag a box to erase every wall whose middle is inside it. The Delete key erases the selected wall. Select a wall to change its material or height in the Inspector.</li>
 </ol>
 <p>Draw the walls that actually block signal paths on this floor: perimeter, shafts, stair cores, glass, metal doors. Wall losses are applied per crossing of the straight line from each antenna to each grid point (same floor only &mdash; antennas on other levels use the floor-loss term instead). See <a href="/how-it-works#walls">How it works &rarr; Wall crossings</a>.</p>
 
