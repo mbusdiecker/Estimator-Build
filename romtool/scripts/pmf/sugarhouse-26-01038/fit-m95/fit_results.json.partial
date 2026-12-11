@@ -1,0 +1,144 @@
+{
+ "grid": {
+  "lo": 0.0,
+  "hi": 10.0,
+  "res": 0.05
+ },
+ "results": [
+  {
+   "oem": "q4000c",
+   "target_fpu": 1,
+   "target_units": 45,
+   "windows": [
+    [
+     0.0,
+     0.9
+    ]
+   ],
+   "matches": 19,
+   "fpu_at_0": 1,
+   "design_at_0": 4,
+   "fpu_at_max": 0,
+   "design_at_max": null,
+   "H0_by_N": {
+    "1": false,
+    "2": false,
+    "3": false,
+    "4": 0.94,
+    "5": 0.47,
+    "6": 2.34,
+    "7": 2.81,
+    "8": 2.58
+   },
+   "closest": null
+  },
+  {
+   "oem": "signalmax",
+   "target_fpu": 4,
+   "target_units": 12,
+   "windows": [
+    [
+     0.0,
+     0.95
+    ]
+   ],
+   "matches": 20,
+   "fpu_at_0": 4,
+   "design_at_0": 4,
+   "fpu_at_max": 0,
+   "design_at_max": null,
+   "H0_by_N": {
+    "1": false,
+    "2": false,
+    "3": 0.23,
+    "4": 2.11,
+    "5": 1.41,
+    "6": 3.52,
+    "7": 3.75,
+    "8": 3.75
+   },
+   "closest": null
+  },
+  {
+   "oem": "surecall_5xmax",
+   "target_fpu": 1,
+   "target_units": 45,
+   "windows": [
+    [
+     0.0,
+     0.9
+    ]
+   ],
+   "matches": 19,
+   "fpu_at_0": 1,
+   "design_at_0": 4,
+   "fpu_at_max": 0,
+   "design_at_max": null,
+   "H0_by_N": {
+    "1": false,
+    "2": false,
+    "3": false,
+    "4": 0.94,
+    "5": 0.47,
+    "6": 2.34,
+    "7": 2.81,
+    "8": 2.58
+   },
+   "closest": null
+  },
+  {
+   "oem": "adxv_mpr",
+   "target_fpu": 6,
+   "target_units": 8,
+   "windows": [
+    [
+     2.95,
+     4.2
+    ]
+   ],
+   "matches": 26,
+   "fpu_at_0": 11,
+   "design_at_0": 4,
+   "fpu_at_max": 2,
+   "design_at_max": 4,
+   "H0_by_N": {
+    "1": 0.7,
+    "2": 16.64,
+    "3": 26.02,
+    "4": 27.19,
+    "5": 26.25,
+    "6": 27.42,
+    "7": 27.66,
+    "8": 27.89
+   },
+   "closest": null
+  },
+  {
+   "oem": "adxv_lpr",
+   "target_fpu": 2,
+   "target_units": 23,
+   "windows": [
+    [
+     0.0,
+     1.3
+    ]
+   ],
+   "matches": 27,
+   "fpu_at_0": 2,
+   "design_at_0": 4,
+   "fpu_at_max": 0,
+   "design_at_max": null,
+   "H0_by_N": {
+    "1": false,
+    "2": 8.44,
+    "3": 18.05,
+    "4": 19.22,
+    "5": 18.28,
+    "6": 19.45,
+    "7": 19.45,
+    "8": 19.92
+   },
+   "closest": null
+  }
+ ]
+}

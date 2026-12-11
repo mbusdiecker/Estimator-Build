@@ -1,0 +1,18 @@
+{
+ "ok": true,
+ "rc": 0,
+ "duration_s": 102.7,
+ "stopped_over_45min": false,
+ "peak_working_set_bytes": 167288832,
+ "peak_working_set_mb": 159.5,
+ "orphan_pmf_pids_after_exit": [],
+ "design": [
+  null,
+  null
+ ],
+ "n_rows": 1,
+ "overlap_build_n_antennas": 1,
+ "overlap_build_stop_rule": "no_free_point",
+ "out": "C:\\Users\\MattBusdiecker\\Documents\\AI Automations\\Estimator-Build-physics-ul\\romtool\\scripts\\pmf\\aoc2-26-01063\\runs\\pmf_signalmax_f2_overlap.json",
+ "log": "C:\\Users\\MattBusdiecker\\Documents\\AI Automations\\Estimator-Build-physics-ul\\romtool\\scripts\\pmf\\aoc2-26-01063\\runs\\pmf_signalmax_f2_overlap.log"
+}

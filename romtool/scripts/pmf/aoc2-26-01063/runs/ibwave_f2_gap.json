@@ -1,0 +1,191 @@
+{
+ "brief": "18 Part DC",
+ "dc1_shift_db": -0.7,
+ "dc1_sse": 91.4978,
+ "dc1_share_table": {
+  "-60": {
+   "engine_unshifted_pct": 0.13,
+   "engine_after_shift_pct": 0.11
+  },
+  "-65": {
+   "engine_unshifted_pct": 0.42,
+   "engine_after_shift_pct": 0.35
+  },
+  "-70": {
+   "engine_unshifted_pct": 1.28,
+   "engine_after_shift_pct": 1.11
+  },
+  "-75": {
+   "engine_unshifted_pct": 4.19,
+   "engine_after_shift_pct": 3.55
+  },
+  "-80": {
+   "engine_unshifted_pct": 14.69,
+   "engine_after_shift_pct": 12.32
+  },
+  "-85": {
+   "engine_unshifted_pct": 57.63,
+   "engine_after_shift_pct": 51.18
+  },
+  "-90": {
+   "engine_unshifted_pct": 83.89,
+   "engine_after_shift_pct": 81.26
+  },
+  "-95": {
+   "engine_unshifted_pct": 94.65,
+   "engine_after_shift_pct": 93.71
+  },
+  "-100": {
+   "engine_unshifted_pct": 98.42,
+   "engine_after_shift_pct": 98.08
+  },
+  "-103": {
+   "engine_unshifted_pct": 99.42,
+   "engine_after_shift_pct": 99.25
+  },
+  "-110": {
+   "engine_unshifted_pct": 100.0,
+   "engine_after_shift_pct": 99.98
+  }
+ },
+ "dc1_legend_column": {
+  "-70": 1.2,
+  "-75": 5.6,
+  "-80": 17.1,
+  "-85": 51.9,
+  "-90": 77.3,
+  "-95": 87.9,
+  "-100": 95.0,
+  "-103": 97.0
+ },
+ "dc2_residual_after_shift_dB": {
+  "by_distance": {
+   "within 5 m of an antenna": {
+    "n": 1483,
+    "mean": 0.77,
+    "median": 0.5,
+    "p90": 4.8
+   },
+   "5 to 15 m": {
+    "n": 17971,
+    "mean": -0.8,
+    "median": -1.2,
+    "p90": 4.64
+   },
+   "beyond 15 m": {
+    "n": 3331,
+    "mean": -1.3,
+    "median": -1.56,
+    "p90": 6.23
+   }
+  },
+  "by_region": {
+   "open office (clutter o)": {
+    "n": 8908,
+    "mean": -1.57,
+    "median": -1.94,
+    "p90": 2.24
+   },
+   "closed rooms (clutter d)": {
+    "n": 849,
+    "mean": -2.09,
+    "median": -0.76,
+    "p90": 5.44
+   },
+   "light office (clutter l)": {
+    "n": 12403,
+    "mean": -0.25,
+    "median": -0.46,
+    "p90": 6.3
+   },
+   "core (clutter c)": {
+    "n": 171,
+    "mean": 0.28,
+    "median": 0.6,
+    "p90": 7.9
+   },
+   "next to the core (within 9 m)": {
+    "n": 4162,
+    "mean": -0.59,
+    "median": -1.22,
+    "p90": 5.8
+   }
+  }
+ },
+ "dc3": {
+  "eirp_dbm": 9.979,
+  "coverage_at_-103_unshifted_pct": 44.81,
+  "coverage_at_-103_with_shift_pct": 44.13,
+  "brief16_baseline_pct": 73.1,
+  "driver_stored_unshifted_pct": 44.81,
+  "basis": "same call as the driver (config.json with brief 11 wall model, margin subtracted, in-outline step-4 points), re-run for the shifted curve"
+ },
+ "dc4_evidence": {
+  "aoc_ibw_walls": "AOC.ibw carries no machine-readable wall list; the Part DA.3 comparison runs against the traced walls from the same Roten drawing, and the shape check against the iBwave polygon is the registration",
+  "drywall_loss_db_at_band": 4.94,
+  "traced_walls_count": 228,
+  "mean_residual_by_region": {
+   "open office (clutter o)": {
+    "n": 8908,
+    "mean": -1.57,
+    "median": -1.94,
+    "p90": 2.24
+   },
+   "closed rooms (clutter d)": {
+    "n": 849,
+    "mean": -2.09,
+    "median": -0.76,
+    "p90": 5.44
+   },
+   "light office (clutter l)": {
+    "n": 12403,
+    "mean": -0.25,
+    "median": -0.46,
+    "p90": 6.3
+   },
+   "core (clutter c)": {
+    "n": 171,
+    "mean": 0.28,
+    "median": 0.6,
+    "p90": 7.9
+   },
+   "next to the core (within 9 m)": {
+    "n": 4162,
+    "mean": -0.59,
+    "median": -1.22,
+    "p90": 5.8
+   }
+  },
+  "mean_residual_by_distance": {
+   "within 5 m of an antenna": {
+    "n": 1483,
+    "mean": 0.77,
+    "median": 0.5,
+    "p90": 4.8
+   },
+   "5 to 15 m": {
+    "n": 17971,
+    "mean": -0.8,
+    "median": -1.2,
+    "p90": 4.64
+   },
+   "beyond 15 m": {
+    "n": 3331,
+    "mean": -1.3,
+    "median": -1.56,
+    "p90": 6.23
+   }
+  },
+  "shift_db": -0.7
+ },
+ "engine_average": {
+  "dbm_mean": -84.88,
+  "mw_mean_dbm": -71.87,
+  "note": "over the in-outline grid points, margin subtracted like the compare convention (RSRP = composite + offset - margin)"
+ },
+ "provenance": {
+  "engine_map": "runs/ibwave_f2_engine_map.json",
+  "digitized_map": "runs/ibwave_f2_ibwave_bins.json",
+  "ibw_note": "AOC.ibw design data is .NET serialized and not machine-readable; positions digitized from Matt's screenshot, per-antenna input from the SureCall OEM port power minus an ideal 4-way split, no coax"
+ }
+}

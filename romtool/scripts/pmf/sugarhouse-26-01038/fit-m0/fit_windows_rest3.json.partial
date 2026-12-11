@@ -1,0 +1,108 @@
+{
+ "grid": {
+  "lo": 0.0,
+  "hi": 0.0,
+  "res": 0.05
+ },
+ "results": [
+  {
+   "oem": "comba_mruc",
+   "target_fpu": 8,
+   "target_units": 6,
+   "windows": [],
+   "matches": 0,
+   "fpu_at_0": 0,
+   "design_at_0": 7,
+   "fpu_at_max": 0,
+   "design_at_max": 7,
+   "H0_by_N": {
+    "1": false,
+    "2": false,
+    "3": false,
+    "4": false,
+    "5": false,
+    "6": 0.94,
+    "7": 1.64,
+    "8": 1.17
+   },
+   "closest": [
+    8,
+    0.0,
+    0,
+    7
+   ],
+   "confirm_arith": {
+    "margin": 5.65,
+    "design_N": null,
+    "fpu": 0,
+    "k_port": 0
+   }
+  },
+  {
+   "oem": "jma_t19awe",
+   "target_fpu": 12,
+   "target_units": 4,
+   "windows": [],
+   "matches": 0,
+   "fpu_at_0": 22,
+   "design_at_0": 4,
+   "fpu_at_max": 22,
+   "design_at_max": 4,
+   "H0_by_N": {
+    "1": false,
+    "2": false,
+    "3": 19.45,
+    "4": 20.62,
+    "5": 20.16,
+    "6": 22.03,
+    "7": 22.73,
+    "8": 22.27
+   },
+   "closest": [
+    10,
+    0.0,
+    22,
+    4
+   ],
+   "confirm_arith": {
+    "margin": 5.65,
+    "design_N": 4,
+    "fpu": 12,
+    "k_port": 12
+   }
+  },
+  {
+   "oem": "sdrc_only",
+   "target_fpu": 3,
+   "target_units": 15,
+   "windows": [],
+   "matches": 0,
+   "fpu_at_0": 0,
+   "design_at_0": 7,
+   "fpu_at_max": 0,
+   "design_at_max": 7,
+   "H0_by_N": {
+    "1": false,
+    "2": false,
+    "3": false,
+    "4": false,
+    "5": false,
+    "6": false,
+    "7": 0.47,
+    "8": 0.0
+   },
+   "closest": [
+    3,
+    0.0,
+    0,
+    7
+   ],
+   "confirm_arith": {
+    "margin": 5.65,
+    "design_N": null,
+    "fpu": 0,
+    "k_port": 0
+   }
+  }
+ ]
+}

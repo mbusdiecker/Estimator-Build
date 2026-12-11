@@ -2,7 +2,7 @@
 
 pmf's loss_db(k) models the between-floors slice as a k-way star split plus riser
 coax. Real multi-floor coax distribution is a trunked tap chain: the remote sits
-mid-stack, 7/8 in riser segments run down and up, and each floor takes power off
+mid-stack, 1/2 in riser segments run down and up, and each floor takes power off
 a tap whose coupled ratio is the commercial value nearest its equal share (the
 trunk end floor has no tap). This script re-solves k, floors per remote, against
 those trunk losses and emits the counted stack BOM per OEM.
@@ -18,10 +18,11 @@ import argparse, json, math, os, sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")))
 from romtool.config import load_config
 from romtool.autoplace import TRUNK_TAP_RATIOS_DB, TRUNK_TAP_EXCESS_DB
+from romtool.cascade import cable_loss_db
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from combine_oems import ROWS as OEM_ROWS
+from edge_check import edge_passes
 
-FLOORS = 45
 KMAX = 48
 
 
@@ -78,6 +79,36 @@ def worst_loss_db(k, seg_db):
 
 
 
+def homerun_floors(f, ports, kp):
+    """Riser floors from a mid-stack multi-port unit to the start of its farthest
+    port's trunk (owner, 2026-11-30: each port climbs to its own floors). The
+    farthest floor is f // 2 away and that port's trunk covers kp floors ending
+    there. A 1-port unit sits on its own floor and has no homerun."""
+    if ports <= 1:
+        return 0
+    return max(0, f // 2 - kp + 1)
+
+
+def unit_worst_loss_db(f, ports, seg_db, home_db):
+    """Worst floor loss for a unit feeding f floors. The homerun to a port's first
+    floor is one continuous 1/2 in cable (home_db per floor, no mid-run connectors);
+    the trunk past it uses seg_db per floor (cable plus the tap connectors)."""
+    kp = -(-f // ports)
+    return homerun_floors(f, ports, kp) * home_db + worst_loss_db(kp, seg_db), kp
+
+
+def homerun_total_floors(f, ports, kp):
+    """Sum over the unit's ports of riser floors from the unit to each port's
+    nearest floor. The f floors (offsets -(f - 1 - f // 2) .. f // 2 around the
+    unit) are cut into contiguous runs of kp from the bottom, one run per port."""
+    if ports <= 1:
+        return 0
+    up = f // 2
+    offs = list(range(-(f - 1 - up), up + 1))
+    runs = [offs[i:i + kp] for i in range(0, len(offs), kp)]
+    return sum(0 if (r[0] <= 0 <= r[-1]) else min(abs(r[0]), abs(r[-1])) for r in runs)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", required=True)
@@ -89,9 +120,14 @@ def main():
     cables = cfg.get("cables", {})
     fh = float((cfg.get("autoplace") or {}).get("floor_height_m", 4.0))
     riser_cable = "coax_1_2in"  # Matt (2026-11-25): riser is always 1/2 in, never 7/8 in
-    riser_db_m = float(cables[riser_cable]["loss_db_per_100m_ghz"]["2.0"]) / 100.0
+    band_f = {b["id"]: float(b["freq_mhz"]) for b in cfg["bands"]}
+
+    def seg_for(bands):
+        """riser segment loss at the highest band frequency of a run (worst band)."""
+        f = max(band_f[b] for b in bands)
+        return fh * cable_loss_db(cables[riser_cable], 1.0, f) + 2.0 * conn, f, fh * cable_loss_db(cables[riser_cable], 1.0, f)
     conn = float(((cfg.get("branch_hardware") or {}).get("connector") or {}).get("loss_db", 0.1))
-    seg_db = fh * riser_db_m + 2.0 * conn  # one riser segment between two floors
+    floors_seen = set()
 
     with open(os.path.join(a.dir, "oem_results.json")) as f:
         combined = json.load(f)
@@ -103,9 +139,14 @@ def main():
         for p in prefixes:
             with open(os.path.join(a.dir, "pmf_%s.json" % p)) as f:
                 run = json.load(f)
-            row4 = next(r for r in run["rows"] if r["N"] == 4)
+            dN = flat.get(oem, {}).get("design_N")
+            row4 = next((r for r in run["rows"] if r["N"] == dN), None)  # the OEM's design N, never a fixed N
+            if row4 is None or row4["P_min"] is None:
+                sys.exit("stack_check: %s has no P_min at design N=%s in pmf_%s.json" % (oem, dN, p))
+            floors_seen.add(run["floors"])
+            sg, sf, hg = seg_for(list(row4["cov_by_band"]))
             groups.append({"prefix": p, "port_dbm": run["port_dbm"], "p_min": row4["P_min"],
-                           "thr": run["thr"],
+                           "thr": run["thr"], "run": run, "seg_db": sg, "home_db": hg, "riser_f_mhz": sf,
                            "bands": ",".join(sorted(json.loads(json.dumps(
                                list(row4["cov_by_band"])))))})
         k_flat = flat.get(oem, {}).get("k_floors_per_port")
@@ -113,31 +154,44 @@ def main():
         design_thr = flat.get(oem, {}).get("thr_dbm")
         # per band group: the largest k whose worst-floor delivered power still
         # covers that group's P_min (P_min already carries the floor chain)
-        k_group = {}
+        # floors per unit F: every port carries its own riser from a mid-stack unit
+        ports = flat.get(oem, {}).get("ports", 1)
+        f_group = {}
         for g in groups:
-            head = g["port_dbm"] - g["p_min"]
             best = 0
-            for k in range(1, KMAX + 1):
-                if head - worst_loss_db(k, seg_db) >= -1e-9:
-                    best = k
-            k_group[g["prefix"]] = best
-        k_stack = min(k_group.values()) if k_group else 0
-        remotes = math.ceil(FLOORS / (k_stack * flat.get(oem, {}).get("ports", 1))) if k_stack else None
-        # the binding group's margin at k_stack
-        bind = min(k_group, key=lambda p: k_group[p])
+            for f in range(1, KMAX * ports + 1):
+                loss = unit_worst_loss_db(f, ports, g["seg_db"], g["home_db"])[0]
+                # inside one bisection step the floor's own coverage decides (edge_check.py)
+                if edge_passes(g["run"], dN, g["p_min"], loss, os.path.join(a.dir, "floor4_soup.json")):
+                    best = f
+                else:
+                    break
+            f_group[g["prefix"]] = best
+        f_unit = min(f_group.values()) if f_group else 0
+        k_stack = -(-f_unit // ports) if f_unit else 0  # floors on the busiest port
+        FLOORS = groups[0]["run"]["floors"]
+        remotes = math.ceil(FLOORS / f_unit) if f_unit else None
+        # the binding group's margin at f_unit
+        bind = min(f_group, key=lambda p: f_group[p])
         bg = next(g for g in groups if g["prefix"] == bind)
-        margin = bg["port_dbm"] - bg["p_min"] - worst_loss_db(k_stack, seg_db) if k_stack else None
+        margin = bg["port_dbm"] - bg["p_min"] - unit_worst_loss_db(f_unit, ports, bg["seg_db"], bg["home_db"])[0] if f_unit else None
+        k_group = {p: -(-f // ports) if f else 0 for p, f in f_group.items()}
         taps_total = stack_taps(k_stack)
         segs_total = max(k_stack - 1, 0)
+        homerun = homerun_total_floors(f_unit, ports, k_stack) if f_unit else 0
         riser_m = round(segs_total * fh, 1)
         # counted stack BOM: floor tree counts come from the aggregate floor
         # BOM (x45), trunk parts from the tap chain; remotes from the stack
         floor_bom = {"tapper": 0, "riser_segment": 0}
-        stack = {"oem": oem, "design_N": 4, "ports": flat.get(oem, {}).get("ports", 1),
+        stack = {"oem": oem, "design_N": dN, "floors": FLOORS, "ports": flat.get(oem, {}).get("ports", 1),
                  "k_flat": k_flat, "k_flat_cap": flat_cap,
-                 "k_stack": k_stack, "remotes_bldg": remotes,
+                 "k_stack": k_stack, "floors_per_unit": f_unit, "unit": flat.get(oem, {}).get("unit"),
+                 "remotes_bldg": remotes,
+                 "homerun_riser_floors_per_unit": homerun,
+                 "homerun_riser_1_2in_m_per_unit": round(homerun * fh, 1),
                  "groups": [{"prefix": g["prefix"], "port_dbm": g["port_dbm"],
-                             "p_min": g["p_min"], "k_stack_group": k_group[g["prefix"]]}
+                             "p_min": g["p_min"], "k_stack_group": k_group[g["prefix"]],
+                             "seg_db_per_floor": round(g["seg_db"], 3), "riser_f_mhz": g["riser_f_mhz"]}
                             for g in groups],
                  "binding_group": bind,
                  "worst_margin_db_at_k_stack": None if margin is None else round(margin, 2),
@@ -153,13 +207,13 @@ def main():
         if a.out:
             pass
         results.append(stack)
-        table.append((oem, k_flat, flat_cap, k_stack, remotes, margin, taps_total, segs_total, riser_m))
+        table.append((oem, dN, k_flat, flat_cap, k_stack, f_unit, remotes, margin, taps_total, segs_total, riser_m, homerun))
 
-        # one autoplace run per OEM for the real floor-tree counts (even N=4)
+        # one autoplace run per OEM for the real floor-tree counts (even seed at the design N)
         try:
             import importlib
             autoplace = importlib.import_module("romtool.autoplace")
-            NE = [4]
+            NE = [dN]
             def seed_even(self, _planner=autoplace._Planner, _NE=NE):
                 xs = self.grid.xs; ys = self.grid.ys
                 x0, x1 = min(xs), max(xs); yc = 0.5 * (min(ys) + max(ys))
@@ -182,12 +236,15 @@ def main():
             margin_bom = margin if margin is not None else (max(g["port_dbm"] for g in groups) - bg["p_min"])
             dl_bom = min(max(g["port_dbm"] for g in groups),
                          bg["p_min"] + margin_bom + a.res)
-            req = {"bands": union_bands, "threshold_dbm": -103.0, "coverage_target_pct": 98.0,
-                   "rsrp_offset_db": -30.8, "step_px": 2, "max_antennas": 4,
+            rb = bg["run"]  # every engine input comes from the binding pmf run, as logged there
+            req = {"bands": union_bands, "threshold_dbm": rb["thr"], "coverage_target_pct": rb["cov_target"],
+                   "rsrp_offset_db": rb["off"], "step_px": rb.get("step_px", 2), "max_antennas": dN,
+                   "branch_losses": rb.get("branch_losses", False), **(rb.get("parts") or {}),
+                   "system_type": rb.get("system"),
                    "remotes": {"count": 1, "max_dl_out_dbm": dl_bom,
-                               "dl_gain_db": 60.0, "operators": 3.0}}
+                               "dl_gain_db": rb.get("dl_gain_db", 60.0), "operators": rb["ops"]}}
             r = autoplace.autoplace_floor(model, cfg2, floor["id"], req)
-            assert min((r.get("coverage_pct_by_band") or {0: 0}).values()) >= 98.0
+            assert min((r.get("coverage_pct_by_band") or {0: 0}).values()) >= rb["cov_target"]
             from romtool.bom import generate_bom
             items = generate_bom(model, cfg2)["items"]
             agg, per_remote = {}, {}
@@ -209,17 +266,17 @@ def main():
         except Exception as exc:  # keep the loss numbers even if the BOM run fails
             stack["notes"].append("floor BOM run failed: %s" % exc)
 
-    print("| OEM | N | k flat (pmf) | k stack | remotes (45 fl) | worst margin dB at k stack | tappers | riser segments | riser 1/2 m |")
-    print("|---|---|---|---|---|---|---|---|---|")
-    for oem, kf, cap, ks, rem, mrg, taps, segs, rm in table:
+    print("| OEM | N | floors/port flat | floors/port stack | floors/unit | units | worst margin dB | tappers per port | trunk segments per port | trunk riser m per port | homerun riser floors per unit |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|")
+    for oem, nN, kf, cap, ks, fu, rem, mrg, taps, segs, rm, hr in table:
         kf_s = "%s%s" % (kf, " (cap)" if cap else "")
         m_s = "" if mrg is None else "%.2f" % mrg
-        print("| %s | 4 | %s | %s | %s | %s | %s | %s | %s |" % (oem, kf_s, ks, rem, m_s, taps, segs, rm))
+        print("| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (oem, nN, kf_s, ks, fu, rem, m_s, taps, segs, rm, hr))
 
     if a.out:
         with open(a.out, "w") as f:
-            json.dump({"floors": FLOORS, "seg_db_per_floor": round(seg_db, 3),
-                       "connector_loss_db_each": conn, "riser_1_2in_db_per_m": round(riser_db_m, 4),
+            json.dump({"floors": sorted(floors_seen),
+                       "connector_loss_db_each": conn, "riser_note": "seg_db per group at its highest band frequency",
                        "riser_cable_id": riser_cable,
                        "stack": results}, f, indent=1)
 

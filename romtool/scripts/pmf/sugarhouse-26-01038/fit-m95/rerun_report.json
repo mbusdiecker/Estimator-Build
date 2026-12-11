@@ -1,0 +1,138 @@
+{
+ "cov": 95.0,
+ "floor": "fit-m95/floor4_soup.json",
+ "runs": {
+  "sdrc_only": {
+   "rc": 0,
+   "ok": true,
+   "status": "missing",
+   "cov_target": 95.0,
+   "design": [
+    4,
+    1
+   ],
+   "rows": 8,
+   "p_min_not_at_span_floor": true
+  },
+  "signalmax": {
+   "rc": 0,
+   "ok": true,
+   "status": "missing",
+   "cov_target": 95.0,
+   "design": [
+    3,
+    1
+   ],
+   "rows": 8,
+   "p_min_not_at_span_floor": true
+  },
+  "5xmax": {
+   "rc": 0,
+   "ok": true,
+   "design": [
+    4,
+    1
+   ],
+   "cov_target": 95.0
+  },
+  "q4000c": {
+   "rc": 0,
+   "ok": true,
+   "design": [
+    4,
+    1
+   ],
+   "cov_target": 95.0
+  },
+  "adxv_high37": {
+   "rc": 0,
+   "ok": true,
+   "design": [
+    4,
+    11
+   ],
+   "cov_target": 95.0
+  },
+  "adxv_hpr_hi": {
+   "rc": 0,
+   "ok": true,
+   "design": [
+    4,
+    27
+   ],
+   "cov_target": 95.0
+  },
+  "adxv_hpr_lo": {
+   "rc": 0,
+   "ok": true,
+   "design": [
+    2,
+    48
+   ],
+   "cov_target": 95.0
+  },
+  "adxv_low33": {
+   "rc": 0,
+   "ok": true,
+   "design": [
+    3,
+    24
+   ],
+   "cov_target": 95.0
+  },
+  "adxv_lpr_hi": {
+   "rc": 0,
+   "ok": true,
+   "design": [
+    4,
+    2
+   ],
+   "cov_target": 95.0
+  },
+  "adxv_lpr_lo": {
+   "rc": 0,
+   "ok": true,
+   "design": [
+    4,
+    24
+   ],
+   "cov_target": 95.0
+  },
+  "adxv_mid33": {
+   "rc": 0,
+   "ok": true,
+   "design": [
+    4,
+    17
+   ],
+   "cov_target": 95.0
+  },
+  "adxv_mid37": {
+   "rc": 0,
+   "ok": true,
+   "design": [
+    4,
+    24
+   ],
+   "cov_target": 95.0
+  },
+  "comba_mruc": {
+   "rc": 0,
+   "ok": true,
+   "design": [
+    3,
+    1
+   ],
+   "cov_target": 95.0
+  },
+  "jma_t19awe": {
+   "rc": 0,
+   "ok": true,
+   "design": [
+    4,
+    27
+   ],
+   "cov_target": 95.0
+  }
+ }
+}

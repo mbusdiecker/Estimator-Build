@@ -1,0 +1,61 @@
+{
+ "erased": 1355,
+ "kept": 268,
+ "kept_m": 1524.9,
+ "runs": {
+  "unet_nodesk_drywall": {
+   "floor_json": "scripts\\pmf\\aoc2-26-01063\\runs\\unet_r3_check\\aoc2_f2_unet_nodesk.json",
+   "position_floor_px": [
+    153.57,
+    82.76
+   ],
+   "config_file": "scripts\\pmf\\aoc2-26-01063\\runs\\config_reflgain_off.json",
+   "reflection_gain_enabled": false,
+   "margin_db": 6.0,
+   "drywall_loss_2145_db": 4.94,
+   "eirp_dbm": 15.7,
+   "grid": {
+    "cols": 285,
+    "rows": 163,
+    "in_outline_count": 29882
+   },
+   "shares_at_or_above_pct": {
+    "-95": 11.29,
+    "-100": 19.07,
+    "-103": 24.88,
+    "-110": 49.83
+   },
+   "average": {
+    "dbm_mean": -111.55,
+    "mw_mean_dbm": -86.29
+   }
+  },
+  "unet_nodesk_cores_concrete": {
+   "floor_json": "scripts\\pmf\\aoc2-26-01063\\runs\\unet_r3_check\\aoc2_f2_unet_nodesk_concrete.json",
+   "position_floor_px": [
+    153.57,
+    82.76
+   ],
+   "config_file": "scripts\\pmf\\aoc2-26-01063\\runs\\config_reflgain_off.json",
+   "reflection_gain_enabled": false,
+   "margin_db": 6.0,
+   "drywall_loss_2145_db": 4.94,
+   "eirp_dbm": 15.7,
+   "grid": {
+    "cols": 285,
+    "rows": 163,
+    "in_outline_count": 29882
+   },
+   "shares_at_or_above_pct": {
+    "-95": 10.12,
+    "-100": 16.9,
+    "-103": 21.74,
+    "-110": 39.34
+   },
+   "average": {
+    "dbm_mean": -120.2,
+    "mw_mean_dbm": -86.39
+   }
+  }
+ }
+}

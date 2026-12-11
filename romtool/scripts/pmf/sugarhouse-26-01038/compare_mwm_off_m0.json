@@ -1,0 +1,143 @@
+{
+ "power": "known",
+ "wall_model": "multiwall_free_space",
+ "wall_model_flag": "multiwall_free_space",
+ "vertical_pattern": false,
+ "margin_db": 0.0,
+ "antenna_eirp_dbm": {
+  "A-11": 13.925,
+  "A-14": 13.925,
+  "A-13": 13.925,
+  "A-12": 13.925
+ },
+ "antenna_gain_assumed_dbi": 6.0,
+ "config_margin": {
+  "body_loss_db": 0.0,
+  "fast_fading_db": 0.0,
+  "calibration_db": 0.0
+ },
+ "vertical_pattern_config": {
+  "sla_db": 30.0,
+  "receiver_height_m": 1.5
+ },
+ "band": "B66_2100",
+ "rsrp_offset_db": -30.8,
+ "antennas": [
+  {
+   "label": "A-11",
+   "cx": 315.0,
+   "cy": 397.0,
+   "fx": 0.1027,
+   "fy": 0.4607
+  },
+  {
+   "label": "A-14",
+   "cx": 475.8,
+   "cy": 397.0,
+   "fx": 0.3567,
+   "fy": 0.4607
+  },
+  {
+   "label": "A-13",
+   "cx": 649.0,
+   "cy": 397.0,
+   "fx": 0.6303,
+   "fy": 0.4607
+  },
+  {
+   "label": "A-12",
+   "cx": 805.0,
+   "cy": 397.0,
+   "fx": 0.8768,
+   "fy": 0.4607
+  }
+ ],
+ "zero_offset_db": -8.01,
+ "fitted_offset_db": null,
+ "implied_per_antenna_eirp_dbm": null,
+ "implied_per_antenna_port_dbm": null,
+ "model_rsrp_range_unshifted": [
+  -112.8,
+  -31.7
+ ],
+ "residual_overall": {
+  "n": 3547,
+  "mean": 8.01,
+  "median": 8.3,
+  "p90": 14.0,
+  "rms_db": 9.35
+ },
+ "residual_by_region": {
+  "corridor (rows 17-18)": {
+   "n": 172,
+   "mean": 4.84,
+   "median": 4.3,
+   "p90": 9.6
+  },
+  "room (non-corridor, non-core)": {
+   "n": 3040,
+   "mean": 8.47,
+   "median": 8.8,
+   "p90": 14.2
+  },
+  "core (map class)": {
+   "n": 335,
+   "mean": 5.48,
+   "median": 5.5,
+   "p90": 13.3
+  },
+  "end band within 6 m of W/E walls": {
+   "n": 769,
+   "mean": 10.23,
+   "median": 10.6,
+   "p90": 15.0
+  }
+ },
+ "residual_by_distance_5m_bins": [
+  {
+   "range_m": [
+    0.0,
+    5.0
+   ],
+   "n": 917,
+   "mean": 9.69,
+   "median": 10.5,
+   "p90": 14.9
+  },
+  {
+   "range_m": [
+    5.0,
+    10.0
+   ],
+   "n": 2476,
+   "mean": 7.61,
+   "median": 7.7,
+   "p90": 13.55
+  },
+  {
+   "range_m": [
+    10.0,
+    15.0
+   ],
+   "n": 154,
+   "mean": 4.42,
+   "median": 3.95,
+   "p90": 8.7
+  }
+ ],
+ "coverage_at_-103": {
+  "all_live_cells_cores_counted_pct": 98.06,
+  "live_minus_cores_pct": 99.67,
+  "digitized_data_cells_pct": 98.11,
+  "ibwave_stated_pct": 97.6,
+  "n_live_cells": 4025,
+  "n_core_cells": 400,
+  "n_data_cells": 3547
+ },
+ "provenance": {
+  "model": "romtool.predict.predict_floor on floor4_soup.json (0.5 m map with cores), fixed 4-antenna layout at the Part L fractions, step_px 1 (one grid point per 0.5 m cell corner), RSRP = composite + rsrp_offset_db(-30.8) - the config coverage margin; nothing fitted in the engine unless --power fit",
+  "ibwave": "ibwave_floor4_aws_bins.json (Part L digitization); the model RSRP is compared against the digitized bin centers",
+  "config_note": "margin through ROMTOOL_CONFIG (brief 5: body 3 + fading 5 = 8 dB rows run a temp config with body 3.0, fading 5.0, calibration 0); drywall loss_db set to -1 as pmf.py does (iBwave table path)",
+  "script": "scripts/pmf/compare_ibwave_floor4.py"
+ }
+}

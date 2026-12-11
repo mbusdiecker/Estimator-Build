@@ -1,0 +1,10 @@
+margin: body 3.0 + fading 3.0 + calibration 0.0 = 6.00 dB
+band B66_2100 freq 2145.0; wall model multiwall_free_space; reflection_gain_enabled True
+SureCall port power 16.00 dBm (key 'port_dbm' in the live run file); ideal 4-way split 6.021 dB; coax unknown (0 applied); per-antenna input/EIRP 9.979 dBm
+predicting L02 band B66_2100 with 12 fixed antennas at step_px 1 ...
+engine grid 285 x 163, in-outline points 29882
+engine shares at or above (unshifted): {"-60": 0.13, "-65": 0.42, "-70": 1.28, "-75": 4.19, "-80": 14.69, "-85": 57.63, "-90": 83.89, "-95": 94.65, "-100": 98.42, "-103": 99.42, "-110": 100.0}
+engine average over in-outline points: -84.88 dBm (dB mean), -71.87 dBm (mean of mW)
+predicting A-11 alone at step_px 4 ...
+A-11 alone at its iBwave input power 9.979 dBm: coverage at -103 (step 4, in-outline) 44.81 percent
+wrote C:\Users\MattBusdiecker\Documents\AI Automations\Estimator-Build-physics-ul\romtool\scripts\pmf\aoc2-26-01063\runs\ibwave_f2_engine_map.json

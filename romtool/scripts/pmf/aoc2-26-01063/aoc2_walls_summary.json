@@ -1,0 +1,32 @@
+{
+ "outline_area_m2": 7619.8,
+ "outline_sq_ft": 82019,
+ "outline_w_m": 143.38,
+ "outline_h_m": 81.2,
+ "floors": {
+  "1": {
+   "file": "AOC2-01 GMF_Roten_IT.pdf",
+   "m_per_pt": 0.1927,
+   "raw_segments": 167961,
+   "walls": 337,
+   "wall_m": 2057.6,
+   "wall_m_per_m2": 0.27
+  },
+  "2": {
+   "file": "AOC2-02-GMF_Roten_IT.pdf",
+   "m_per_pt": 0.1893,
+   "raw_segments": 185016,
+   "walls": 228,
+   "wall_m": 1401.8,
+   "wall_m_per_m2": 0.184
+  },
+  "3": {
+   "file": "AOC2-03-GMF_Roten_IT.pdf",
+   "m_per_pt": 0.1276,
+   "raw_segments": 73247,
+   "walls": 203,
+   "wall_m": 1377.2,
+   "wall_m_per_m2": 0.1807
+  }
+ }
+}

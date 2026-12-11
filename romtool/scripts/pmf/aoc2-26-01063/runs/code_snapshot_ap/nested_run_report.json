@@ -1,0 +1,45 @@
+{
+ "runs": {
+  "nested_off": {
+   "nudge": "off",
+   "ok": true,
+   "rc": 0,
+   "duration_s": 1197.3,
+   "stopped_over_45min": false,
+   "step_px": 4,
+   "run_seed": "nested",
+   "run_nudge": "off",
+   "design": [
+    null,
+    null
+   ],
+   "n_rows": 60,
+   "circle_r_first": 36.231,
+   "circle_r_last": 3.385,
+   "out": "C:\\Users\\MattBusdiecker\\Documents\\AI Automations\\Estimator-Build-physics-ul\\romtool\\scripts\\pmf\\aoc2-26-01063\\runs\\pmf_signalmax_f2_nested_off.json",
+   "log": "C:\\Users\\MattBusdiecker\\Documents\\AI Automations\\Estimator-Build-physics-ul\\romtool\\scripts\\pmf\\aoc2-26-01063\\runs\\pmf_signalmax_f2_nested_off.log"
+  },
+  "nested_edge": {
+   "nudge": "edge",
+   "ok": true,
+   "rc": 0,
+   "duration_s": 1204.9,
+   "stopped_over_45min": false,
+   "step_px": 4,
+   "run_seed": "nested",
+   "run_nudge": "edge",
+   "design": [
+    null,
+    null
+   ],
+   "n_rows": 60,
+   "circle_r_first": 36.231,
+   "circle_r_last": 3.192,
+   "out": "C:\\Users\\MattBusdiecker\\Documents\\AI Automations\\Estimator-Build-physics-ul\\romtool\\scripts\\pmf\\aoc2-26-01063\\runs\\pmf_signalmax_f2_nested_edge.json",
+   "log": "C:\\Users\\MattBusdiecker\\Documents\\AI Automations\\Estimator-Build-physics-ul\\romtool\\scripts\\pmf\\aoc2-26-01063\\runs\\pmf_signalmax_f2_nested_edge.log"
+  }
+ },
+ "limit_s_per_run": 2700,
+ "floor": "C:\\Users\\MattBusdiecker\\Documents\\AI Automations\\Estimator-Build-physics-ul\\romtool\\scripts\\pmf\\aoc2-26-01063\\aoc2_f2_walls.json",
+ "config": "C:\\Users\\MattBusdiecker\\Documents\\AI Automations\\Estimator-Build-physics-ul\\romtool\\scripts\\pmf\\aoc2-26-01063\\runs\\config.json"
+}

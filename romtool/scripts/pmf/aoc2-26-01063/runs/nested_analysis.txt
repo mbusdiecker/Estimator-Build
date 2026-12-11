@@ -1,0 +1,163 @@
+== coverage table: min-band coverage at the port DL (%)
+ N   nested_nudge_off  gain_off   nested_nudge_edge  gain_edge   spread_b11
+ 1    54.8                      54.8                        59.0
+ 2    70.8           +16.0      63.2              +8.4      71.8
+ 3    75.5            +4.7      62.4              -0.8      72.3
+ 4    74.2            -1.3      58.9              -3.5      88.3
+ 5    71.9            -2.3      49.9              -9.0      78.3
+ 6    71.3            -0.6      51.0              +1.1      84.6
+ 7    67.7            -3.6      50.4              -0.6      78.3
+ 8    69.0            +1.3      51.3              +0.9      77.7
+ 9    66.4            -2.6      53.5              +2.2      89.4
+10    68.6            +2.2      54.5              +1.0      89.0
+11    71.8            +3.2      54.0              -0.5      88.1
+12    72.6            +0.8      53.3              -0.7      91.1
+13    70.9            -1.7      51.5              -1.8      88.7
+14    70.3            -0.6      51.6              +0.1      90.4
+15    69.3            -1.0      52.6              +1.0      91.6
+16    72.0            +2.7      51.8              -0.8      90.9
+17    67.4            -4.6      46.7              -5.1      81.0
+18    68.8            +1.4      45.9              -0.8      77.8
+19    68.1            -0.7      48.2              +2.3      81.8
+20    67.9            -0.2      46.0              -2.2      78.2
+21    68.7            +0.8      49.3              +3.3      85.1
+22    69.4            +0.7      48.6              -0.7      84.4
+23    68.8            -0.6      48.1              -0.5      84.7
+24    69.9            +1.1      47.7              -0.4      86.1
+25    67.9            -2.0      49.9              +2.2      83.6
+26    68.5            +0.6      50.1              +0.2      84.3
+27    67.8            -0.7      51.2              +1.1      83.7
+28    67.5            -0.3      50.8              -0.4      85.1
+29    69.4            +1.9      51.2              +0.4      87.0
+30    69.4            +0.0      52.1              +0.9      87.1
+31    70.9            +1.5      52.0              -0.1      88.0
+32    70.4            -0.5      52.1              +0.1      87.5
+33    69.4            -1.0      51.7              -0.4      91.4
+34    70.1            +0.7      52.1              +0.4      92.1
+35    69.4            -0.7      51.2              -0.9      92.3
+36    69.5            +0.1      51.0              -0.2      92.6
+37    69.5            +0.0      50.9              -0.1      92.1
+38    68.6            -0.9      51.0              +0.1      92.6
+39    69.4            +0.8      50.6              -0.4      93.5
+40    69.8            +0.4      50.2              -0.4      93.2
+41    66.0            -3.8      51.2              +1.0      92.5
+42    66.5            +0.5      50.8              -0.4      92.2
+43    66.2            -0.3      51.5              +0.7      92.2
+44    66.3            +0.1      51.9              +0.4      93.0
+45    68.4            +2.1      52.2              +0.3      94.0
+46    68.1            -0.3      54.7              +2.5      93.8
+47    67.8            -0.3      54.9              +0.2      94.1
+48    69.7            +1.9      55.7              +0.8      94.5
+49    69.8            +0.1      56.6              +0.9      95.0
+50    69.0            -0.8      56.9              +0.3      93.0
+51    69.8            +0.8      55.5              -1.4      93.3
+52    69.3            -0.5      55.2              -0.3      93.0
+53    68.2            -1.1      55.8              +0.6      93.8
+54    68.5            +0.3      55.8              +0.0      94.0
+55    68.5            +0.0      55.6              -0.2      93.5
+56    68.2            -0.3      55.0              -0.6      93.4
+57    67.8            -0.4      54.7              -0.3      93.8
+58    67.8            +0.0      54.9              +0.2      94.4
+59    67.7            -0.1      54.0              -0.9      94.2
+60    67.6            -0.1      53.5              -0.5      94.5
+
+== drops from N to N+1 > 1 point per run
+  nudge off: N 3 -> 4 drops 1.3 points; the per-antenna EIRP drop for that step is 0.97 dB
+  nudge off: N 4 -> 5 drops 2.3 points; the per-antenna EIRP drop for that step is 0.79 dB
+  nudge off: N 6 -> 7 drops 3.6 points; the per-antenna EIRP drop for that step is 0.58 dB
+  nudge off: N 8 -> 9 drops 2.6 points; the per-antenna EIRP drop for that step is 0.46 dB
+  nudge off: N 12 -> 13 drops 1.7 points; the per-antenna EIRP drop for that step is 0.32 dB
+  nudge off: N 16 -> 17 drops 4.6 points; the per-antenna EIRP drop for that step is 0.25 dB
+  nudge off: N 24 -> 25 drops 2.0 points; the per-antenna EIRP drop for that step is 0.17 dB
+  nudge off: N 40 -> 41 drops 3.8 points; the per-antenna EIRP drop for that step is 0.10 dB
+  nudge off: N 52 -> 53 drops 1.1 points; the per-antenna EIRP drop for that step is 0.08 dB
+  nudge edge: N 3 -> 4 drops 3.5 points; the per-antenna EIRP drop for that step is 0.97 dB
+  nudge edge: N 4 -> 5 drops 9.0 points; the per-antenna EIRP drop for that step is 0.79 dB
+  nudge edge: N 12 -> 13 drops 1.8 points; the per-antenna EIRP drop for that step is 0.32 dB
+  nudge edge: N 16 -> 17 drops 5.1 points; the per-antenna EIRP drop for that step is 0.25 dB
+  nudge edge: N 19 -> 20 drops 2.2 points; the per-antenna EIRP drop for that step is 0.21 dB
+  nudge edge: N 50 -> 51 drops 1.4 points; the per-antenna EIRP drop for that step is 0.08 dB
+  spread b11: N 4 -> 5 drops 10.0 points; the per-antenna EIRP drop for that step is 0.79 dB
+  spread b11: N 6 -> 7 drops 6.3 points; the per-antenna EIRP drop for that step is 0.58 dB
+  spread b11: N 12 -> 13 drops 2.4 points; the per-antenna EIRP drop for that step is 0.32 dB
+  spread b11: N 16 -> 17 drops 9.9 points; the per-antenna EIRP drop for that step is 0.25 dB
+  spread b11: N 17 -> 18 drops 3.2 points; the per-antenna EIRP drop for that step is 0.23 dB
+  spread b11: N 19 -> 20 drops 3.6 points; the per-antenna EIRP drop for that step is 0.21 dB
+  spread b11: N 24 -> 25 drops 2.5 points; the per-antenna EIRP drop for that step is 0.17 dB
+  spread b11: N 49 -> 50 drops 2.0 points; the per-antenna EIRP drop for that step is 0.09 dB
+
+== knee N (each step must add 5+ points)
+  nudge off: N = 2
+  nudge edge: N = 2
+  spread b11: N = 2
+
+== edge run: reach smallest/median/largest, nudge_max_m, seed_gap_pct per N
+  N= 1  reach 36.23 / 36.23 / 36.23 m  nudge_max 0.00 m  seed gap 51.8%
+  N= 2  reach 13.30 / 13.49 / 13.49 m  nudge_max 28.43 m  seed gap 88.5%
+  N= 3  reach 12.82 / 14.18 / 14.41 m  nudge_max 0.00 m  seed gap 80.7%
+  N= 4  reach 11.51 / 17.55 / 17.91 m  nudge_max 0.00 m  seed gap 71.2%
+  N= 5  reach 4.51 / 8.59 / 8.74 m  nudge_max 6.00 m  seed gap 89.2%
+  N= 6  reach 4.07 / 7.82 / 8.06 m  nudge_max 2.00 m  seed gap 91.1%
+  N= 7  reach 6.77 / 8.52 / 12.77 m  nudge_max 0.00 m  seed gap 81.0%
+  N= 8  reach 9.03 / 11.99 / 17.44 m  nudge_max 0.00 m  seed gap 67.9%
+  N= 9  reach 7.65 / 10.53 / 14.84 m  nudge_max 0.00 m  seed gap 70.3%
+  N=10  reach 7.65 / 12.21 / 16.00 m  nudge_max 0.00 m  seed gap 62.9%
+  N=11  reach 6.77 / 9.64 / 14.27 m  nudge_max 2.83 m  seed gap 66.3%
+  N=12  reach 4.37 / 8.14 / 9.24 m  nudge_max 4.00 m  seed gap 78.6%
+  N=13  reach 4.37 / 6.48 / 9.24 m  nudge_max 0.00 m  seed gap 77.8%
+  N=14  reach 4.37 / 6.48 / 9.24 m  nudge_max 0.00 m  seed gap 77.8%
+  N=15  reach 3.91 / 6.08 / 7.82 m  nudge_max 2.00 m  seed gap 81.5%
+  N=16  reach 3.91 / 6.86 / 8.67 m  nudge_max 2.00 m  seed gap 80.3%
+  N=17  reach 3.91 / 6.08 / 7.82 m  nudge_max 0.00 m  seed gap 80.9%
+  N=18  reach 4.51 / 8.06 / 10.09 m  nudge_max 0.00 m  seed gap 73.4%
+  N=19  reach 3.91 / 6.08 / 7.82 m  nudge_max 2.00 m  seed gap 78.2%
+  N=20  reach 3.38 / 6.38 / 8.67 m  nudge_max 0.00 m  seed gap 77.0%
+  N=21  reach 3.57 / 6.28 / 8.37 m  nudge_max 2.00 m  seed gap 77.3%
+  N=22  reach 3.19 / 5.75 / 7.57 m  nudge_max 2.83 m  seed gap 79.0%
+  N=23  reach 3.57 / 5.41 / 7.82 m  nudge_max 0.00 m  seed gap 77.3%
+  N=24  reach 3.57 / 6.08 / 8.37 m  nudge_max 0.00 m  seed gap 75.5%
+  N=25  reach 3.91 / 6.08 / 9.24 m  nudge_max 0.00 m  seed gap 71.8%
+  N=26  reach 3.19 / 5.41 / 7.57 m  nudge_max 0.00 m  seed gap 76.1%
+  N=27  reach 3.19 / 5.41 / 7.57 m  nudge_max 0.00 m  seed gap 74.8%
+  N=28  reach 3.57 / 5.97 / 7.82 m  nudge_max 0.00 m  seed gap 72.3%
+  N=29  reach 3.57 / 5.64 / 8.37 m  nudge_max 0.00 m  seed gap 71.5%
+  N=30  reach 3.57 / 5.97 / 7.90 m  nudge_max 0.00 m  seed gap 70.1%
+  N=31  reach 2.76 / 4.22 / 5.64 m  nudge_max 2.00 m  seed gap 79.3%
+  N=32  reach 2.76 / 4.22 / 5.64 m  nudge_max 2.00 m  seed gap 79.5%
+  N=33  reach 2.76 / 4.22 / 5.64 m  nudge_max 2.00 m  seed gap 79.4%
+  N=34  reach 3.19 / 4.51 / 6.08 m  nudge_max 0.00 m  seed gap 77.2%
+  N=35  reach 2.76 / 4.92 / 6.86 m  nudge_max 0.00 m  seed gap 74.2%
+  N=36  reach 2.26 / 3.91 / 5.17 m  nudge_max 2.00 m  seed gap 80.7%
+  N=37  reach 2.52 / 4.22 / 5.64 m  nudge_max 0.00 m  seed gap 78.7%
+  N=38  reach 2.52 / 4.22 / 5.64 m  nudge_max 0.00 m  seed gap 78.6%
+  N=39  reach 2.52 / 4.37 / 6.08 m  nudge_max 0.00 m  seed gap 76.5%
+  N=40  reach 2.76 / 4.92 / 6.86 m  nudge_max 0.00 m  seed gap 73.9%
+  N=41  reach 2.76 / 4.92 / 6.86 m  nudge_max 2.00 m  seed gap 73.4%
+  N=42  reach 2.76 / 5.05 / 6.86 m  nudge_max 0.00 m  seed gap 71.6%
+  N=43  reach 2.76 / 5.05 / 6.86 m  nudge_max 0.00 m  seed gap 70.5%
+  N=44  reach 2.76 / 5.05 / 6.86 m  nudge_max 0.00 m  seed gap 69.9%
+  N=45  reach 2.76 / 5.05 / 6.86 m  nudge_max 0.00 m  seed gap 69.7%
+  N=46  reach 2.76 / 5.17 / 7.57 m  nudge_max 0.00 m  seed gap 67.9%
+  N=47  reach 2.76 / 5.05 / 6.86 m  nudge_max 0.00 m  seed gap 67.9%
+  N=48  reach 2.76 / 5.05 / 6.86 m  nudge_max 0.00 m  seed gap 67.7%
+  N=49  reach 2.76 / 5.05 / 6.86 m  nudge_max 0.00 m  seed gap 66.1%
+  N=50  reach 2.76 / 5.17 / 6.86 m  nudge_max 0.00 m  seed gap 66.0%
+  N=51  reach 1.95 / 2.52 / 3.38 m  nudge_max 2.83 m  seed gap 85.7%
+  N=52  reach 1.95 / 2.52 / 3.38 m  nudge_max 0.00 m  seed gap 85.4%
+  N=53  reach 1.95 / 3.19 / 3.38 m  nudge_max 0.00 m  seed gap 83.7%
+  N=54  reach 1.95 / 2.52 / 3.38 m  nudge_max 0.00 m  seed gap 85.1%
+  N=55  reach 2.76 / 4.65 / 6.86 m  nudge_max 0.00 m  seed gap 67.1%
+  N=56  reach 2.76 / 4.92 / 6.86 m  nudge_max 2.00 m  seed gap 65.8%
+  N=57  reach 2.52 / 4.07 / 6.08 m  nudge_max 2.00 m  seed gap 69.1%
+  N=58  reach 1.95 / 2.52 / 3.38 m  nudge_max 4.47 m  seed gap 84.5%
+  N=59  reach 1.95 / 2.52 / 3.38 m  nudge_max 0.00 m  seed gap 84.5%
+  N=60  reach 1.95 / 3.19 / 3.38 m  nudge_max 0.00 m  seed gap 82.4%
+
+== designs
+  nudge off: design_N None design_k_fit None meets_target None cov_target 95
+  nudge edge: design_N None design_k_fit None meets_target None cov_target 95
+  spread b11: design_N 49 design_k_fit 1 meets_target None cov_target 95
+
+== run info
+  nudge off: rows 60 sqft 82010 seed nested nudge off step_px 4 port 17.0
+  nudge edge: rows 60 sqft 82010 seed nested nudge edge step_px 4 port 17.0

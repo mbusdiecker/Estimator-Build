@@ -1,0 +1,207 @@
+{
+ "grid": {
+  "lo": 0.0,
+  "hi": 10.0,
+  "res": 0.05
+ },
+ "results": [
+  {
+   "oem": "q4000c",
+   "target_fpu": 1,
+   "target_units": 45,
+   "windows": [],
+   "matches": 0,
+   "fpu_at_0": 0,
+   "design_at_0": 6,
+   "fpu_at_max": 0,
+   "design_at_max": null,
+   "H0_by_N": {
+    "1": false,
+    "2": false,
+    "3": false,
+    "4": false,
+    "5": false,
+    "6": 0.0,
+    "7": 0.7,
+    "8": 0.23
+   },
+   "closest": [
+    1,
+    0.0,
+    0,
+    6
+   ],
+   "confirm_arith": {
+    "margin": 5.65,
+    "design_N": null,
+    "fpu": 0,
+    "k_port": 0
+   }
+  },
+  {
+   "oem": "signalmax",
+   "target_fpu": 4,
+   "target_units": 12,
+   "windows": [],
+   "matches": 0,
+   "fpu_at_0": 0,
+   "design_at_0": 7,
+   "fpu_at_max": 0,
+   "design_at_max": null,
+   "H0_by_N": {
+    "1": false,
+    "2": false,
+    "3": false,
+    "4": false,
+    "5": false,
+    "6": 0.94,
+    "7": 1.64,
+    "8": 1.17
+   },
+   "closest": [
+    4,
+    0.0,
+    0,
+    7
+   ],
+   "confirm_arith": {
+    "margin": 5.65,
+    "design_N": null,
+    "fpu": 0,
+    "k_port": 0
+   }
+  },
+  {
+   "oem": "surecall_5xmax",
+   "target_fpu": 1,
+   "target_units": 45,
+   "windows": [],
+   "matches": 0,
+   "fpu_at_0": 0,
+   "design_at_0": 6,
+   "fpu_at_max": 0,
+   "design_at_max": null,
+   "H0_by_N": {
+    "1": false,
+    "2": false,
+    "3": false,
+    "4": false,
+    "5": false,
+    "6": 0.0,
+    "7": 0.7,
+    "8": 0.23
+   },
+   "closest": [
+    1,
+    0.0,
+    0,
+    6
+   ],
+   "confirm_arith": {
+    "margin": 5.65,
+    "design_N": null,
+    "fpu": 0,
+    "k_port": 0
+   }
+  },
+  {
+   "oem": "adxv_mpr",
+   "target_fpu": 6,
+   "target_units": 8,
+   "windows": [
+    [
+     0.75,
+     1.9
+    ]
+   ],
+   "matches": 24,
+   "fpu_at_0": 8,
+   "design_at_0": 4,
+   "fpu_at_max": 1,
+   "design_at_max": 3,
+   "H0_by_N": {
+    "1": false,
+    "2": 15.47,
+    "3": 25.08,
+    "4": 25.55,
+    "5": 25.08,
+    "6": 26.02,
+    "7": 26.25,
+    "8": 26.25
+   },
+   "closest": null,
+   "confirm_arith": {
+    "margin": 5.65,
+    "design_N": 4,
+    "fpu": 3,
+    "k_port": 3
+   }
+  },
+  {
+   "oem": "adxv_lpr",
+   "target_fpu": 2,
+   "target_units": 23,
+   "windows": [],
+   "matches": 0,
+   "fpu_at_0": 1,
+   "design_at_0": 3,
+   "fpu_at_max": 0,
+   "design_at_max": null,
+   "H0_by_N": {
+    "1": false,
+    "2": 7.27,
+    "3": 17.11,
+    "4": 17.34,
+    "5": 17.11,
+    "6": 18.05,
+    "7": 18.28,
+    "8": 18.28
+   },
+   "closest": [
+    1,
+    0.0,
+    1,
+    3
+   ],
+   "confirm_arith": {
+    "margin": 5.65,
+    "design_N": null,
+    "fpu": 0,
+    "k_port": 0
+   }
+  },
+  {
+   "oem": "adxv_hpr",
+   "target_fpu": 12,
+   "target_units": 4,
+   "windows": [
+    [
+     5.05,
+     6.2
+    ]
+   ],
+   "matches": 24,
+   "fpu_at_0": 22,
+   "design_at_0": 4,
+   "fpu_at_max": 6,
+   "design_at_max": 4,
+   "H0_by_N": {
+    "1": 9.14,
+    "2": 25.31,
+    "3": 34.92,
+    "4": 35.39,
+    "5": 34.92,
+    "6": 35.86,
+    "7": 36.33,
+    "8": 36.09
+   },
+   "closest": null,
+   "confirm_arith": {
+    "margin": 5.65,
+    "design_N": 4,
+    "fpu": 12,
+    "k_port": 12
+   }
+  }
+ ]
+}

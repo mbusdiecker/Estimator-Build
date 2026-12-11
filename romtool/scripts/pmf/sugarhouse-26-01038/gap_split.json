@@ -1,0 +1,281 @@
+{
+ "floor": "floor4_s0_85ft.json",
+ "band": "B66_2100",
+ "threshold_dbm": -103.0,
+ "rsrp_offset_db": -30.8,
+ "margin_db": 8.0,
+ "n": 4,
+ "engine_coverage_pct_B66_same_run": 80.69,
+ "cases": [
+  {
+   "case": "1 Matt positions, Matt known power",
+   "scoring_set": "pmf cells",
+   "coverage_pct": 96.67,
+   "n_cells": 932
+  },
+  {
+   "case": "2 Matt positions, pmf power",
+   "scoring_set": "pmf cells",
+   "coverage_pct": 81.22,
+   "n_cells": 932,
+   "per_antenna_eirp_dbm": [
+    7.705,
+    9.334,
+    9.334,
+    7.705
+   ]
+  },
+  {
+   "case": "3 pmf autoplace positions, Matt known power",
+   "scoring_set": "pmf cells",
+   "coverage_pct": 96.24,
+   "n_cells": 932,
+   "positions_px": [
+    [
+     14.0,
+     16.0
+    ],
+    [
+     42.0,
+     16.0
+    ],
+    [
+     72.0,
+     16.0
+    ],
+    [
+     100.0,
+     16.0
+    ]
+   ]
+  },
+  {
+   "case": "4 pmf autoplace positions, pmf power",
+   "scoring_set": "pmf cells",
+   "coverage_pct": 80.69,
+   "n_cells": 932,
+   "engine_coverage_pct_same_run": 80.69
+  }
+ ],
+ "cell_sets": {
+  "pmf_set": {
+   "point_grid": "58 cols x 18 rows",
+   "step_px": 2,
+   "n_kept": 932,
+   "core_points_excluded": 112,
+   "corridor_points_in_set": 58,
+   "exterior_cells_in_map": 0,
+   "cores_count": false,
+   "corridors_count": true,
+   "exterior_count": false,
+   "note": "the cellular coverage-area rule leaves the core cells out; corridors are open/light class and stay in; the map has no exterior-class cells"
+  },
+  "comparison_sets": {
+   "new_nearest.json": {
+    "coverage_pct": 97.56,
+    "n_data_cells": 3522,
+    "core_cells_in_set": 333,
+    "corridor_cells_in_set": 175,
+    "no_data_cells_left_out": 503,
+    "note": "the comparison scoring set keeps cores; it is the digitized iBwave data cells"
+   },
+   "cst_nearest.json": {
+    "coverage_pct": 97.37,
+    "n_data_cells": 3385,
+    "core_cells_in_set": 339,
+    "corridor_cells_in_set": 181,
+    "no_data_cells_left_out": 640,
+    "note": "the comparison scoring set keeps cores; it is the digitized iBwave data cells"
+   }
+  }
+ },
+ "loss_terms": {
+  "remote_rated_out_dbm": 16.0,
+  "remote_out_dbm_per_carrier": 11.229,
+  "operators_sharing": 3.0,
+  "operator_split_db": 4.77,
+  "splitter": [
+   {
+    "ways": 4,
+    "part": "CS04-072-429",
+    "il_db": 6.2,
+    "x_px": 57.0,
+    "y_px": 16.0
+   }
+  ],
+  "cable_runs": [
+   {
+    "id": "L04_auto_auto_r1",
+    "from": "L04_auto_auto_src",
+    "to": "L04_auto_auto_rep",
+    "cable": "lmr400",
+    "length_m": 2.0,
+    "loss_db": 0.41,
+    "loss_dB_per_100m_at_2145": 20.25
+   },
+   {
+    "id": "L04_auto_auto_r2",
+    "from": "L04_auto_auto_s1",
+    "to": "L04_auto_auto_a1",
+    "cable": "ica12_50jpl",
+    "length_m": 24.5,
+    "loss_db": 2.85,
+    "loss_dB_per_100m_at_2145": 11.64
+   },
+   {
+    "id": "L04_auto_auto_r3",
+    "from": "L04_auto_auto_s1",
+    "to": "L04_auto_auto_a2",
+    "cable": "ica12_50jpl",
+    "length_m": 10.5,
+    "loss_db": 1.22,
+    "loss_dB_per_100m_at_2145": 11.64
+   },
+   {
+    "id": "L04_auto_auto_r4",
+    "from": "L04_auto_auto_s1",
+    "to": "L04_auto_auto_a3",
+    "cable": "ica12_50jpl",
+    "length_m": 10.5,
+    "loss_db": 1.22,
+    "loss_dB_per_100m_at_2145": 11.64
+   },
+   {
+    "id": "L04_auto_auto_r5",
+    "from": "L04_auto_auto_s1",
+    "to": "L04_auto_auto_a4",
+    "cable": "ica12_50jpl",
+    "length_m": 24.5,
+    "loss_db": 2.85,
+    "loss_dB_per_100m_at_2145": 11.64
+   },
+   {
+    "id": "L04_auto_auto_r6",
+    "from": "L04_auto_auto_u1",
+    "to": "L04_auto_auto_s1",
+    "cable": "coax_7_8in",
+    "length_m": 3.0,
+    "loss_db": 0.27,
+    "loss_dB_per_100m_at_2145": 9.09
+   },
+   {
+    "id": "L04_auto_auto_r7",
+    "from": "L04_auto_auto_rep",
+    "to": "L04_auto_auto_u1",
+    "cable": "fiber_sm",
+    "length_m": 36.95,
+    "loss_db": 0.0,
+    "loss_dB_per_100m_at_2145": 0.0
+   }
+  ],
+  "branch_hw_per_antenna": {
+   "L04_auto_auto_a1": {
+    "branch_loss_db": 0.2,
+    "parts": {
+     "connectors": 2,
+     "jumpers": 0,
+     "diplexers": 0
+    }
+   },
+   "L04_auto_auto_a2": {
+    "branch_loss_db": 0.2,
+    "parts": {
+     "connectors": 2,
+     "jumpers": 0,
+     "diplexers": 0
+    }
+   },
+   "L04_auto_auto_a3": {
+    "branch_loss_db": 0.2,
+    "parts": {
+     "connectors": 2,
+     "jumpers": 0,
+     "diplexers": 0
+    }
+   },
+   "L04_auto_auto_a4": {
+    "branch_loss_db": 0.2,
+    "parts": {
+     "connectors": 2,
+     "jumpers": 0,
+     "diplexers": 0
+    }
+   }
+  },
+  "branch_losses": {
+   "enabled": true,
+   "per_antenna_db": 0.2,
+   "parts": {
+    "connectors": 2,
+    "jumpers": 0,
+    "diplexers": 0
+   }
+  },
+  "antenna_gain_dbi_at_2145": 6.0,
+  "parity_check_per_antenna": [
+   {
+    "antenna": "AP1",
+    "eirp_dbm": 7.705,
+    "composite_solved": 1.71,
+    "composite_from_terms": 1.98
+   },
+   {
+    "antenna": "AP2",
+    "eirp_dbm": 9.334,
+    "composite_solved": 3.33,
+    "composite_from_terms": 3.61
+   },
+   {
+    "antenna": "AP3",
+    "eirp_dbm": 9.334,
+    "composite_solved": 3.33,
+    "composite_from_terms": 3.61
+   },
+   {
+    "antenna": "AP4",
+    "eirp_dbm": 7.705,
+    "composite_solved": 1.71,
+    "composite_from_terms": 1.98
+   }
+  ]
+ },
+ "effects": {
+  "power_effect_matt_positions_pts": -15.45,
+  "power_effect_autoplace_positions_pts": -15.56,
+  "placement_effect_at_known_power_pts": -0.43,
+  "placement_effect_at_pmf_power_pts": -0.54,
+  "scoring_set_effect_case1_new_map_pts": -0.89,
+  "scoring_set_effect_case1_cst_map_pts": -0.7
+ },
+ "matt": {
+  "composite_mean_dbm": 7.925000000000001,
+  "gain_dbi": 6.0,
+  "eirp_dbm": 13.925,
+  "positions_px": [
+   [
+    12.42,
+    16.8
+   ],
+   [
+    41.17,
+    16.8
+   ],
+   [
+    71.76,
+    16.8
+   ],
+   [
+    99.94,
+    16.8
+   ]
+  ],
+  "labels": [
+   "A-11",
+   "A-14",
+   "A-13",
+   "A-12"
+  ]
+ },
+ "run_json": "C:\\Users\\MattBusdiecker\\Documents\\AI Automations\\Estimator-Build-physics-ul\\romtool\\scripts\\pmf\\sugarhouse-26-01038\\fit-dry95\\pmf_q4000c.json",
+ "config": "ROMTOOL_CONFIG: margin 8 (body 3 + fading 5), drywall cores, reflection gain off; run flag wall-model multiwall_free_space"
+}

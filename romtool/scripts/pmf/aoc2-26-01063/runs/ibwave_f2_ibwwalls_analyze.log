@@ -1,0 +1,7 @@
+[reflgain_on] resampled onto OLD grid: 29204 in-outline cells with data
+[reflgain_on] DC.1 best shift -0.50 dB, SSE 177.711
+[reflgain_on] region residual means: {'open office (clutter o)': -1.82, 'closed rooms (clutter d)': 0.21, 'light office (clutter l)': 0.2, 'core (clutter c)': 3.97, 'next to the core (within 9 m)': -0.39}
+[reflgain_off] resampled onto OLD grid: 29204 in-outline cells with data
+[reflgain_off] DC.1 best shift +0.10 dB, SSE 104.049
+[reflgain_off] region residual means: {'open office (clutter o)': -1.75, 'closed rooms (clutter d)': -0.65, 'light office (clutter l)': -0.09, 'core (clutter c)': 2.43, 'next to the core (within 9 m)': -0.58}
+wrote C:\Users\MattBusdiecker\Documents\AI Automations\Estimator-Build-physics-ul\romtool\scripts\pmf\aoc2-26-01063\runs\ibwave_f2_ibwwalls_gap.json

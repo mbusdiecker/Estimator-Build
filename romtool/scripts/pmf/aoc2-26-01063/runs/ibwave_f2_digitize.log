@@ -1,0 +1,148 @@
+screenshot: (994, 685) (read only)
+legend label rows: 13  centers [np.float64(62.0), np.float64(100.0), np.float64(138.0), np.float64(157.0), np.float64(176.0), np.float64(195.0), np.float64(214.0), np.float64(233.0), np.float64(251.0), np.float64(270.0), np.float64(289.0), np.float64(301.0), np.float64(327.0)]
+   label   62.0 band y 65..98 rgb [255.0, 55.0, 255.0]
+   label  100.0 band y 103..136 rgb [255.0, 55.0, 55.0]
+   label  138.0 band y 141..155 rgb [255.0, 135.0, 55.0]
+   label  157.0 band y 160..174 rgb [255.0, 215.0, 55.0]
+   label  176.0 band y 179..193 rgb [255.0, 255.0, 55.0]
+   label  195.0 band y 198..212 rgb [55.0, 255.0, 55.0]
+   label  214.0 band y 217..231 rgb [55.0, 199.0, 91.0]
+   label  233.0 band y 236..249 rgb [55.0, 140.0, 55.0]
+   label  251.0 band y 254..268 rgb [55.0, 255.0, 255.0]
+   label  270.0 band y 273..287 rgb [95.0, 135.0, 255.0]
+   label  289.0 band y 292..299 rgb [55.0, 55.0, 202.0]
+   label  301.0 band y 304..325 rgb [55.0, 55.0, 202.0]
+curve vertices: [-45.0, -55.0, -62.5, -67.5, -72.5, -77.5, -82.5, -87.5, -92.5, -97.5, -101.5, -107.0, -116.0]
+map candidate px: 295463, thin-feature px removed: 38313
+  s=0.50 within cut 34.43%
+  s=0.60 within cut 66.45%
+  s=0.65 within cut 80.41%
+  s=0.70 within cut 85.40%
+  s=0.74 within cut 83.64%
+  s=0.78 within cut 81.12%
+  s=0.80 within cut 79.78%
+  s=0.85 within cut 76.77%
+  s=0.90 within cut 63.88%
+  s=1.00 within cut 39.34%
+brightness s=0.70, kept 252312 px (85.4%), value range -107.0..-45.0
+per-bin pixel shares {"(-50,-40]": 0.0, "(-60,-50]": 0.66, "(-65,-60]": 0.0, "(-70,-65]": 0.01, "(-75,-70]": 2.31, "(-80,-75]": 11.46, "(-85,-80]": 37.62, "(-90,-85]": 26.11, "(-95,-90]": 9.92, "(-100,-95]": 6.6, "(-103,-100]": 3.84, "(-110,-103]": 1.46}
+cumulative check (digitized px vs legend) {"-60": {"digitized_px": 0.67, "legend": 0.0}, "-65": {"digitized_px": 0.67, "legend": 0.0}, "-70": {"digitized_px": 0.68, "legend": 1.2}, "-75": {"digitized_px": 2.99, "legend": 5.6}, "-80": {"digitized_px": 14.45, "legend": 17.1}, "-85": {"digitized_px": 52.06, "legend": 51.9}, "-90": {"digitized_px": 78.17, "legend": 77.3}, "-95": {"digitized_px": 88.09, "legend": 87.9}, "-100": {"digitized_px": 94.7, "legend": 95.0}, "-103": {"digitized_px": 98.54, "legend": 97.0}, "-110": {"digitized_px": 100.0, "legend": 100.0}}
+largest palette component after closing: 298553 px
+contour px: 3235
+outline bbox x -2.9..283.9 y -2.3..160.1; contour x 39..981 y 136..659
+scale est: x 3.2845 y 3.2204 (anisotropy 1.990%)
+coarse best median 2.635 px sx 3.2517 sy 3.2043 tx 48.43 ty 143.37
+refined median 1.1022 px sx 3.24367 sy 3.20834 tx 50.430 ty 144.370
+corner distances px: 10.3, 1.0, 12.6, 75.7, 1.7, 2.0, 11.5, 76.7
+registration residual: edge-median 0.170 m, corner rms 5.972 m, corner max 11.818 m
+automatic disc/port candidates (for the record):
+   ( 701, 497) ring 10.28 (ring)
+   ( 811, 576) ring 10.14 (ring)
+   ( 766, 103) ring 10.13 (ring)
+   ( 832, 668) ring 10.05 (ring)
+   ( 809, 103) ring 9.85 (ring)
+   (  60, 340) ring 9.83 (ring)
+   ( 855, 576) ring 9.78 (ring)
+   ( 789, 669) ring 9.77 (ring)
+   (  43,  62) ring 9.76 (ring)
+   (  43, 214) ring 9.69 (ring)
+   (  43, 251) ring 9.69 (ring)
+   (  16, 341) ring 9.69 (ring)
+   (  63,  43) ring 9.62 (ring)
+   ( 101, 341) ring 9.62 (ring)
+   ( 816, 545) ring 9.61 (ring)
+   ( 773, 498) ring 9.56 (ring)
+   (  43, 138) ring 9.56 (ring)
+   (  44, 176) ring 9.56 (ring)
+   ( 138, 353) ring 9.56 (ring)
+   ( 880, 267) ring 9.55 (ring)
+   ( 390, 272) ring 9.55 (ring)
+   (  86, 372) ring 9.53 (ring)
+   ( 741,  88) ring 9.49 (ring)
+   (  43, 100) ring 9.42 (ring)
+   ( 694, 541) ring 9.41 (ring)
+   (  61, 301) ring 9.40 (ring)
+   (  92, 215) ring 9.39 (ring)
+   ( 827, 468) ring 9.39 (ring)
+   ( 736, 486) ring 9.36 (ring)
+   ( 550, 417) ring 9.36 (ring)
+   (  36, 372) ring 9.35 (ring)
+   ( 551, 269) ring 9.35 (ring)
+   ( 581, 560) ring 9.35 (ring)
+   (  91, 565) ring 9.35 (ring)
+   ( 425, 565) ring 9.35 (ring)
+   ( 822,  72) ring 9.33 (ring)
+   ( 287, 311) ring 9.27 (ring)
+   ( 364, 562) ring 9.25 (ring)
+   ( 789,  73) ring 9.24 (ring)
+   (  87, 177) ring 9.24 (ring)
+   (  85, 251) ring 9.22 (ring)
+   ( 751, 650) ring 9.19 (ring)
+   ( 612, 419) ring 9.19 (ring)
+   ( 252, 561) ring 9.19 (ring)
+   ( 752, 545) ring 9.17 (ring)
+   (  88,  63) ring 9.16 (ring)
+   (  88, 101) ring 9.16 (ring)
+   (  88, 139) ring 9.16 (ring)
+   ( 717, 645) ring 9.14 (ring)
+   ( 862, 498) ring 9.08 (ring)
+   (  89, 301) ring 9.08 (ring)
+   ( 778, 545) ring 9.07 (ring)
+   ( 873,  64) ring 9.01 (ring)
+   ( 438, 416) ring 8.98 (ring)
+   ( 768, 414) ring 8.84 (ring)
+   ( 278, 419) ring 8.84 (ring)
+   ( 571, 674) ring 8.63 (ring)
+   ( 626, 675) ring 8.54 (ring)
+   ( 648, 269) ring 8.52 (ring)
+   ( 329, 672) ring 8.37 (ring)
+   ( 439, 672) ring 8.37 (ring)
+   ( 747, 272) ring 8.32 (ring)
+   ( 375, 672) ring 8.22 (ring)
+   ( 410, 672) ring 8.22 (ring)
+   ( 271, 672) ring 8.15 (ring)
+   (  86, 673) ring 7.86 (ring)
+   ( 113, 673) ring 7.79 (ring)
+   ( 885, 239) ring 6.75 (ring)
+   ( 395, 244) ring 6.75 (ring)
+   ( 282, 391) ring 6.75 (ring)
+   ( 443, 387) ring 6.23 (ring)
+   ( 256, 532) ring 6.23 (ring)
+   ( 556, 239) ring 6.16 (ring)
+   (   6,  83) ring 5.87 (ring)
+   (   6, 109) ring 5.87 (ring)
+   (   6, 135) ring 5.87 (ring)
+   (   6, 161) ring 5.87 (ring)
+   (   6, 187) ring 5.87 (ring)
+   (   6, 213) ring 5.87 (ring)
+   (   6, 239) ring 5.87 (ring)
+   (   6, 265) ring 5.87 (ring)
+   (   6, 291) ring 5.87 (ring)
+   ( 985, 209) ring 4.78 (ring)
+   ( 985, 309) ring 4.78 (ring)
+   ( 985, 169) ring 4.71 (ring)
+   ( 985, 269) ring 4.71 (ring)
+   ( 985, 241) ring 4.56 (ring)
+   (  39,   0) ring 4.07 (dens)
+   (  65,   0) ring 4.07 (dens)
+   (  91,   0) ring 4.07 (dens)
+   ( 117,   0) ring 4.07 (dens)
+   ( 407, 491) ring 4.03 (ring)
+   ( 680, 400) ring 3.67 (ring)
+   (   5,   0) ring 3.48 (dens)
+  A-8 at ( 394, 268) w5 1.00 nearest auto ( 390, 272) d 5.7 px
+  A-11 at ( 568, 265) w5 0.56 nearest auto ( 551, 269) d 17.5 px
+  A-10 at ( 728, 249) w5 0.64 nearest auto ( 747, 272) d 29.8 px
+  A-9 at ( 884, 263) w5 1.00 nearest auto ( 880, 267) d 5.7 px
+  A-32 at ( 282, 415) w5 1.00 nearest auto ( 278, 419) d 5.7 px
+  A-35 at ( 443, 412) w5 1.00 nearest auto ( 438, 416) d 6.4 px
+  A-34 at ( 616, 415) w5 1.00 nearest auto ( 612, 419) d 5.7 px
+  A-33 at ( 774, 390) w5 0.60 nearest auto ( 768, 414) d 24.7 px
+  A-20 at (  95, 561) w5 0.96 nearest auto (  91, 565) d 5.7 px
+  A-23 at ( 256, 557) w5 1.00 nearest auto ( 252, 561) d 5.7 px
+  A-22 at ( 429, 561) w5 0.96 nearest auto ( 425, 565) d 5.7 px
+  A-21 at ( 585, 556) w5 0.96 nearest auto ( 581, 560) d 5.7 px
+S-port boxes (for the record): S-3 (652, 265), S-9 (546, 413), S-6 (353, 558)
+grid values valid: 23640 of 46455
+in-outline grid points: 29882
+wrote C:\Users\MattBusdiecker\Documents\AI Automations\Estimator-Build-physics-ul\romtool\scripts\pmf\aoc2-26-01063\runs\ibwave_f2_ibwave_bins.json

@@ -1,0 +1,170 @@
+== coverage table: min-band coverage at the port DL (%)
+ N     hex   gain_hex  spread_b11  nested_off
+ 1    19.7              59.0      54.8
+ 2     4.8    -14.9     71.8      70.8
+ 3    11.1     +6.3     72.3      75.5
+ 4     9.1     -2.0     88.3      74.2
+ 5    22.7    +13.6     78.3      71.9
+ 6    12.3    -10.4     84.6      71.3
+ 7    24.5    +12.2     78.3      67.7
+ 8    35.9    +11.4     77.7      69.0
+ 9    57.1    +21.2     89.4      66.4
+10    48.6     -8.5     89.0      68.6
+11    44.8     -3.8     88.1      71.8
+12    51.2     +6.4     91.1      72.6
+13    57.3     +6.1     88.7      70.9
+14    54.3     -3.0     90.4      70.3
+15    50.2     -4.1     91.6      69.3
+16    70.5    +20.3     90.9      72.0
+17    33.3    -37.2     81.0      67.4
+18    37.6     +4.3     77.8      68.8
+19    47.2     +9.6     81.8      68.1
+20    50.5     +3.3     78.2      67.9
+21    56.5     +6.0     85.1      68.7
+22    60.8     +4.3     84.4      69.4
+23    75.4    +14.6     84.7      68.8
+24    80.8     +5.4     86.1      69.9
+25    65.6    -15.2     83.6      67.9
+26    66.7     +1.1     84.3      68.5
+27    66.7     +0.0     83.7      67.8
+28    68.4     +1.7     85.1      67.5
+29    78.4    +10.0     87.0      69.4
+30    80.9     +2.5     87.1      69.4
+31    73.6     -7.3     88.0      70.9
+32    71.6     -2.0     87.5      70.4
+33    84.5    +12.9     91.4      69.4
+34    87.6     +3.1     92.1      70.1
+35    88.2     +0.6     92.3      69.4
+36    87.0     -1.2     92.6      69.5
+37    90.9     +3.9     92.1      69.5
+38    88.5     -2.4     92.6      68.6
+39    91.2     +2.7     93.5      69.4
+40    90.4     -0.8     93.2      69.8
+41    84.5     -5.9     92.5      66.0
+42    91.9     +7.4     92.2      66.5
+43    88.8     -3.1     92.2      66.2
+44    89.7     +0.9     93.0      66.3
+45    91.7     +2.0     94.0      68.4
+46    91.9     +0.2     93.8      68.1
+47    92.8     +0.9     94.1      67.8
+48    92.3     -0.5     94.5      69.7
+49    88.1     -4.2     95.0      69.8
+50    87.7     -0.4     93.0      69.0
+51    90.8     +3.1     93.3      69.8
+52    89.9     -0.9     93.0      69.3
+53    91.3     +1.4     93.8      68.2
+54    92.3     +1.0     94.0      68.5
+55    90.8     -1.5     93.5      68.5
+56    92.6     +1.8     93.4      68.2
+57    89.4     -3.2     93.8      67.8
+58    94.3     +4.9     94.4      67.8
+59    95.1     +0.8     94.2      67.7
+60    91.7     -3.4     94.5      67.6
+
+== drops from N to N+1 larger than 1 point on the hex curve
+  hex: N 1 -> 2 drops 14.9 points; the per-antenna EIRP drop for that step is 1.76 dB
+  hex: N 3 -> 4 drops 2.0 points; the per-antenna EIRP drop for that step is 0.97 dB
+  hex: N 5 -> 6 drops 10.4 points; the per-antenna EIRP drop for that step is 0.67 dB
+  hex: N 9 -> 10 drops 8.5 points; the per-antenna EIRP drop for that step is 0.41 dB
+  hex: N 10 -> 11 drops 3.8 points; the per-antenna EIRP drop for that step is 0.38 dB
+  hex: N 13 -> 14 drops 3.0 points; the per-antenna EIRP drop for that step is 0.30 dB
+  hex: N 14 -> 15 drops 4.1 points; the per-antenna EIRP drop for that step is 0.28 dB
+  hex: N 16 -> 17 drops 37.2 points; the per-antenna EIRP drop for that step is 0.25 dB
+  hex: N 24 -> 25 drops 15.2 points; the per-antenna EIRP drop for that step is 0.17 dB
+  hex: N 30 -> 31 drops 7.3 points; the per-antenna EIRP drop for that step is 0.14 dB
+  hex: N 31 -> 32 drops 2.0 points; the per-antenna EIRP drop for that step is 0.13 dB
+  hex: N 35 -> 36 drops 1.2 points; the per-antenna EIRP drop for that step is 0.12 dB
+  hex: N 37 -> 38 drops 2.4 points; the per-antenna EIRP drop for that step is 0.11 dB
+  hex: N 40 -> 41 drops 5.9 points; the per-antenna EIRP drop for that step is 0.10 dB
+  hex: N 42 -> 43 drops 3.1 points; the per-antenna EIRP drop for that step is 0.10 dB
+  hex: N 48 -> 49 drops 4.2 points; the per-antenna EIRP drop for that step is 0.09 dB
+  hex: N 54 -> 55 drops 1.5 points; the per-antenna EIRP drop for that step is 0.08 dB
+  hex: N 56 -> 57 drops 3.2 points; the per-antenna EIRP drop for that step is 0.08 dB
+  hex: N 59 -> 60 drops 3.4 points; the per-antenna EIRP drop for that step is 0.07 dB
+
+== design picks (default stop rule)
+  hex: design_N 59  design_k_fit 1  P_min 17.0 (row)  rows 60  engine_errors 0
+  spread b11: design_N 49  design_k_fit 1  P_min 17.0 (row)  rows 60  engine_errors 0
+  spread design_antennas: N 49 k_fit 1
+
+== knee rule (each step must add 5+ points) and first 95 percent
+  hex: knee N = 1
+  spread b11: knee N = 2
+  nested off: knee N = 2
+  hex: first N at 95.0 or more (recorded, 1-decimal rows) = 59
+  nested off: first N at 95.0 or more = None
+  spread b11: first N at 95.0 or more = 49
+
+== hex per-N record: scale, fill sites, added, rule, cover complete,
+   reach smallest/median/largest (m), seed gap (% at s = 1, own reach)
+  N= 1  scale 8.000  fill    1  added  0  rule exact  cover True   reach  21.70 /  21.70 /  21.70  gap  94.5%
+  N= 2  scale 24.250  fill    2  added  0  rule exact  cover True   reach   5.05 /   5.64 /   5.64  gap  99.2%
+  N= 3  scale 16.000  fill    3  added  0  rule exact  cover True   reach   5.53 /   5.97 /   6.18  gap  98.3%
+  N= 4  scale 8.000  fill    4  added  0  rule exact  cover True   reach   6.48 /   7.14 /   7.40  gap  96.7%
+  N= 5  scale 12.250  fill    5  added  0  rule exact  cover True   reach   3.91 /   4.22 /   9.30  gap  95.0%
+  N= 6  scale 10.375  fill    6  added  0  rule exact  cover True   reach   3.19 /   4.07 /   5.05  gap  97.8%
+  N= 7  scale 6.250  fill    7  added  0  rule exact  cover True   reach   4.51 /   6.08 /  13.01  gap  88.1%
+  N= 8  scale 4.281  fill    8  added  0  rule exact  cover True   reach   6.58 /   9.17 /  15.35  gap  74.9%
+  N= 9  scale 4.500  fill    9  added  0  rule exact  cover True   reach   6.18 /   7.31 /  14.54  gap  80.8%
+  N=10  scale 4.281  fill   10  added  0  rule exact  cover True   reach   6.18 /   7.57 /  14.63  gap  77.1%
+  N=11  scale 4.445  fill   11  added  0  rule exact  cover True   reach   5.05 /   6.77 /  12.67  gap  81.8%
+  N=12  scale 4.476  fill   12  added  0  rule exact  cover True   reach   3.91 /   5.41 /   8.67  gap  88.8%
+  N=13  scale 4.445  fill   13  added  0  rule exact  cover True   reach   3.91 /   5.41 /   8.74  gap  86.1%
+  N=14  scale 4.435  fill   13  added  1  rule add    cover True   reach   3.91 /   5.41 /   8.74  gap  83.9%
+  N=15  scale 5.375  fill   15  added  0  rule exact  cover True   reach   3.91 /   4.51 /   5.97  gap  89.4%
+  N=16  scale 4.832  fill   13  added  3  rule add    cover True   reach   3.91 /   5.05 /   8.81  gap  82.0%
+  N=17  scale 4.500  fill   17  added  0  rule exact  cover True   reach   3.38 /   4.92 /   7.74  gap  84.0%
+  N=18  scale 3.812  fill   18  added  0  rule exact  cover True   reach   3.74 /   5.64 /  10.64  gap  72.9%
+  N=19  scale 4.000  fill   19  added  0  rule exact  cover True   reach   3.38 /   4.79 /   7.90  gap  79.8%
+  N=20  scale 3.812  fill   20  added  0  rule exact  cover True   reach   3.74 /   5.05 /   8.81  gap  75.7%
+  N=21  scale 4.000  fill   21  added  0  rule exact  cover True   reach   3.57 /   4.92 /   8.52  gap  77.1%
+  N=22  scale 4.008  fill   22  added  0  rule exact  cover True   reach   3.38 /   4.37 /   7.57  gap  78.0%
+  N=23  scale 3.625  fill   23  added  0  rule exact  cover True   reach   3.57 /   4.92 /   7.90  gap  72.1%
+  N=24  scale 3.690  fill   22  added  2  rule add    cover True   reach   3.57 /   5.41 /   8.52  gap  66.2%
+  N=25  scale 2.969  fill   25  added  0  rule exact  cover True   reach   3.57 /   5.53 /   9.37  gap  56.4%
+  N=26  scale 3.650  fill   24  added  2  rule add    cover True   reach   3.74 /   4.37 /   7.57  gap  73.5%
+  N=27  scale 3.648  fill   27  added  0  rule exact  cover True   reach   3.38 /   4.37 /   7.57  gap  71.3%
+  N=28  scale 3.007  fill   28  added  0  rule exact  cover True   reach   3.57 /   4.92 /   7.90  gap  67.3%
+  N=29  scale 2.983  fill   27  added  2  rule add    cover True   reach   3.57 /   4.92 /   8.52  gap  58.6%
+  N=30  scale 2.969  fill   30  added  0  rule exact  cover True   reach   2.76 /   4.92 /   7.90  gap  64.8%
+  N=31  scale 3.812  fill   31  added  0  rule exact  cover True   reach   2.52 /   3.91 /   5.64  gap  80.7%
+  N=32  scale 3.625  fill   32  added  0  rule exact  cover True   reach   2.52 /   3.91 /   5.64  gap  80.0%
+  N=33  scale 3.479  fill   27  added  6  rule add    cover True   reach   2.76 /   3.38 /   5.64  gap  79.3%
+  N=34  scale 3.156  fill   34  added  0  rule exact  cover True   reach   2.98 /   3.74 /   6.08  gap  74.5%
+  N=35  scale 2.781  fill   35  added  0  rule exact  cover True   reach   2.98 /   4.37 /   6.86  gap  66.5%
+  N=36  scale 3.812  fill   36  added  0  rule exact  cover True   reach   1.95 /   3.38 /   5.17  gap  77.8%
+  N=37  scale 3.344  fill   37  added  0  rule exact  cover True   reach   2.76 /   3.38 /   5.64  gap  76.3%
+  N=38  scale 3.250  fill   38  added  0  rule exact  cover True   reach   2.52 /   3.74 /   5.64  gap  75.9%
+  N=39  scale 3.077  fill   35  added  4  rule add    cover True   reach   2.98 /   3.74 /   6.08  gap  70.1%
+  N=40  scale 2.692  fill   35  added  5  rule add    cover True   reach   2.98 /   4.51 /   6.86  gap  57.7%
+  N=41  scale 2.692  fill   35  added  6  rule add    cover True   reach   2.98 /   4.51 /   6.86  gap  55.9%
+  N=42  scale 2.688  fill   42  added  0  rule exact  cover True   reach   2.98 /   5.29 /   6.86  gap  53.2%
+  N=43  scale 2.571  fill   42  added  1  rule add    cover True   reach   3.38 /   4.79 /   6.86  gap  53.3%
+  N=44  scale 2.570  fill   44  added  0  rule exact  cover True   reach   2.76 /   4.37 /   6.86  gap  56.9%
+  N=45  scale 2.500  fill   45  added  0  rule exact  cover True   reach   3.38 /   5.05 /   6.86  gap  54.1%
+  N=46  scale 2.394  fill   42  added  4  rule add    cover True   reach   3.38 /   5.29 /   7.57  gap  41.8%
+  N=47  scale 2.419  fill   45  added  2  rule add    cover True   reach   3.57 /   4.51 /   6.86  gap  50.8%
+  N=48  scale 2.418  fill   48  added  0  rule exact  cover True   reach   3.57 /   4.92 /   6.86  gap  52.4%
+  N=49  scale 2.411  fill   48  added  1  rule add    cover True   reach   3.38 /   4.37 /   6.86  gap  51.6%
+  N=50  scale 2.411  fill   48  added  2  rule add    cover True   reach   3.38 /   4.92 /   6.86  gap  50.9%
+  N=51  scale 4.449  fill   38  added 13  rule add    cover True   reach   1.95 /   2.76 /   3.38  gap  83.5%
+  N=52  scale 4.449  fill   38  added 14  rule add    cover True   reach   1.95 /   2.76 /   3.38  gap  83.0%
+  N=53  scale 3.735  fill   45  added  8  rule add    cover True   reach   1.95 /   3.38 /   3.38  gap  80.5%
+  N=54  scale 4.332  fill   52  added  2  rule add    cover True   reach   1.95 /   2.76 /   3.38  gap  82.1%
+  N=55  scale 2.151  fill   54  added  1  rule add    cover True   reach   2.76 /   4.92 /   6.86  gap  41.4%
+  N=56  scale 2.151  fill   54  added  2  rule add    cover True   reach   2.76 /   5.05 /   6.86  gap  40.4%
+  N=57  scale 2.403  fill   54  added  3  rule add    cover True   reach   2.76 /   4.22 /   6.08  gap  53.0%
+  N=58  scale 4.183  fill   52  added  6  rule add    cover True   reach   1.95 /   2.98 /   3.38  gap  79.5%
+  N=59  scale 4.183  fill   52  added  7  rule add    cover True   reach   1.95 /   2.98 /   3.38  gap  79.2%
+  N=60  scale 3.589  fill   57  added  3  rule add    cover True   reach   1.95 /   3.19 /   3.38  gap  78.7%
+
+== run info
+  hex: rows 60 sqft 82010 seed hex step_px 4 port 17.0 port_dbm bisection rows 1
+  hex_cache.shape_memo = brief 13 _contrib_k1 shapes: module LRU keyed (engine model, band, position); a shape does not depend on N, so it is computed at most once per grid point for the whole run
+  hex_cache.shape_memo_kept = 20000
+  hex_cache.shapes_cached = 7524
+  hex_cache.reach_memo = _NestedReach._reach per (grid index, N)
+  hex_cache.hist_bin_db = None
+  hex_cache.sub_lattice_step_px = None
+  spread b11: rows 60 sqft 125009 seed spread design_N 49 P_min(row) 17.0
+  nested off: rows 60 design_N None

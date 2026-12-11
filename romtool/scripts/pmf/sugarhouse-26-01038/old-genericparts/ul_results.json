@@ -1,0 +1,328 @@
+{
+ "ue_tx_dbm": 23.0,
+ "edge_dbm": -103.0,
+ "tower_sens_10mhz_dbm": -101.5,
+ "bw_mhz": [
+  10.0,
+  5.0,
+  1.4
+ ],
+ "results": [
+  {
+   "oem": "q4000c",
+   "binding_group": "q4000c",
+   "port_design_dbm": 16.0,
+   "far_point_loss_db": 114.23,
+   "ul_input_dbm": -91.23,
+   "edge_dbm": -103.0,
+   "op_split_db": 4.77,
+   "snr_db": {
+    "10.0": 5.77,
+    "5.0": 8.78,
+    "1.4": 14.31
+   },
+   "ul_out_cap_dbm": 30.0,
+   "ul_out_per_band": {
+    "B2_1900": 22.0,
+    "B66_2100": 22.0,
+    "B12_700": 22.0,
+    "B5_850": 20.0
+   },
+   "donor_feeder_db": 4.52,
+   "donor_ant_gain_db": 9.0,
+   "ul_at_donor_ant_dbm": 13.25,
+   "tower_pl_per_bw_db": {
+    "10.0": 114.8,
+    "5.0": 117.8,
+    "1.4": 123.3
+   },
+   "fspl_max_km_per_bw": {
+    "10.0": 7.523,
+    "5.0": 10.639,
+    "1.4": 20.106
+   },
+   "nf_db": 7.0,
+   "source": "Nextivity QUATRA 4000c Bands table (image, 11-25): Uplink Power per band 22 dBm (B2, B4, B12, B13, B25, B48, B71), 20 dBm (B5), 19 dBm (B30, industrial only); carriers 10-20 MHz; NF 7 dB; System Gain 100 dB max. Per-band values are loaded composite ceilings; far-user line is gain-limited (a wideband AGC'd booster, not a per-UE regenerator toward the donor)",
+   "open_items": [
+    "tower path loss is a survey input; sensitivity is the 3GPP eNB reference (-101.5 dBm at 10 MHz) scaled by allocation width"
+   ]
+  },
+  {
+   "oem": "signalmax",
+   "binding_group": "signalmax",
+   "port_design_dbm": 17.0,
+   "far_point_loss_db": 115.23,
+   "ul_input_dbm": -92.23,
+   "edge_dbm": -103.0,
+   "op_split_db": 4.77,
+   "snr_db": {
+    "10.0": 3.77,
+    "5.0": 6.78,
+    "1.4": 12.31
+   },
+   "ul_out_cap_dbm": 30.0,
+   "ul_out_per_band": {
+    "B12_700": 23.49,
+    "B5_850": 23.31,
+    "B2_1900": 20.89,
+    "B66_2100": 21.41
+   },
+   "donor_feeder_db": 4.52,
+   "donor_ant_gain_db": 9.0,
+   "ul_at_donor_ant_dbm": -15.75,
+   "tower_pl_per_bw_db": {
+    "10.0": 85.8,
+    "5.0": 88.8,
+    "1.4": 94.3
+   },
+   "fspl_max_km_per_bw": {
+    "10.0": 0.267,
+    "5.0": 0.377,
+    "1.4": 0.713
+   },
+   "nf_db": 8.0,
+   "source": "SignalMax_Fiber_DAS_User_Guide (verified 11-25): Noise Figure <8 dB (8.0 used), Maximum Uplink Power 30 dBm EIRP, Maximum Gain 64 dB <1 GHz / 72 dB >1 GHz (72 used, high-band binding); per-band UL values from SignalMax_Fiber_DAS_Data_Sheet are loaded ceilings; far-user line is gain-limited",
+   "open_items": [
+    "tower path loss is a survey input; sensitivity is the 3GPP eNB reference (-101.5 dBm at 10 MHz) scaled by allocation width"
+   ]
+  },
+  {
+   "oem": "surecall_5xmax",
+   "binding_group": "5xmax",
+   "port_design_dbm": 16.0,
+   "far_point_loss_db": 114.23,
+   "ul_input_dbm": -91.23,
+   "edge_dbm": -103.0,
+   "op_split_db": 4.77,
+   "snr_db": {
+    "10.0": 4.77,
+    "5.0": 7.78,
+    "1.4": 13.31
+   },
+   "ul_out_cap_dbm": 26.0,
+   "ul_out_per_band": null,
+   "donor_feeder_db": 4.52,
+   "donor_ant_gain_db": 9.0,
+   "ul_at_donor_ant_dbm": -14.75,
+   "tower_pl_per_bw_db": {
+    "10.0": 86.8,
+    "5.0": 89.8,
+    "1.4": 95.3
+   },
+   "fspl_max_km_per_bw": {
+    "10.0": 0.299,
+    "5.0": 0.424,
+    "1.4": 0.8
+   },
+   "nf_db": 8.0,
+   "source": "surecall.com 5X Max spec sheet (sheet-verified 11-25): Maximum Gain 72 dB, Max Uplink Power 26.0 dBm, Noise Figure <8 dB (8.0 used), Maximum Output Power 1 W EIRP; NF conservatively taken at the spec edge",
+   "open_items": [
+    "tower path loss is a survey input; sensitivity is the 3GPP eNB reference (-101.5 dBm at 10 MHz) scaled by allocation width"
+   ]
+  },
+  {
+   "oem": "adxv_mpr",
+   "binding_group": "adxv_high37",
+   "port_design_dbm": 37.0,
+   "far_point_loss_db": 127.23,
+   "ul_input_dbm": -104.23,
+   "edge_dbm": -95.0,
+   "op_split_db": 4.77,
+   "snr_db": {
+    "10.0": -5.62,
+    "5.0": -2.61,
+    "1.4": 2.92
+   },
+   "ul_out_cap_dbm": null,
+   "ul_out_per_band": null,
+   "donor_feeder_db": 4.52,
+   "donor_ant_gain_db": 19.1,
+   "ul_at_donor_ant_dbm": -9.65,
+   "tower_pl_per_bw_db": {
+    "10.0": 91.9,
+    "5.0": 94.9,
+    "1.4": 100.4
+   },
+   "fspl_max_km_per_bw": {
+    "10.0": 0.496,
+    "5.0": 0.701,
+    "1.4": 1.325
+   },
+   "nf_db": 5.39,
+   "source": "ADX V Series Gain table: UL -20..+10 dB END-TO-END (head end included), NF 5 dB at max gain; plus SDRC donor front end (owner-provided 11-25: UL gain 57/62/70/71 dB for 700/850/PCS/AWS, matching its DL max gains, composite UL out +22 dBm)",
+   "open_items": [
+    "tower path loss is a survey input; sensitivity is the 3GPP eNB reference (-101.5 dBm at 10 MHz) scaled by allocation width"
+   ]
+  },
+  {
+   "oem": "adxv_lpr",
+   "binding_group": "adxv_lpr_hi",
+   "port_design_dbm": 20.0,
+   "far_point_loss_db": 118.23,
+   "ul_input_dbm": -95.23,
+   "edge_dbm": -103.0,
+   "op_split_db": 4.77,
+   "snr_db": {
+    "10.0": 3.38,
+    "5.0": 6.39,
+    "1.4": 11.92
+   },
+   "ul_out_cap_dbm": null,
+   "ul_out_per_band": null,
+   "donor_feeder_db": 4.52,
+   "donor_ant_gain_db": 19.1,
+   "ul_at_donor_ant_dbm": -0.65,
+   "tower_pl_per_bw_db": {
+    "10.0": 100.9,
+    "5.0": 103.9,
+    "1.4": 109.4
+   },
+   "fspl_max_km_per_bw": {
+    "10.0": 1.397,
+    "5.0": 1.976,
+    "1.4": 3.735
+   },
+   "nf_db": 5.39,
+   "source": "ADX V Series Gain table: UL -20..+10 dB END-TO-END (head end included), NF 5 dB at max gain; plus SDRC donor front end (owner-provided 11-25: UL gain 57/62/70/71 dB for 700/850/PCS/AWS, matching its DL max gains, composite UL out +22 dBm)",
+   "open_items": [
+    "tower path loss is a survey input; sensitivity is the 3GPP eNB reference (-101.5 dBm at 10 MHz) scaled by allocation width"
+   ]
+  },
+  {
+   "oem": "adxv_hpr",
+   "binding_group": "adxv_hpr_hi",
+   "port_design_dbm": 46.0,
+   "far_point_loss_db": 136.23,
+   "ul_input_dbm": -113.23,
+   "edge_dbm": -95.0,
+   "op_split_db": 4.77,
+   "snr_db": {
+    "10.0": -14.62,
+    "5.0": -11.61,
+    "1.4": -6.08
+   },
+   "ul_out_cap_dbm": null,
+   "ul_out_per_band": null,
+   "donor_feeder_db": 4.52,
+   "donor_ant_gain_db": 19.1,
+   "ul_at_donor_ant_dbm": -18.65,
+   "tower_pl_per_bw_db": {
+    "10.0": 82.9,
+    "5.0": 85.9,
+    "1.4": 91.4
+   },
+   "fspl_max_km_per_bw": {
+    "10.0": 0.176,
+    "5.0": 0.249,
+    "1.4": 0.47
+   },
+   "nf_db": 5.39,
+   "source": "ADX V Series Gain table: UL -20..+10 dB END-TO-END (head end included), NF 5 dB at max gain; plus SDRC donor front end (owner-provided 11-25: UL gain 57/62/70/71 dB for 700/850/PCS/AWS, matching its DL max gains, composite UL out +22 dBm)",
+   "open_items": [
+    "tower path loss is a survey input; sensitivity is the 3GPP eNB reference (-101.5 dBm at 10 MHz) scaled by allocation width"
+   ]
+  },
+  {
+   "oem": "comba_mruc",
+   "binding_group": "comba_mruc",
+   "port_design_dbm": 17.0,
+   "far_point_loss_db": 115.23,
+   "ul_input_dbm": -92.23,
+   "edge_dbm": -103.0,
+   "op_split_db": 4.77,
+   "snr_db": {
+    "10.0": 5.77,
+    "5.0": 8.78,
+    "1.4": 14.31
+   },
+   "ul_out_cap_dbm": 19.0,
+   "ul_out_per_band": null,
+   "donor_feeder_db": 4.52,
+   "donor_ant_gain_db": 9.0,
+   "ul_at_donor_ant_dbm": 23.48,
+   "tower_pl_per_bw_db": {
+    "10.0": 125.0,
+    "5.0": 128.0,
+    "1.4": 133.5
+   },
+   "fspl_max_km_per_bw": {
+    "10.0": 24.425,
+    "5.0": 34.542,
+    "1.4": 65.277
+   },
+   "nf_db": 6.0,
+   "source": "ComFlex NG system chain (MRUc DS 1-0-2 + Consumer Signal Booster DS 0-0-5, 11-25): MRUc UL gain 35 dB with UL output -15 dBm (mid-stage cap), then the MU BDA card UL gain 80 dB with UL output +19 dBm per band (MU-BDA20-2B sheets); NF 6 dB; Part 20 consumer class, so the 1 W (30 dBm EIRP incl. donor antenna) composite ceiling applies - the model previously omitted the whole MU/BDA stage, which is why the row looked absurd",
+   "open_items": [
+    "tower path loss is a survey input; sensitivity is the 3GPP eNB reference (-101.5 dBm at 10 MHz) scaled by allocation width"
+   ]
+  },
+  {
+   "oem": "jma_t19awe",
+   "binding_group": "jma_t19awe",
+   "port_design_dbm": 46.0,
+   "far_point_loss_db": 136.23,
+   "ul_input_dbm": -113.23,
+   "edge_dbm": -95.0,
+   "op_split_db": 4.77,
+   "snr_db": {
+    "10.0": -24.23,
+    "5.0": -21.22,
+    "1.4": -15.69
+   },
+   "ul_out_cap_dbm": 26.0,
+   "ul_out_per_band": null,
+   "donor_feeder_db": 4.52,
+   "donor_ant_gain_db": 19.1,
+   "ul_at_donor_ant_dbm": 20.35,
+   "tower_pl_per_bw_db": {
+    "10.0": 121.9,
+    "5.0": 124.9,
+    "1.4": 130.4
+   },
+   "fspl_max_km_per_bw": {
+    "10.0": 15.679,
+    "5.0": 22.174,
+    "1.4": 41.905
+   },
+   "nf_db": 15.0,
+   "source": "JMA TEKO TRU/TRL datasheets (TRU35T35TWM, TRL7S8SC8A19AW23): MU UL RF gain out 47 dB, remote UL NF 14-15 dB per band; max UL output at the POI assumed +10 dBm (owner assumption 11-25; never binds for a single far user); host path = 5X Max (72 dB gain and 26.0 dBm max uplink power, surecall.com spec sheet 11-25); cap shown is the host's; Optical uplink output power 6 dBm is the 1550 nm LIGHT level (optical block: nominal input +6 down to -4 dBm, 10 dB optical link budget with AGC holding constant RF gain over the span) - a fiber-link spec, not an RF UL cap; T19AWE power still unpublished",
+   "open_items": [
+    "tower path loss is a survey input; sensitivity is the 3GPP eNB reference (-101.5 dBm at 10 MHz) scaled by allocation width"
+   ]
+  },
+  {
+   "oem": "sdrc_only",
+   "binding_group": "sdrc_only",
+   "port_design_dbm": 17.0,
+   "far_point_loss_db": 115.23,
+   "ul_input_dbm": -92.23,
+   "edge_dbm": -103.0,
+   "op_split_db": 4.77,
+   "snr_db": {
+    "10.0": 5.77,
+    "5.0": 8.78,
+    "1.4": 14.31
+   },
+   "ul_out_cap_dbm": 22.0,
+   "ul_out_per_band": null,
+   "donor_feeder_db": 4.52,
+   "donor_ant_gain_db": 19.1,
+   "ul_at_donor_ant_dbm": -6.65,
+   "tower_pl_per_bw_db": {
+    "10.0": 94.9,
+    "5.0": 97.9,
+    "1.4": 103.4
+   },
+   "fspl_max_km_per_bw": {
+    "10.0": 0.761,
+    "5.0": 1.076,
+    "1.4": 2.034
+   },
+   "nf_db": 6.0,
+   "source": "SDRC_Datasheet_v3_SS.pdf (v0.2, 09/23/2024, sheet-verified 11-25): Maximum Gain (DL/UL) per band 57 dB (700 B12/13), 62 dB (Cellular 850 B5), 70 dB (PCS B25), 71 dB (AWS-1 B4); Composite UL Output Power 22 dBm max; Noise Figure 11 dB at 700/850 and 6 dB at PCS/AWS-1 at max gain; Part 20 certified (22 dBm within the 30 dBm consumer composite cap)",
+   "open_items": [
+    "tower path loss is a survey input; sensitivity is the 3GPP eNB reference (-101.5 dBm at 10 MHz) scaled by allocation width"
+   ]
+  }
+ ]
+}

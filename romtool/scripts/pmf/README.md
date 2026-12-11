@@ -1,7 +1,129 @@
 # Sugar House 26-01038: mW power-budget multi-floor check (pmf.py)
 
 Scripts are in this folder (pmf.py, ibwloss.py, combine_oems.py). The floor trace and run outputs are in sugarhouse-26-01038/. Example: `uv run python scripts/pmf/pmf.py scripts/pmf/sugarhouse-26-01038/floor4_soup.json adxv_mid_high 37 --bands B2_1900,B66_2100 --kmax 24 --span 30` from the romtool folder.
-Outputs: pmf_{q4000c,signalmax,5xmax,adxv_mid33,adxv_mid37,adxv_low33,adxv_high37,adxv_lpr_lo,adxv_lpr_hi,adxv_hpr_lo,adxv_hpr_hi,comba_mruc,jma_t19awe,sdrc_only}.json/.log plus oem_results.json. Floor 4 soup (10,831 sq ft), iBwave drywall table, thr -103, offset -30.8, ops 3, target 98% min band, 45 floors, even seed capped at N.
+Outputs: pmf_{q4000c,signalmax,5xmax,adxv_mid33,adxv_mid37,adxv_low33,adxv_high37,adxv_lpr_lo,adxv_lpr_hi,adxv_hpr_lo,adxv_hpr_hi,comba_mruc,jma_t19awe,sdrc_only}.json/.log plus oem_results.json. Floor 4 soup (10,831 sq ft), iBwave drywall table, thr -103 (-95 for adxv_low33, adxv_high37, adxv_hpr_lo, adxv_hpr_hi and jma_t19awe; each JSON records its thr), offset -30.8, ops 3, target 98% min band, 45 floors, even seed capped at N.
+
+## Calibration margin and per-port riser (2026-11-30, later)
+
+These rows replace the datasheet-parts tables below. The no-margin outputs are in sugarhouse-26-01038/old-datasheet-nomargin/.
+
+Matt's Sugar House iBwave designs at 4 SC-528W per floor: QUATRA 4000c 1 floor per CU, SignalMax 4 floors per RU (1 per port), Comba MRUc 8 floors per MRU (1 per port), ADX V LPR 2 floors per remote. With the datasheet parts the engine had 4.6 to 6 dB more headroom than these designs show, so it fed 3 floors per port.
+
+Changes:
+- config coverage_margin has a new calibration_db of 4.6 dB, added to every coverage threshold with body loss and fast fading (both still 0). Later on 2026-11-30 Matt moved the 4.6 dB into the body loss and fast fading margin: body_loss_db 3.0 (his figure from 2026-11-29), fast_fading_db 1.6 and calibration_db 0. The total is the same, so no result changes. With the unit mid-stack and its own riser on every port, only 4.59 to 4.68 dB fits all four designs. That window is narrower than the 0.25 dB bisection step. The cause of the optimism is not yet traced; candidates are the free space path loss exponent, the diagonal wall undercount and SC-528W peak gain applied in every direction.
+- combine_oems.py no longer multiplies floors per port by the port count. A multi-port unit sits mid-stack and each port carries 1/2 in riser to its own floors, so the farthest floor is F // 2 floors away. Floors per unit is the largest F whose farthest port still passes. Each row names the unit (CU, RU, booster, remote, MRU, SDRC repeater).
+- stack_check.py does the same. The homerun from the unit to a port's first floor is one continuous cable with no mid-run connectors; the trunk past it keeps the tap connectors. It reports floors per unit and homerun riser floors per unit.
+
+| OEM | unit | ports | N | floors/port | floors/unit (stack) | units for 45 floors | worst margin dB | Matt's design |
+|---|---|---|---|---|---|---|---|---|
+| q4000c | CU | 1 | 4 | 1 | 1 | 45 | 1.41 | 1 floor per CU |
+| signalmax | RU | 4 | 4 | 1 | 4 | 12 | 1.16 | 4 floors per RU |
+| surecall_5xmax | booster | 1 | 4 | 1 | 1 | 45 | 1.41 | iBwave design not used (see below) |
+| adxv_mpr | remote | 1 | 4 | 6 | 6 | 8 | 1.35 | none given |
+| adxv_lpr | remote | 1 | 4 | 2 | 2 | 23 | 1.28 | 2 floors per remote |
+| adxv_hpr | remote | 1 | 4 | 12 | 12 | 4 | 0.69 | none given |
+| comba_mruc | MRU | 8 | 4 | 1 | 8 | 6 | -0.01 | 8 floors per MRU |
+| jma_t19awe | remote | 1 | 4 | 12 | 12 | 4 | 0.69 | none given |
+| sdrc_only | SDRC system | 3 | 4 | 1 | 3 | 15 | 0.58 | 3 floors per system |
+
+5X Max (Matt, 2026-11-30): the iBwave 5X Max design is mis-built, and the model's reading stands. That design shows 15.52, 15.23 and 14.95 dBm per AWS carrier out of the booster, about 20.0 dBm for the band, while the datasheet gives +16 dBm for the band shared by 3 operators (11.23 dBm per carrier). The 5X Max row stays at 1 floor per booster, and the 5 floor DN-44FE layout is not a calibration reference.
+
+SDRC (Matt, 2026-11-30): the design has one SDRC-17 card per band per carrier. Three carrier donor antennas feed three surge arrestors and three SDR-CHC-V donor ports. Each channelized output goes to its own card, the cards return to the SDR-CHC-V sum side, and each sum port feeds one input of a JMA T-HC3-4 3x3 hybrid. Each hybrid output feeds one floor. The run models one system as 3 ports at 15.77 dBm per band: 17 dBm per carrier card, less 1.0 dB for the SDR-CHC-V on AWS and 5.00 dB for the hybrid, with three carriers on every output. The hybrid loss is the coupling loss on Matt's iBwave T-HC3-4 part (5.00 dB from 698 to 2700 MHz, isolation 25 dB below 2500 MHz and 23 dB above, VSWR 1.20:1 and 1.25:1), 0.23 dB over the ideal 4.77 dB split. Result: N=4, 3 floors per system, 15 systems, stack margin 0.58 dB. The ideal-split run (16.0 dBm, margin 0.82 dB) is in sugarhouse-26-01038/old-sdrc-ideal-hybrid/. The one-module run is in sugarhouse-26-01038/old-sdrc-1port/. The equipment list shows the PCS cards in DFE mode at -2 dBm and has no 700 or 850 cards. Matt ruled both a design mistake on 2026-11-30: PCS runs in BDA mode at 17 dBm, and 700 and 850 cards go in added chassis and feed the same SDR-CHC-V units. The SDR-CHC-V loses 0.7 dB on 700, 850 and PCS, so those bands get 16.07 dBm per output. The run uses the AWS figure (15.77 dBm) on every band. AWS sets the floor count, so the 0.3 dB on the other bands does not change it. One system then holds 12 cards (4 bands for each of 3 carriers). An SDRC-CHA-5 holds 5 cards, so a system needs at least 3 chassis.
+
+Edge check (edge_check.py): P_min is the top of a 0.25 dB bisection step and coverage moves in grid-point steps, so a floor that misses P_min by less than one step now gets its own coverage run at the delivered power. The Comba 8th floor (4 floors of riser, 2.35 dB, against 2.34 dB of headroom, shown as -0.01 dB margin) delivers 14.65 dBm and covers 98.18% at B66, 99.43% at B2 and 100% at the low bands, so the MRU feeds 8 floors. The same check lifts the ADX V LPR flat k to 3 (98.08% at 14.51 dBm), but the stack check, which counts the tap and connector loss, keeps it at 2 floors per remote. SignalMax, Comba and SDRC reach 98.1% at N=3 with the port at full power; SDRC keeps N=3 because one floor per port is all it feeds. The uplink check is unchanged: ADX V MPR, HPR and JMA still show negative uplink SNR at the unit.
+
+## Rerun with the design's datasheet parts (2026-11-30)
+
+These rows replace the 2026-11-29 table below. The generic-parts outputs are in sugarhouse-26-01038/old-genericparts/.
+
+The 2026-11-29 runs used the engine's generic parts: a 2 dBi omni at every band, branch coax at 14.4 dB/100 m at 2 GHz, and splitters at 3.5, 5.5 and 7.5 dB. Every Sugar House iBwave equipment list (5X Max, ADX V LP, Comba, Nextivity, SDRC, Comparison, SureCall) uses the SureCall SC-528W antenna at 4 per floor, RFS ICA12-50JPL branch cable and Westell CS04-07x splitters. Those parts are now in config/default.json with their datasheet values:
+- SureCall SC-528W (datasheet V1.0, 2014): 2 dBi at 617 to 697 MHz, 4 dBi at 698 to 960 MHz, 6 dBi at 1710 to 2700 MHz, 50 W. A band outside these rows stops the run with an AutoplaceError.
+- RFS ICA12-50JPL (REV X, 04 Sep 2025): 11.20 dB/100 m at 2000 MHz, 11.50 at 2100, 7.08 at 900, with the full anchor table from 150 to 6000 MHz.
+- Westell CS04-07x (IBW-CS04-07X-429-Series-DS-07092024): 2-way CS04-070-429 3.25 dB, 3-way CS04-071-429 4.9 dB, 4-way CS04-072-429 6.2 dB, taken as the datasheet maximum total loss.
+
+Engine changes: antennas can carry gain_db_by_freq rows (cascade.antenna_gain_db), and a request can name splitter_family, which swaps the splitter losses for that run without changing the shipped config. pmf.py takes --antenna, --branch-cable and --splitter-family and records them in each JSON under "parts". stack_check.py passes the same parts to the engine. Tests are in tests/test_datasheet_parts.py. The parts catalog roles for the two new parts say "no ANS standard yet" because neither part is in the ANS quote history.
+
+All 14 runs used `--antenna surecall_sc528w --branch-cable ica12_50jpl --splitter-family westell_cs04_07x`. No run had an engine error.
+
+| Run | design N, k (generic parts) | design N, k (datasheet parts) |
+|---|---|---|
+| 5xmax | 6, 1 | 4, 3 |
+| q4000c | 6, 1 | 4, 3 |
+| signalmax | 4, 1 | 4, 3 |
+| comba_mruc | 4, 1 | 4, 3 |
+| sdrc_only | 4, 1 | 4, 3 |
+| adxv_lpr_lo | 4, 15 | 3, 24 |
+| adxv_lpr_hi | 3, 1 | 4, 6 |
+| adxv_low33 | 3, 24 | 2, 24 |
+| adxv_mid33 | 4, 12 | 4, 24 |
+| adxv_mid37 | 4, 18 | 3, 24 |
+| adxv_high37 | 6, 8 | 4, 18 |
+| adxv_hpr_lo | 2, 54 | 2, 75 |
+| adxv_hpr_hi | 4, 19 | 4, 37 |
+| jma_t19awe | 4, 19 | 4, 37 |
+
+| OEM | N | k flat | k stack | remotes (stack) | worst stack margin dB | cov confirmed % |
+|---|---|---|---|---|---|---|
+| q4000c | 4 | 3 | 2 | 23 | 1.98 | 98.6 |
+| signalmax | 4 | 3 | 3 | 4 | 0.09 | 99.1 |
+| surecall_5xmax | 4 | 3 | 2 | 23 | 1.98 | 98.6 |
+| adxv_mpr | 4 | 18 | 9 | 5 | 0.87 | 98.8 |
+| adxv_lpr | 4 | 6 | 4 | 12 | 0.79 | 98.2 |
+| adxv_hpr | 4 | 37 | 15 | 3 | 0.97 | 98.2 |
+| comba_mruc | 4 | 3 | 3 | 2 | 0.09 | 99.1 |
+| jma_t19awe | 4 | 37 | 15 | 3 | 0.97 | 98.2 |
+| sdrc_only | 4 | 3 | 3 | 15 | 0.09 | 99.1 |
+
+Column meanings:
+- N: antennas per floor in the design.
+- k flat: floors one remote port can feed when the port output splits evenly to k floors through a k-way splitter tree plus one riser run. It comes from pmf.py and is confirmed by a coverage placement at the delivered power.
+- k stack: floors one remote port can feed on a real riser trunk, where each floor taps off a 1/2 in trunk and the top floor sees the most riser and tap loss. It comes from stack_check.py and is the number to use. It is never above k flat.
+- Remotes (stack): remotes needed for 45 floors at k stack, counting every port on the remote. SignalMax has 4 ports, so 3 floors per port is 12 floors per remote.
+- Worst stack margin dB: port power minus P_min minus the trunk loss to the worst floor at k stack, for the band group that limits the design. P_min is the lowest power at the floor input that still gives 98% coverage. 0.09 dB means the worst floor passes with almost nothing to spare.
+- Cov confirmed %: coverage of the weakest band from the confirming placement at k flat.
+
+Every OEM now designs at 4 antennas per floor or fewer, which matches the iBwave AWS designs. The 5X Max passes at N=3 with 1 floor per port (99.9%). The driver picks N=4 because it feeds 3 floors per port.
+
+Open items:
+- ul_check.py shows negative uplink margins for the high power remotes: adxv_mpr (-5.6, -2.6, 2.9), adxv_hpr (-14.6, -11.6, -6.1) and jma (-24.2, -21.2, -15.7). The other OEMs are positive. Long k values on these remotes need an uplink limit before they go into a ROM.
+- The 5X Max iBwave design feeds floors 4 to 8 (5 floors) from one booster through a DN-44FE tapper and splitters. The engine gives 3 floors per port with an equal split tree. The tapper layout is not modeled. Matt ruled on 2026-11-30 that this design is mis-built (it runs the booster about 4 dB above the datasheet), so it is not a reference.
+- The 5X Max-JMA equipment list has only SC-230W donor antennas and no indoor antennas, so the JMA runs use the SC-528W from the other lists.
+- The publicsafety and headend copies of pmf.py do not have these changes yet.
+
+## Rerun with the corrected driver (2026-11-29)
+
+These rows replace the design rows in the dated sections below, which stay as the record. The original nmin 3 outputs are in sugarhouse-26-01038/old-nmin3/.
+
+Changes in pmf.py, made at Matt's direction to remove hard coding:
+- The plate search starts at N=1 (it was 3).
+- The between-floors split is the lowest-loss tree of config splitter parts (2-way 3.5, 3-way 5.5, 4-way 7.5 dB). It was 10log10(k) plus a flat 0.5 dB.
+- Riser loss is the 1/2 in coax interpolated at the highest band frequency in the run. It was 2.0 GHz for every run.
+- Connector, jumper and diplexer loss from config branch_hardware is now passed to the engine. It was off.
+- When coverage holds at the bottom of the bisection span, P_min reports the span floor and sets P_min_at_span_floor. All runs used span 60 dB and no row hit the floor.
+- The area rule, the 5-point step, the grid step and the DL gain are now arguments, and each JSON records them.
+- An engine error now stops the run with exit 2 and status ENGINE_ERROR. It was recorded as 0% coverage. No run had an error.
+
+stack_check.py now reads each OEM's design N (it read N=4 for every OEM), takes the engine inputs from the binding pmf run, and works out riser loss per band group. ul_check.py had a misspelled constant that stopped it from writing ul_results.json. That is fixed.
+
+| OEM | design N (was) | k flat (was) | k stack | remotes | cov confirmed % |
+|---|---|---|---|---|---|
+| q4000c | 6 (4) | 1 (1) | 1 | 45 | 98.6 |
+| signalmax | 4 (4) | 1 (1) | 1 | 12 | 98.2 |
+| surecall_5xmax | 6 (4) | 1 (1) | 1 | 45 | 98.6 |
+| adxv_mpr | 6 (6) | 8 (11) | 5 | 9 | 98.6 |
+| adxv_lpr | 3 (4) | 1 (2) | 1 | 45 | 99.1 |
+| adxv_hpr | 4 (4) | 19 (27) | 11 | 5 | 98.1 |
+| comba_mruc | 4 (4) | 1 (1) | 1 | 6 | 98.2 |
+| jma_t19awe | 4 (4) | 19 (27) | 11 | 5 | 98.2 |
+| sdrc_only | 4 (4) | 1 (1) | 1 | 45 | 98.2 |
+
+Remotes is the stack check count. Q4000C and 5X Max fell to 97.2% at N=4 once branch hardware was counted, so they move to N=6. Coverage at N=7 (95.3%) is below N=6 because the even seed moves every antenna when N changes. The LPR lost its 2 floors per remote at N=4 for the same branch loss reason, so it no longer matches the iBwave low power layout.
+
+Engine review (2026-11-29) found the link budget arithmetic correct but the coverage prediction optimistic. Each item below lowers the antenna count and needs Matt's decision before these rows go into a ROM:
+- Fade and body margin: settled 2026-11-29. The engine now has a coverage_margin switch in config (body loss plus fast fading, added to every threshold). Matt gave 3 dB and 5 dB, then set his Sugar House iBwave designs as the reference: carrier AWS passes at 4 antennas per floor. With the 8 dB margin, the 5X Max reached 58.7% at N=4 and never passed up to N=10, and the ADX V LPR high band stopped at 81%. Without it, AWS at N=4 is 98.2% at 17 dBm and 97.2% at 16 dBm, within about 1 dB of the design. The margin ships at 0, so the -103 and -95 edges compare to the mean prediction as in the iBwave designs. The rows in the table above are the no-margin runs.
+- Physics mode is free space (exponent 20) plus drywall for every drawn wall. Indoor exponents are about 28 to 30, and concrete cores and shafts lose more than drywall.
+- The wall density field undercounts crossings on diagonal paths by about 20 to 27%.
+- Uplink is not checked in pmf (only DL).
 
 Method: P_min(N) is the lowest DL (bisection, 0.25 dB) where all bands reach 98%. It is computed by the ROMtool coverage engine (autoplace_floor), which builds the real per-floor chain: a splitter tree, Manhattan branch cable and branch hardware, solved through the cascade (trunk taps off by default, equal splitters). The formula part of pmf is only the between-floors slice: one port feeds k floors if P_min_mw * 10^(loss/10) <= port mW (the k-way split is part of the loss). Loss for k=2 is 3.01 + 0.5 + 0.58 riser = 4.09 dB. Each fit was confirmed by a placement at the delivered DL. Design N starts at the first N with coverage and area, advances while the next N buys at least 5 coverage points or one more floor per port, and stops once one design feeds all 45 floors (2026-11-25 refinement per request). The planner prune is disabled (a no-op patch below the even seed), so the layout is exactly N evenly placed antennas; the design numbers were verified unchanged with prune disabled, and the only prune artifacts were the at-port coverage readings and the floor tree BOM.
 
@@ -185,6 +307,44 @@ The per-floor distribution is identical across curves at N=4: four omni antennas
 The prune finding from the same session: with the planner prune active, the tree planned at port power pruned to one antenna per floor, so the first floor BOM was wrong; with prune disabled the layout is exactly the even seed and the tree counts above came out. The design rows, P_min and k were verified identical with prune disabled and active, so nothing above the Method line changes.
 
 Caveats carried into this check: the tap ratios are the modeled commercial set, combiner insertion loss is still excluded, and one trunk per remote with taps at every floor is one of several possible riser topologies (a fiber-to-each-remote layout, which is what QUATRA, SignalMax and Comba MRUc actually use, needs no coax trunk at all). The riser is 1/2 inch throughout per owner direction (2026-11-25), so each segment is 0.576 dB of coax plus 0.2 dB of connectors, 0.776 dB per floor. These are grade E config estimates.
+
+## Uplink RSRP offset fix (2026-11-30)
+
+The rows below replace the 2026-11-25 uplink table further down. ul_check.py compared the -95 and -103 dBm RSRP edges with the whole carrier power, so it left out the 30.8 dB RSRP offset (1200 subcarriers) that the downlink engine uses. Every uplink row was 30.8 dB low, and that alone made the MPR, HPR and JMA negative. The far-point loss is now port minus the 4.77 dB operator split plus the run's RSRP offset minus the edge. The 4.6 dB body loss and fading margin cancels, because it raises the downlink threshold and comes back as real loss on the same path. Matt approved the fix. The pre-fix output is sugarhouse-26-01038/old-sdrc-1port/ul_results_pre_offset_fix.json.
+
+| OEM | port dBm | far-point loss dB | UL in dBm | SNR 10/5/1.4 MHz dB | UL out | tower path loss 10/5/1.4 MHz dB |
+|---|---|---|---|---|---|---|
+| q4000c | 16.00 | 83.43 | -60.4 | 36.6 / 39.6 / 45.1 | 22.0 dBm (band cap) | 128 / 131 / 136 |
+| signalmax | 17.00 | 84.43 | -61.4 | 34.6 / 37.6 / 43.1 | 10.6 dBm | 117 / 120 / 125 |
+| surecall_5xmax | 16.00 | 83.43 | -60.4 | 35.6 / 38.6 / 44.1 | 11.6 dBm | 118 / 121 / 126 |
+| adxv_mpr | 37.00 | 96.43 | -73.4 | 25.2 / 28.2 / 33.7 | 6.6 dBm (SDRC included) | 123 / 126 / 131 |
+| adxv_lpr | 20.00 | 87.43 | -64.4 | 34.2 / 37.2 / 42.7 | 15.6 dBm (SDRC included) | 132 / 135 / 140 |
+| adxv_hpr | 46.00 | 105.43 | -82.4 | 16.2 / 19.2 / 24.7 | -2.4 dBm (SDRC included) | 114 / 117 / 122 |
+| comba_mruc | 17.00 | 84.43 | -61.4 | 36.6 / 39.6 / 45.1 | 19.0 dBm (cap) | 125 / 128 / 134 |
+| jma_t19awe | 46.00 | 105.43 | -82.4 | 6.6 / 9.6 / 15.1 | 26.0 dBm (host cap) | 142 / 145 / 151 |
+| sdrc_only | 15.77 | 83.20 | -60.2 | 37.8 / 40.8 / 46.3 | 10.8 dBm (SDRC included) | 127 / 130 / 135 |
+
+The SNR above is for one far user at the unit input. The JMA tower line is past the radio horizon of about 43 km, so the horizon and the survey bound it, not free space.
+
+## Uplink noise funneling (2026-11-30)
+
+Matt approved adding noise funneling to ul_check.py. Every active unit whose uplink is summed into one donor path adds its own amplified noise, so n equal-gain units raise the head-end noise floor by 10log10(n). For ADX V rows the SDRC donor front end is added once after the sum, through Friis. The funnel count n is the building's unit count from stack_results.json, capped by the units one head end takes on the datasheet (`UL_FUNNEL` in ul_check.py):
+
+| OEM | n | source | SNR at unit 10/5/1.4 MHz | SNR funneled 10/5/1.4 MHz |
+|---|---|---|---|---|
+| q4000c | 12 | QUATRA 4000c sheet: 12 CU ports per NU | 36.6 / 39.6 / 45.1 | 25.8 / 28.8 / 34.3 |
+| signalmax | 4 | SignalMax data sheet: up to 4 RUs per master | 34.6 / 37.6 / 43.1 | 28.6 / 31.6 / 37.1 |
+| surecall_5xmax | 1 | own donor per booster | 35.6 / 38.6 / 44.1 | 35.6 / 38.6 / 44.1 |
+| adxv_mpr | 8 | building count, no per-donor cap published | 25.2 / 28.2 / 33.7 | 16.5 / 19.5 / 25.0 |
+| adxv_lpr | 23 | building count, no per-donor cap published | 34.2 / 37.2 / 42.7 | 20.9 / 23.9 / 29.5 |
+| adxv_hpr | 4 | building count, no per-donor cap published | 16.2 / 19.2 / 24.7 | 10.4 / 13.5 / 19.0 |
+| comba_mruc | 6 | MRUc sheet: up to 16 MRUc per MU, 6 used | 36.6 / 39.6 / 45.1 | 28.8 / 31.8 / 37.3 |
+| jma_t19awe | 4 | building count, no remotes-per-MU limit on file | 6.6 / 9.6 / 15.1 | 0.6 / 3.6 / 9.1 |
+| sdrc_only | 1 | own donors and cards per system, hybrid is passive | 37.8 / 40.8 / 46.3 | 37.8 / 40.8 / 46.3 |
+
+JMA is the weak row. At 10 MHz the far user is 0.6 dB above the funneled floor, because the remote noise figure is 15 dB and the -95 dBm edge puts 105.43 dB of loss on the far point. It still closes at 1.4 MHz (9.1 dB). Matt accepted this on 2026-11-30: users on the edge drop to a smaller channel for better SINR, and most builds have fewer remotes and need less UL gain, so they carry less noise. The ADX V and JMA counts use the whole building as one head end, which is the worst case. A design that splits the remotes across donor paths gets back 10log10 of the split. The model assumes equal UL gain on every unit and no UL squelch, which matches the worst case.
+
+The pre-funnel results are kept in `sugarhouse-26-01038/old-sdrc-1port/ul_results_pre_funnel.json`.
 
 ## Up-link verification (ul_check.py) (2026-11-25)
 

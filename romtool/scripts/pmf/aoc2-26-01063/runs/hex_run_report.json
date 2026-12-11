@@ -1,0 +1,16 @@
+{
+ "ok": true,
+ "rc": 0,
+ "duration_s": 1093.9,
+ "stopped_over_45min": false,
+ "peak_working_set_bytes": 159805440,
+ "peak_working_set_mb": 152.4,
+ "orphan_pmf_pids_after_exit": [],
+ "design": [
+  59,
+  1
+ ],
+ "n_rows": 60,
+ "out": "C:\\Users\\MattBusdiecker\\Documents\\AI Automations\\Estimator-Build-physics-ul\\romtool\\scripts\\pmf\\aoc2-26-01063\\runs\\pmf_signalmax_f2_hex.json",
+ "log": "C:\\Users\\MattBusdiecker\\Documents\\AI Automations\\Estimator-Build-physics-ul\\romtool\\scripts\\pmf\\aoc2-26-01063\\runs\\pmf_signalmax_f2_hex.log"
+}

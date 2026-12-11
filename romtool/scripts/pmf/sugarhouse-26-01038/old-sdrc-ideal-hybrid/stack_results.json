@@ -1,0 +1,619 @@
+{
+ "floors": [
+  45
+ ],
+ "connector_loss_db_each": 0.1,
+ "riser_note": "seg_db per group at its highest band frequency",
+ "riser_cable_id": "coax_1_2in",
+ "stack": [
+  {
+   "oem": "q4000c",
+   "design_N": 4,
+   "floors": 45,
+   "ports": 1,
+   "k_flat": 1,
+   "k_flat_cap": false,
+   "k_stack": 1,
+   "floors_per_unit": 1,
+   "unit": "CU",
+   "remotes_bldg": 45,
+   "homerun_riser_floors_per_unit": 0,
+   "homerun_riser_1_2in_m_per_unit": 0.0,
+   "groups": [
+    {
+     "prefix": "q4000c",
+     "port_dbm": 16.0,
+     "p_min": 14.59,
+     "k_stack_group": 1,
+     "seg_db_per_floor": 0.788,
+     "riser_f_mhz": 2145.0
+    }
+   ],
+   "binding_group": "q4000c",
+   "worst_margin_db_at_k_stack": 1.41,
+   "design_thr_dbm": -103.0,
+   "tappers": 0,
+   "riser_segments": 0,
+   "riser_cable_1_2in_m": 0.0,
+   "riser_connectors": 0,
+   "taps_detail": [],
+   "floor_bom": {
+    "antenna | SureCall SC-528W Ultra Thin omni ceiling antenna (ea)": 4.0,
+    "branch hardware | Connector (mated), each (ea)": 8.0,
+    "cable | Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) (ft)": 229.7,
+    "cable | Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) (m)": 70.0,
+    "cable | Coax, 7/8 in corrugated (ft)": 9.8,
+    "cable | Coax, 7/8 in corrugated (m)": 3.0,
+    "connectors | N-type connectors (pairs per Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) run) (ea)": 8.0,
+    "connectors | N-type connectors (pairs per Coax, 7/8 in corrugated run) (ea)": 2.0,
+    "splitter | Splitter, 4-way (ea)": 1.0
+   },
+   "notes": [],
+   "per_remote_fiber_bom": {
+    "cable | Fiber, single-mode (head end to remote) (ft)": 5454.0,
+    "cable | Fiber, single-mode (head end to remote) (m)": 1662.8,
+    "connectors | Fiber connectors (pairs per fiber run) (ea)": 90.0
+   }
+  },
+  {
+   "oem": "signalmax",
+   "design_N": 4,
+   "floors": 45,
+   "ports": 4,
+   "k_flat": 1,
+   "k_flat_cap": false,
+   "k_stack": 1,
+   "floors_per_unit": 4,
+   "unit": "RU",
+   "remotes_bldg": 12,
+   "homerun_riser_floors_per_unit": 4,
+   "homerun_riser_1_2in_m_per_unit": 16.0,
+   "groups": [
+    {
+     "prefix": "signalmax",
+     "port_dbm": 17.0,
+     "p_min": 14.66,
+     "k_stack_group": 1,
+     "seg_db_per_floor": 0.788,
+     "riser_f_mhz": 2145.0
+    }
+   ],
+   "binding_group": "signalmax",
+   "worst_margin_db_at_k_stack": 1.16,
+   "design_thr_dbm": -103.0,
+   "tappers": 0,
+   "riser_segments": 0,
+   "riser_cable_1_2in_m": 0.0,
+   "riser_connectors": 0,
+   "taps_detail": [],
+   "floor_bom": {
+    "antenna | SureCall SC-528W Ultra Thin omni ceiling antenna (ea)": 4.0,
+    "branch hardware | Connector (mated), each (ea)": 8.0,
+    "cable | Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) (ft)": 229.7,
+    "cable | Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) (m)": 70.0,
+    "cable | Coax, 7/8 in corrugated (ft)": 9.8,
+    "cable | Coax, 7/8 in corrugated (m)": 3.0,
+    "connectors | N-type connectors (pairs per Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) run) (ea)": 8.0,
+    "connectors | N-type connectors (pairs per Coax, 7/8 in corrugated run) (ea)": 2.0,
+    "splitter | Splitter, 4-way (ea)": 1.0
+   },
+   "notes": [],
+   "per_remote_fiber_bom": {
+    "cable | Fiber, single-mode (head end to remote) (ft)": 1454.4,
+    "cable | Fiber, single-mode (head end to remote) (m)": 443.4,
+    "connectors | Fiber connectors (pairs per fiber run) (ea)": 24.0
+   }
+  },
+  {
+   "oem": "surecall_5xmax",
+   "design_N": 4,
+   "floors": 45,
+   "ports": 1,
+   "k_flat": 1,
+   "k_flat_cap": false,
+   "k_stack": 1,
+   "floors_per_unit": 1,
+   "unit": "booster",
+   "remotes_bldg": 45,
+   "homerun_riser_floors_per_unit": 0,
+   "homerun_riser_1_2in_m_per_unit": 0.0,
+   "groups": [
+    {
+     "prefix": "5xmax",
+     "port_dbm": 16.0,
+     "p_min": 14.59,
+     "k_stack_group": 1,
+     "seg_db_per_floor": 0.788,
+     "riser_f_mhz": 2145.0
+    }
+   ],
+   "binding_group": "5xmax",
+   "worst_margin_db_at_k_stack": 1.41,
+   "design_thr_dbm": -103.0,
+   "tappers": 0,
+   "riser_segments": 0,
+   "riser_cable_1_2in_m": 0.0,
+   "riser_connectors": 0,
+   "taps_detail": [],
+   "floor_bom": {
+    "antenna | SureCall SC-528W Ultra Thin omni ceiling antenna (ea)": 4.0,
+    "branch hardware | Connector (mated), each (ea)": 8.0,
+    "cable | Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) (ft)": 229.7,
+    "cable | Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) (m)": 70.0,
+    "cable | Coax, 7/8 in corrugated (ft)": 9.8,
+    "cable | Coax, 7/8 in corrugated (m)": 3.0,
+    "connectors | N-type connectors (pairs per Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) run) (ea)": 8.0,
+    "connectors | N-type connectors (pairs per Coax, 7/8 in corrugated run) (ea)": 2.0,
+    "splitter | Splitter, 4-way (ea)": 1.0
+   },
+   "notes": [],
+   "per_remote_fiber_bom": {
+    "cable | Fiber, single-mode (head end to remote) (ft)": 5454.0,
+    "cable | Fiber, single-mode (head end to remote) (m)": 1662.8,
+    "connectors | Fiber connectors (pairs per fiber run) (ea)": 90.0
+   }
+  },
+  {
+   "oem": "adxv_mpr",
+   "design_N": 4,
+   "floors": 45,
+   "ports": 1,
+   "k_flat": 11,
+   "k_flat_cap": false,
+   "k_stack": 6,
+   "floors_per_unit": 6,
+   "unit": "remote",
+   "remotes_bldg": 8,
+   "homerun_riser_floors_per_unit": 0,
+   "homerun_riser_1_2in_m_per_unit": 0.0,
+   "groups": [
+    {
+     "prefix": "adxv_low33",
+     "port_dbm": 33.0,
+     "p_min": 8.16,
+     "k_stack_group": 15,
+     "seg_db_per_floor": 0.577,
+     "riser_f_mhz": 881.5
+    },
+    {
+     "prefix": "adxv_high37",
+     "port_dbm": 37.0,
+     "p_min": 22.47,
+     "k_stack_group": 6,
+     "seg_db_per_floor": 0.788,
+     "riser_f_mhz": 2145.0
+    }
+   ],
+   "binding_group": "adxv_high37",
+   "worst_margin_db_at_k_stack": 1.35,
+   "design_thr_dbm": -95.0,
+   "tappers": 5,
+   "riser_segments": 5,
+   "riser_cable_1_2in_m": 20.0,
+   "riser_connectors": 10,
+   "taps_detail": [
+    {
+     "floor_from_remote": 0,
+     "ratio_db": 8.0,
+     "through_loss_db": 1.05
+    },
+    {
+     "floor_from_remote": 1,
+     "ratio_db": 7.0,
+     "through_loss_db": 1.27
+    },
+    {
+     "floor_from_remote": 2,
+     "ratio_db": 6.0,
+     "through_loss_db": 1.56
+    },
+    {
+     "floor_from_remote": 3,
+     "ratio_db": 4.8,
+     "through_loss_db": 2.05
+    },
+    {
+     "floor_from_remote": 4,
+     "ratio_db": 3.0,
+     "through_loss_db": 3.32
+    }
+   ],
+   "floor_bom": {
+    "antenna | SureCall SC-528W Ultra Thin omni ceiling antenna (ea)": 4.0,
+    "branch hardware | Connector (mated), each (ea)": 8.0,
+    "cable | Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) (ft)": 229.7,
+    "cable | Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) (m)": 70.0,
+    "cable | Coax, 7/8 in corrugated (ft)": 9.8,
+    "cable | Coax, 7/8 in corrugated (m)": 3.0,
+    "connectors | N-type connectors (pairs per Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) run) (ea)": 8.0,
+    "connectors | N-type connectors (pairs per Coax, 7/8 in corrugated run) (ea)": 2.0,
+    "splitter | Splitter, 4-way (ea)": 1.0
+   },
+   "notes": [],
+   "per_remote_fiber_bom": {
+    "cable | Fiber, single-mode (head end to remote) (ft)": 969.6,
+    "cable | Fiber, single-mode (head end to remote) (m)": 295.6,
+    "connectors | Fiber connectors (pairs per fiber run) (ea)": 16.0
+   }
+  },
+  {
+   "oem": "adxv_lpr",
+   "design_N": 4,
+   "floors": 45,
+   "ports": 1,
+   "k_flat": 3,
+   "k_flat_cap": false,
+   "k_stack": 2,
+   "floors_per_unit": 2,
+   "unit": "remote",
+   "remotes_bldg": 23,
+   "homerun_riser_floors_per_unit": 0,
+   "homerun_riser_1_2in_m_per_unit": 0.0,
+   "groups": [
+    {
+     "prefix": "adxv_lpr_lo",
+     "port_dbm": 17.0,
+     "p_min": 0.36,
+     "k_stack_group": 9,
+     "seg_db_per_floor": 0.577,
+     "riser_f_mhz": 881.5
+    },
+    {
+     "prefix": "adxv_lpr_hi",
+     "port_dbm": 20.0,
+     "p_min": 14.61,
+     "k_stack_group": 2,
+     "seg_db_per_floor": 0.788,
+     "riser_f_mhz": 2145.0
+    }
+   ],
+   "binding_group": "adxv_lpr_hi",
+   "worst_margin_db_at_k_stack": 1.28,
+   "design_thr_dbm": -103.0,
+   "tappers": 1,
+   "riser_segments": 1,
+   "riser_cable_1_2in_m": 4.0,
+   "riser_connectors": 2,
+   "taps_detail": [
+    {
+     "floor_from_remote": 0,
+     "ratio_db": 3.0,
+     "through_loss_db": 3.32
+    }
+   ],
+   "floor_bom": {
+    "antenna | SureCall SC-528W Ultra Thin omni ceiling antenna (ea)": 4.0,
+    "branch hardware | Connector (mated), each (ea)": 8.0,
+    "cable | Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) (ft)": 229.7,
+    "cable | Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) (m)": 70.0,
+    "cable | Coax, 7/8 in corrugated (ft)": 9.8,
+    "cable | Coax, 7/8 in corrugated (m)": 3.0,
+    "connectors | N-type connectors (pairs per Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) run) (ea)": 8.0,
+    "connectors | N-type connectors (pairs per Coax, 7/8 in corrugated run) (ea)": 2.0,
+    "splitter | Splitter, 4-way (ea)": 1.0
+   },
+   "notes": [],
+   "per_remote_fiber_bom": {
+    "cable | Fiber, single-mode (head end to remote) (ft)": 2787.6,
+    "cable | Fiber, single-mode (head end to remote) (m)": 849.9,
+    "connectors | Fiber connectors (pairs per fiber run) (ea)": 46.0
+   }
+  },
+  {
+   "oem": "adxv_hpr",
+   "design_N": 4,
+   "floors": 45,
+   "ports": 1,
+   "k_flat": 27,
+   "k_flat_cap": false,
+   "k_stack": 12,
+   "floors_per_unit": 12,
+   "unit": "remote",
+   "remotes_bldg": 4,
+   "homerun_riser_floors_per_unit": 0,
+   "homerun_riser_1_2in_m_per_unit": 0.0,
+   "groups": [
+    {
+     "prefix": "adxv_hpr_lo",
+     "port_dbm": 43.0,
+     "p_min": 8.31,
+     "k_stack_group": 24,
+     "seg_db_per_floor": 0.577,
+     "riser_f_mhz": 881.5
+    },
+    {
+     "prefix": "adxv_hpr_hi",
+     "port_dbm": 46.0,
+     "p_min": 22.56,
+     "k_stack_group": 12,
+     "seg_db_per_floor": 0.788,
+     "riser_f_mhz": 2145.0
+    }
+   ],
+   "binding_group": "adxv_hpr_hi",
+   "worst_margin_db_at_k_stack": 0.69,
+   "design_thr_dbm": -95.0,
+   "tappers": 11,
+   "riser_segments": 11,
+   "riser_cable_1_2in_m": 44.0,
+   "riser_connectors": 22,
+   "taps_detail": [
+    {
+     "floor_from_remote": 0,
+     "ratio_db": 10.0,
+     "through_loss_db": 0.76
+    },
+    {
+     "floor_from_remote": 1,
+     "ratio_db": 10.0,
+     "through_loss_db": 0.76
+    },
+    {
+     "floor_from_remote": 2,
+     "ratio_db": 10.0,
+     "through_loss_db": 0.76
+    },
+    {
+     "floor_from_remote": 3,
+     "ratio_db": 10.0,
+     "through_loss_db": 0.76
+    },
+    {
+     "floor_from_remote": 4,
+     "ratio_db": 10.0,
+     "through_loss_db": 0.76
+    },
+    {
+     "floor_from_remote": 5,
+     "ratio_db": 8.0,
+     "through_loss_db": 1.05
+    },
+    {
+     "floor_from_remote": 6,
+     "ratio_db": 8.0,
+     "through_loss_db": 1.05
+    },
+    {
+     "floor_from_remote": 7,
+     "ratio_db": 7.0,
+     "through_loss_db": 1.27
+    },
+    {
+     "floor_from_remote": 8,
+     "ratio_db": 6.0,
+     "through_loss_db": 1.56
+    },
+    {
+     "floor_from_remote": 9,
+     "ratio_db": 4.8,
+     "through_loss_db": 2.05
+    },
+    {
+     "floor_from_remote": 10,
+     "ratio_db": 3.0,
+     "through_loss_db": 3.32
+    }
+   ],
+   "floor_bom": {
+    "antenna | SureCall SC-528W Ultra Thin omni ceiling antenna (ea)": 4.0,
+    "branch hardware | Connector (mated), each (ea)": 8.0,
+    "cable | Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) (ft)": 229.7,
+    "cable | Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) (m)": 70.0,
+    "cable | Coax, 7/8 in corrugated (ft)": 9.8,
+    "cable | Coax, 7/8 in corrugated (m)": 3.0,
+    "connectors | N-type connectors (pairs per Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) run) (ea)": 8.0,
+    "connectors | N-type connectors (pairs per Coax, 7/8 in corrugated run) (ea)": 2.0,
+    "splitter | Splitter, 4-way (ea)": 1.0
+   },
+   "notes": [],
+   "per_remote_fiber_bom": {
+    "cable | Fiber, single-mode (head end to remote) (ft)": 484.8,
+    "cable | Fiber, single-mode (head end to remote) (m)": 147.8,
+    "connectors | Fiber connectors (pairs per fiber run) (ea)": 8.0
+   }
+  },
+  {
+   "oem": "comba_mruc",
+   "design_N": 4,
+   "floors": 45,
+   "ports": 8,
+   "k_flat": 1,
+   "k_flat_cap": false,
+   "k_stack": 1,
+   "floors_per_unit": 8,
+   "unit": "MRU",
+   "remotes_bldg": 6,
+   "homerun_riser_floors_per_unit": 16,
+   "homerun_riser_1_2in_m_per_unit": 64.0,
+   "groups": [
+    {
+     "prefix": "comba_mruc",
+     "port_dbm": 17.0,
+     "p_min": 14.66,
+     "k_stack_group": 1,
+     "seg_db_per_floor": 0.788,
+     "riser_f_mhz": 2145.0
+    }
+   ],
+   "binding_group": "comba_mruc",
+   "worst_margin_db_at_k_stack": -0.01,
+   "design_thr_dbm": -103.0,
+   "tappers": 0,
+   "riser_segments": 0,
+   "riser_cable_1_2in_m": 0.0,
+   "riser_connectors": 0,
+   "taps_detail": [],
+   "floor_bom": {
+    "antenna | SureCall SC-528W Ultra Thin omni ceiling antenna (ea)": 4.0,
+    "branch hardware | Connector (mated), each (ea)": 8.0,
+    "cable | Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) (ft)": 229.7,
+    "cable | Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) (m)": 70.0,
+    "cable | Coax, 7/8 in corrugated (ft)": 9.8,
+    "cable | Coax, 7/8 in corrugated (m)": 3.0,
+    "connectors | N-type connectors (pairs per Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) run) (ea)": 8.0,
+    "connectors | N-type connectors (pairs per Coax, 7/8 in corrugated run) (ea)": 2.0,
+    "splitter | Splitter, 4-way (ea)": 1.0
+   },
+   "notes": [],
+   "per_remote_fiber_bom": {
+    "cable | Fiber, single-mode (head end to remote) (ft)": 727.2,
+    "cable | Fiber, single-mode (head end to remote) (m)": 221.7,
+    "connectors | Fiber connectors (pairs per fiber run) (ea)": 12.0
+   }
+  },
+  {
+   "oem": "jma_t19awe",
+   "design_N": 4,
+   "floors": 45,
+   "ports": 1,
+   "k_flat": 27,
+   "k_flat_cap": false,
+   "k_stack": 12,
+   "floors_per_unit": 12,
+   "unit": "remote",
+   "remotes_bldg": 4,
+   "homerun_riser_floors_per_unit": 0,
+   "homerun_riser_1_2in_m_per_unit": 0.0,
+   "groups": [
+    {
+     "prefix": "jma_t19awe",
+     "port_dbm": 46.0,
+     "p_min": 22.56,
+     "k_stack_group": 12,
+     "seg_db_per_floor": 0.788,
+     "riser_f_mhz": 2145.0
+    }
+   ],
+   "binding_group": "jma_t19awe",
+   "worst_margin_db_at_k_stack": 0.69,
+   "design_thr_dbm": -95.0,
+   "tappers": 11,
+   "riser_segments": 11,
+   "riser_cable_1_2in_m": 44.0,
+   "riser_connectors": 22,
+   "taps_detail": [
+    {
+     "floor_from_remote": 0,
+     "ratio_db": 10.0,
+     "through_loss_db": 0.76
+    },
+    {
+     "floor_from_remote": 1,
+     "ratio_db": 10.0,
+     "through_loss_db": 0.76
+    },
+    {
+     "floor_from_remote": 2,
+     "ratio_db": 10.0,
+     "through_loss_db": 0.76
+    },
+    {
+     "floor_from_remote": 3,
+     "ratio_db": 10.0,
+     "through_loss_db": 0.76
+    },
+    {
+     "floor_from_remote": 4,
+     "ratio_db": 10.0,
+     "through_loss_db": 0.76
+    },
+    {
+     "floor_from_remote": 5,
+     "ratio_db": 8.0,
+     "through_loss_db": 1.05
+    },
+    {
+     "floor_from_remote": 6,
+     "ratio_db": 8.0,
+     "through_loss_db": 1.05
+    },
+    {
+     "floor_from_remote": 7,
+     "ratio_db": 7.0,
+     "through_loss_db": 1.27
+    },
+    {
+     "floor_from_remote": 8,
+     "ratio_db": 6.0,
+     "through_loss_db": 1.56
+    },
+    {
+     "floor_from_remote": 9,
+     "ratio_db": 4.8,
+     "through_loss_db": 2.05
+    },
+    {
+     "floor_from_remote": 10,
+     "ratio_db": 3.0,
+     "through_loss_db": 3.32
+    }
+   ],
+   "floor_bom": {
+    "antenna | SureCall SC-528W Ultra Thin omni ceiling antenna (ea)": 4.0,
+    "branch hardware | Connector (mated), each (ea)": 8.0,
+    "cable | Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) (ft)": 229.7,
+    "cable | Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) (m)": 70.0,
+    "cable | Coax, 7/8 in corrugated (ft)": 9.8,
+    "cable | Coax, 7/8 in corrugated (m)": 3.0,
+    "connectors | N-type connectors (pairs per Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) run) (ea)": 8.0,
+    "connectors | N-type connectors (pairs per Coax, 7/8 in corrugated run) (ea)": 2.0,
+    "splitter | Splitter, 4-way (ea)": 1.0
+   },
+   "notes": [],
+   "per_remote_fiber_bom": {
+    "cable | Fiber, single-mode (head end to remote) (ft)": 484.8,
+    "cable | Fiber, single-mode (head end to remote) (m)": 147.8,
+    "connectors | Fiber connectors (pairs per fiber run) (ea)": 8.0
+   }
+  },
+  {
+   "oem": "sdrc_only",
+   "design_N": 4,
+   "floors": 45,
+   "ports": 3,
+   "k_flat": 1,
+   "k_flat_cap": false,
+   "k_stack": 1,
+   "floors_per_unit": 3,
+   "unit": "SDRC system (1 card per band per carrier, 3x3 hybrid)",
+   "remotes_bldg": 15,
+   "homerun_riser_floors_per_unit": 2,
+   "homerun_riser_1_2in_m_per_unit": 8.0,
+   "groups": [
+    {
+     "prefix": "sdrc_only",
+     "port_dbm": 16.0,
+     "p_min": 14.59,
+     "k_stack_group": 1,
+     "seg_db_per_floor": 0.788,
+     "riser_f_mhz": 2145.0
+    }
+   ],
+   "binding_group": "sdrc_only",
+   "worst_margin_db_at_k_stack": 0.82,
+   "design_thr_dbm": -103.0,
+   "tappers": 0,
+   "riser_segments": 0,
+   "riser_cable_1_2in_m": 0.0,
+   "riser_connectors": 0,
+   "taps_detail": [],
+   "floor_bom": {
+    "antenna | SureCall SC-528W Ultra Thin omni ceiling antenna (ea)": 4.0,
+    "branch hardware | Connector (mated), each (ea)": 8.0,
+    "cable | Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) (ft)": 229.7,
+    "cable | Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) (m)": 70.0,
+    "cable | Coax, 7/8 in corrugated (ft)": 9.8,
+    "cable | Coax, 7/8 in corrugated (m)": 3.0,
+    "connectors | N-type connectors (pairs per Coax, 1/2 in plenum air dielectric (RFS ICA12-50JPL) run) (ea)": 8.0,
+    "connectors | N-type connectors (pairs per Coax, 7/8 in corrugated run) (ea)": 2.0,
+    "splitter | Splitter, 4-way (ea)": 1.0
+   },
+   "notes": [],
+   "per_remote_fiber_bom": {
+    "cable | Fiber, single-mode (head end to remote) (ft)": 1818.0,
+    "cable | Fiber, single-mode (head end to remote) (m)": 554.2,
+    "connectors | Fiber connectors (pairs per fiber run) (ea)": 30.0
+   }
+  }
+ ]
+}

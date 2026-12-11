@@ -1,0 +1,6 @@
+Installed 25 packages in 1.85s
+outline frame check, max diff px: 0.09999999999999432
+page pt 612.0 x 792.0, zoom 8.8384, image 7000 x 5410
+stats {"seconds": 146.5, "tiles": 119, "work_px": [7000, 5410], "scale": 1.0, "crop": "accepted outline", "dropped_off_ink": 4, "cores": ["stair", "stair", "stair", "elevator/shaft", "elevator/shaft", "elevator/shaft", "elevator/shaft", "elevator/shaft", "stair", "stair", "elevator/shaft", "elevator/shaft", "stair", "elevator/shaft", "elevator/shaft", "elevator/shaft", "stair", "elevator/shaft", "elevator/shaft", "elevator/shaft", "stair", "elevator/shaft", "elevator/shaft"]}
+walls 1623 (167 concrete), 2887.3 m
+wrote C:/Users/MattBusdiecker/AppData/Local/Temp/claude/9519414f725d5b3e/3a3eea8f-c3c2-40dd-a307-66cbc166f345/scratchpad/aoc2_f2_walls_unet.json

@@ -6,9 +6,14 @@ as the alternative). By reciprocity the UE's uplink back to the unit input pays
 the same one-way loss the downlink paid, so:
 
     UL input at the unit = UE_Tx - L_far (dBm)
-    L_far = port_design - margin - RSRP_edge ... (geometrically locked: the
-    -95 vs -103 choice moves the design port by +8 dB and leaves L_far, and
-    therefore this UL input, unchanged)
+    L_far = port_design - op_split + rsrp_offset - RSRP_edge
+    The RSRP edge is a per-resource-element level, so it is compared with the
+    port's per-carrier power after the run's rsrp_offset (-30.8 dB for a 1200
+    subcarrier carrier), the same conversion the downlink engine uses. Fix
+    2026-11-30 (owner approved): the old line compared the RSRP edge with the
+    whole carrier power and put every UL row 30.8 dB low. The coverage margin
+    (body loss + fast fading) cancels: it raises the DL threshold and is paid
+    back as real loss on the same path, so L_far includes it.
 
 Then: unit UL gain/limits (datasheet), uplink SNR at the unit input against the
 input-referred noise floor at several uplink bandwidths, the uplink output caps
@@ -69,6 +74,23 @@ UL_SPECS = {
 UL_SPECS["surecall_5xmax"] = UL_SPECS["5xmax"]  # run label alias
 UL_SPECS["sdrc_only"] = {"adrf_ant": True, "ul_gain": 0.0, "ul_out_per_band": None, "ul_out_cap": 22.0, "system": True, "sdrc": True,
                  "nf": None, "src": "SDRC_Datasheet_v3_SS.pdf (v0.2, 09/23/2024, sheet-verified 11-25): Maximum Gain (DL/UL) per band 57 dB (700 B12/13), 62 dB (Cellular 850 B5), 70 dB (PCS B25), 71 dB (AWS-1 B4); Composite UL Output Power 22 dBm max; Noise Figure 11 dB at 700/850 and 6 dB at PCS/AWS-1 at max gain; Part 20 certified (22 dBm within the 30 dBm consumer composite cap)"}
+# Uplink noise funneling (owner approved 2026-11-30): every active unit whose
+# uplink is summed into one donor path adds its own amplified noise, so the
+# head-end noise floor rises by 10log10(n) for n equal-gain units. n is the
+# building's unit count, capped by the datasheet's units per head end:
+#   "cap": units one head end takes (None = no published cap, building count used)
+#   "own_donor": True = each unit has its own donor path, n = 1
+UL_FUNNEL = {
+    "q4000c": {"cap": 12, "src": "QUATRA4000c_datasheet p3/p5: NU has 12x RJ45 CU ports, example diagram 1 NU to 12 CUs"},
+    "signalmax": {"cap": 4, "src": "SignalMax_Fiber_DAS_Data_Sheet p1: master expands by connecting up to four Remote Units"},
+    "comba_mruc": {"cap": 16, "src": "ComFlex NG MRUc DS 1-0-2 p1: up to 16 MRUc per Master Unit"},
+    "adxv_mpr": {"cap": None, "src": "ADXV Series Datasheet v1.0: ODU takes up to 4 RUs, head end up to 12 modules plus expansion racks; no per-donor limit published, building count used (worst case)"},
+    "adxv_lpr": {"cap": None, "src": "ADXV Series Datasheet v1.0: ODU takes up to 4 RUs, head end up to 12 modules plus expansion racks; no per-donor limit published, building count used (worst case)"},
+    "adxv_hpr": {"cap": None, "src": "ADXV Series Datasheet v1.0: ODU takes up to 4 RUs, head end up to 12 modules plus expansion racks; no per-donor limit published, building count used (worst case)"},
+    "jma_t19awe": {"cap": None, "src": "JMA TEKO master unit: no remotes-per-MU limit on file, building count used (worst case)"},
+    "surecall_5xmax": {"own_donor": True, "src": "standalone booster, each unit has its own donor antenna (n = 1)"},
+    "sdrc_only": {"own_donor": True, "src": "each SDRC system has its own donors and cards; the 3x3 hybrid sums the floors passively ahead of the card, so the card NF sets the floor (n = 1)"},
+}
 FCC_CONSUMER_COMPOSITE_DBM = 30.0  # 47 CFR 20.21(e)(8)(i)(D): 1 W composite uplink
 CONSUMER_EIRP_CAP_DBM = 30.0       # Part 20 consumer class: 1 W composite EIRP
                                    # INCLUDING the donor antenna; applies only to
@@ -136,7 +158,9 @@ def main():
         # far-point loss: the DL edge is delivered by ONE operator's share of the
         # composite (port - OP_SPLIT_DB); the UE's single-carrier uplink pays the
         # same physical loss back with no split, so l_far = port - op split - edge
-        l_far = (port - OP_SPLIT_DB) - edge  # remote port -> the UE on the design edge contour
+        run = json.load(open(os.path.join(a.dir, "pmf_%s.json" % bind["prefix"])))
+        rsrp_off = float(run["off"])  # same RSRP offset the DL run used
+        l_far = (port - OP_SPLIT_DB + rsrp_off) - edge  # remote port -> the UE on the design edge contour
         ul_in = UE_TX_DBM - l_far
         band_key = {
             "adxv_low33": "B12_700", "adxv_high37": "B2_1900", "adxv_lpr_lo": "B12_700",
@@ -156,13 +180,33 @@ def main():
                     10 ** (nf / 10.0) +
                     (10 ** (SDRC_NF_DB[band_key] / 10.0) - 1.0) /
                     (10 ** ((ul_gain_pre or 0.0) / 10.0)))
-        floors = {}
+        # funnel count: units summed into one donor path (see UL_FUNNEL)
+        fun = UL_FUNNEL.get(oem, {})
+        if fun.get("own_donor"):
+            n_fun = 1
+        else:
+            n_fun = int(s.get("remotes_bldg") or 1)
+            if fun.get("cap"):
+                n_fun = min(n_fun, int(fun["cap"]))
+        # funneled input-referred noise factor: n unit stages summed, then any
+        # following stage (SDRC donor front end) added once through Friis
+        fun_nf = None
+        if nf is not None:
+            f_tot = n_fun * 10 ** (nf / 10.0)
+            if spec.get("sdrc") and band_key in SDRC_NF_DB:
+                f_tot += (10 ** (SDRC_NF_DB[band_key] / 10.0) - 1.0) / (10 ** ((ul_gain_pre or 0.0) / 10.0))
+            fun_nf = 10.0 * math.log10(f_tot)
+        elif eff_nf is not None:
+            fun_nf = eff_nf  # single active stage (SDRC card) with n = 1
+        floors, floors_fun = {}, {}
         for bw in BW_MHZ:
             if eff_nf is None:
                 floors[bw] = None
+                floors_fun[bw] = None
             else:
-                fl = KTB + 10.0 * math.log10(bw * 1e6) + eff_nf
-                floors[bw] = round(ul_in - fl, 2)  # UL SNR at the unit input
+                ktb_bw = KTB + 10.0 * math.log10(bw * 1e6)
+                floors[bw] = round(ul_in - (ktb_bw + eff_nf), 2)  # UL SNR at the unit input
+                floors_fun[bw] = round(ul_in - (ktb_bw + fun_nf), 2)  # after funneling
         out_cap = spec.get("ul_out_cap")
         out_band = spec.get("ul_out_per_band")
         ul_gain = spec.get("ul_gain")
@@ -230,7 +274,9 @@ def main():
         row = {"oem": oem, "binding_group": s["binding_group"], "port_design_dbm": port,
                "far_point_loss_db": round(l_far, 2), "ul_input_dbm": round(ul_in, 2),
                "edge_dbm": edge, "op_split_db": round(OP_SPLIT_DB, 2),
-               "snr_db": floors, "ul_out_cap_dbm": out_cap, "ul_out_per_band": banded,
+               "snr_db": floors, "funnel_n": n_fun,
+               "funnel_penalty_db": None if (fun_nf is None or eff_nf is None) else round(fun_nf - eff_nf, 2),
+               "snr_funneled_db": floors_fun, "funnel_src": fun.get("src"), "ul_out_cap_dbm": out_cap, "ul_out_per_band": banded,
                "donor_feeder_db": round(feeder_db, 2), "donor_ant_gain_db": dant,
                "ul_at_donor_ant_dbm": None if ul_ant is None else round(ul_ant, 2),
                "tower_pl_per_bw_db": None if ul_ant is None else {str(k): v for k, v in tower_pl.items()},
@@ -258,14 +304,15 @@ def main():
             pl_s = "/".join("%.0f" % tower_pl[b] for b in BW_MHZ)
             d_s = "/".join(dist_s(tower_dist[b]) for b in BW_MHZ)
             tower_s = "PL tower 10/5/1.4 MHz <= %s dB; FSPL dmax %s (3GPP sens)" % (pl_s, d_s)
-        rows.append("| %s | %.2f | %.2f | %.1f | %s | %s | %.2f | %s |" % (
-            oem, port, l_far, ul_in, snr_s, ul_out_s, dant, tower_s))
+        snr_f = " ".join("%.1f" % floors_fun[b] if floors_fun[b] is not None else "open" for b in BW_MHZ)
+        rows.append("| %s | %.2f | %.2f | %.1f | %s | %d | %s | %s | %.2f | %s |" % (
+            oem, port, l_far, ul_in, snr_s, n_fun, snr_f, ul_out_s, dant, tower_s))
 
     print("Up-link verification, UE at the far point on each OEM's design edge, UE Tx %.0f dBm" % UE_TX_DBM)
     print("Design edges from the runs: ADX V mid/high and JMA at -95 dBm RSRP at 98%%, the rest at -103 dBm RSRP at 98%%.")
     print()
-    print("| OEM | DL port dBm | far-point loss dB | UL in at unit dBm | SNR at 10/5/1.4 MHz dB | UL out | donor ant dBi | tower line |")
-    print("|---|---|---|---|---|---|---|---|")
+    print("| OEM | DL port dBm | far-point loss dB | UL in at unit dBm | SNR at 10/5/1.4 MHz dB | funnel n | SNR funneled dB | UL out | donor ant dBi | tower line |")
+    print("|---|---|---|---|---|---|---|---|---|---|")
     for r in rows:
         print(r)
     print()
@@ -278,7 +325,7 @@ def main():
     print("industrial boosters run under 20.21(c) licensee consent.")
     if a.out:
         with open(a.out, "w") as f:
-            json.dump({"ue_tx_dbm": UE_TX_DBM, "edge_dbm": a.edge, "tower_sens_dbm": TOWER_SENS_DBM,
+            json.dump({"ue_tx_dbm": UE_TX_DBM, "edge_dbm": a.edge, "tower_sens_10mhz_dbm": TOWER_SENS_10MHZ_DBM,
                        "bw_mhz": list(BW_MHZ), "results": results}, f, indent=1)
 
 
