@@ -210,6 +210,64 @@ def decode_image(data, floor_w_px=None, pdf_page=0):
     raise ClutterMapError("unsupported image: need a PNG (JPEG with Pillow, PDF with PyMuPDF)")
 
 
+def raster_size(data):
+    """(width, height) of a PNG (read from IHDR) or JPEG (Pillow) without decoding."""
+    if data[:8] == PNG_SIG:
+        if len(data) < 24 or data[12:16] != b"IHDR":
+            raise ClutterMapError("corrupt PNG: no IHDR chunk")
+        return struct.unpack(">II", data[16:24])
+    if data[:2] == b"\xff\xd8":
+        try:
+            from PIL import Image
+        except ImportError:
+            raise ClutterMapError(
+                "JPEG needs Pillow, which is not installed. Run ROMtool with "
+                "`uv run --with pillow ...` or upload a PNG instead.")
+        import io
+        return Image.open(io.BytesIO(data)).size
+    raise ClutterMapError("not a PNG or JPEG image")
+
+
+def fit_plan_raster(data, max_pixels=DEFAULT_MAX_PIXELS, upload_max_pixels=None):
+    """Decode a PNG or JPEG plan to gray and shrink it to at most max_pixels, so the
+    perimeter trace and clutter map (both limited to max_pixels) accept it.
+
+    Returns (w, h, gray, from_size) where from_size is None when the image was not
+    shrunk, else the original [w, h]. Shrinking keeps the aspect ratio and uses an
+    area (box) filter, which keeps thin plan lines as gray rather than dropping them.
+    It needs Pillow; without it an oversized image raises a ClutterMapError that says
+    so. upload_max_pixels (config perimeter.upload_max_pixels) refuses images too big
+    to decode safely."""
+    w0, h0 = raster_size(data)
+    if upload_max_pixels and w0 * h0 > upload_max_pixels:
+        raise ClutterMapError("image is %d x %d px (upload limit %d px): downscale it first"
+                              % (w0, h0, upload_max_pixels))
+    if w0 * h0 <= max_pixels:
+        w, h, gray = decode_image(data)
+        return w, h, gray, None
+    try:
+        from PIL import Image
+    except ImportError:
+        raise ClutterMapError(
+            "image is %d x %d px (limit %d px). Shrinking it needs Pillow: run ROMtool "
+            "with `uv run --with pillow ...`, or downscale the plan first"
+            % (w0, h0, max_pixels))
+    import io
+    Image.MAX_IMAGE_PIXELS = max(int(upload_max_pixels or 0), w0 * h0) + 1
+    img = Image.open(io.BytesIO(data))
+    if img.mode in ("RGBA", "LA", "PA") or (img.mode == "P" and "transparency" in img.info):
+        rgba = img.convert("RGBA")
+        bg = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
+        img = Image.alpha_composite(bg, rgba)
+    img = img.convert("L")
+    f = math.sqrt(float(max_pixels) / (w0 * h0))
+    w, h = max(1, int(w0 * f)), max(1, int(h0 * f))
+    while w * h > max_pixels:
+        w, h = max(1, w - 1), max(1, int(h0 * (w - 1) / float(w0)))
+    img = img.resize((w, h), Image.BOX)
+    return w, h, img.tobytes(), [w0, h0]
+
+
 def render_pdf_page(data, page=1, dpi=150.0, max_pixels=DEFAULT_MAX_PIXELS):
     """Render one PDF page (1-based) to (w, h, gray, dpi_used) with PyMuPDF.
 

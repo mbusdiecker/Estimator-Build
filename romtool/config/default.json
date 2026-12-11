@@ -143,7 +143,9 @@
     "snap_deg": 3.0,
     "pdf_dpi": 150,
     "pdf_dpi_min": 72,
-    "pdf_dpi_max": 300
+    "pdf_dpi_max": 300,
+    "upload_max_pixels": 80000000,
+    "upload_max_pixels_ref": "estimate (2026-12-11): largest PNG or JPEG plan the /plan upload will decode. A plan over 8,000,000 px (clutter_map DEFAULT_MAX_PIXELS, the perimeter trace limit) is shrunk to fit with a box filter, which needs Pillow. 80,000,000 px is under Pillow's 89,478,485 px decompression warning and keeps the gray copy under about 80 MB in memory."
   },
   "wall_ai": {
     "grade": "E",

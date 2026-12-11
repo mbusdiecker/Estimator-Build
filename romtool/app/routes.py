@@ -47,7 +47,8 @@ from romtool.lossmodel import LOSS_MODES
 from romtool import actuals as actuals_mod
 from romtool.autoplace import AutoplaceError, autoplace_floor
 from romtool.clutter_map import (PNG_SIG, ClutterMapError, apply_overrides, build_clutter_map,
-                                 decode_image, encode_gray_png, render_pdf_page)
+                                 decode_image, encode_gray_png, fit_plan_raster,
+                                 render_pdf_page)
 from romtool.perimeter import (PerimeterError, edit_outline, normalize_roi, polygon_area,
                                scale_from_area, trace_floor)
 from romtool.bom import bom_csv, generate_bom
@@ -2060,7 +2061,8 @@ def import_floor_plan(
     """Store a PNG, JPEG or PDF plan as the floor's background image (the same storage
     as /image; PDFs and JPEGs are stored as gray PNG), set the floor's pixel size to
     the image, and trace the building's outer perimeter into floor.outline. Interior
-    walls are not traced."""
+    walls are not traced. A PNG or JPEG over the trace limit (8,000,000 px) is shrunk
+    to fit before it is stored, and the response then carries downscaled_from [w, h]."""
     proj = _load_or_404(pid)
     model = proj["model"]
     floor = _find_floor(model, fid)
@@ -2069,13 +2071,12 @@ def import_floor_plan(
     area = _area_arg(area_m2, area_sqft)
     data = file.file.read()
     _require(len(data) > 8, "empty upload")
+    shrunk = None
     try:
-        if data[:8] == PNG_SIG:
-            iw, ih, gray = decode_image(data)
-            stored = data
-        elif data[:2] == b"\xff\xd8":
-            iw, ih, gray = decode_image(data)
-            stored = encode_gray_png(iw, ih, gray)
+        if data[:8] == PNG_SIG or data[:2] == b"\xff\xd8":
+            iw, ih, gray, shrunk = fit_plan_raster(
+                data, upload_max_pixels=int(pc.get("upload_max_pixels", 0)) or None)
+            stored = data if (data[:8] == PNG_SIG and not shrunk) else encode_gray_png(iw, ih, gray)
         elif data[:5] == b"%PDF-":
             lo, hi = float(pc.get("pdf_dpi_min", 72)), float(pc.get("pdf_dpi_max", 300))
             want = float(dpi if dpi is not None else pc.get("pdf_dpi", 150))
@@ -2108,7 +2109,10 @@ def import_floor_plan(
         _set_scale(floor, scale_from_area(polygon_area(floor["outline"]), area),
                    "from_area", area)
     _save(pid, proj["name"], model)
-    return {"floor": _floor_public(floor), "perimeter": _perimeter_public(floor)}
+    out = {"floor": _floor_public(floor), "perimeter": _perimeter_public(floor)}
+    if shrunk:
+        out["downscaled_from"] = shrunk
+    return out
 
 
 @router.get("/projects/{pid}/floors/{fid}/perimeter")

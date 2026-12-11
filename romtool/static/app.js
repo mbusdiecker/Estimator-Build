@@ -1534,7 +1534,9 @@ $("imgFile").onchange = async () => {
       const t = await api(P() + "/floors/" + S.floorId + "/perimeter/trace", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
       f.outline = t.outline; f.perimeter = { method: t.method, warnings: t.warnings };
-      toast("Plan loaded. Step 1: check the cyan outline, then Accept outline");
+      toast((r.downscaled_from ? "Plan shrunk from " + r.downscaled_from[0] + " x " + r.downscaled_from[1] +
+             " to " + r.floor.w_px + " x " + r.floor.h_px + " px. " : "") +
+            "Plan loaded. Step 1: check the cyan outline, then Accept outline");
     } catch (e) {
       toast("Plan loaded, but no outline was found (" + e.message + "). Use Redraw box or Draw outline", true);
     }

@@ -717,9 +717,13 @@ run the server with `uv run --with onnxruntime --with opencv-python-headless
 `tests/test_checkpoints.py` (the real model test is skipped when the packages
 are missing).
 
-Known limits: the PNG and JPEG upload accepts images larger than the 8 MP
-outline trace limit, so a large raster plan loads but its outline trace fails
-and needs Redraw box or Draw outline. PDF plans render under the limit.
+Large raster plans: a PNG or JPEG upload over the 8,000,000 px outline trace
+limit is shrunk to fit with a box filter before it is stored, and the upload
+reply carries `downscaled_from` [w, h] (the plan screen says so in its toast).
+Shrinking needs Pillow (`uv run --with pillow ...`); without it the upload says
+so. Uploads over `perimeter.upload_max_pixels` (80,000,000 px) are refused.
+PDF plans render under the limit. Code: `fit_plan_raster` in
+`romtool/clutter_map.py`. Tests: `tests/test_plan_downscale.py`.
 
 ## Autoplace extensions: remotes, taps, branch losses, routes, clutter map
 
