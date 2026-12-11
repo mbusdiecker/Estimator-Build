@@ -305,8 +305,8 @@
     },
     "poi_c": {
      "manufacturer": "ADRF",
-     "model": "ADXV-H-POI-C",
-     "description": "Cellular 850 point of interface (required, owner 2026-11-26; confirm the exact P/N with ADRF)",
+     "model": "ADXV-H-POI-S8C",
+     "description": "SMR800 (Commercial) + Cellular 850 point of interface (required, owner 2026-11-26; P/N per the ADXV Series datasheet Ver 1.0)",
      "jobs": 0
     },
     "combiner_dl": {
@@ -392,7 +392,7 @@
       "role": "poi_c",
       "qty": 1,
       "per": "project",
-      "why": "850 (owner 2026-11-26; confirm the exact P/N)"
+      "why": "850 (owner 2026-11-26; ADXV-H-POI-S8C per the ADXV Series datasheet Ver 1.0)"
      },
      {
       "role": "combiner_dl",
@@ -480,8 +480,8 @@
     },
     "poi_c": {
      "manufacturer": "ADRF",
-     "model": "ADXV-H-POI-C",
-     "description": "Cellular 850 point of interface (required, owner 2026-11-26; confirm the exact P/N with ADRF)",
+     "model": "ADXV-H-POI-S8C",
+     "description": "SMR800 (Commercial) + Cellular 850 point of interface (required, owner 2026-11-26; P/N per the ADXV Series datasheet Ver 1.0)",
      "jobs": 0
     },
     "combiner_dl": {
@@ -567,7 +567,7 @@
       "role": "poi_c",
       "qty": 1,
       "per": "project",
-      "why": "850 (owner 2026-11-26; confirm the exact P/N)"
+      "why": "850 (owner 2026-11-26; ADXV-H-POI-S8C per the ADXV Series datasheet Ver 1.0)"
      },
      {
       "role": "combiner_dl",
@@ -661,8 +661,8 @@
     },
     "poi_c": {
      "manufacturer": "ADRF",
-     "model": "ADXV-H-POI-C",
-     "description": "Cellular 850 point of interface (owner 2026-11-26; non-DFE only)",
+     "model": "ADXV-H-POI-S8C",
+     "description": "SMR800 (Commercial) + Cellular 850 point of interface (owner 2026-11-26; non-DFE only)",
      "jobs": 0
     },
     "donor_antenna_pair": {

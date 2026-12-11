@@ -255,14 +255,14 @@ def kit_adxv(row, design, floors_bldg, sectors, family):
     b.item("ADXV-H-POI-P", "PCS point of interface, one per carrier", CARRIERS, "head end", "Fort Worth ADRF ROM: POI-P x3")
     b.item("ADXV-H-POI-A", "AWS point of interface, one per carrier", CARRIERS, "head end", "Fort Worth ADRF ROM: POI-A x3")
     b.item("ADXV-H-POI-7L", "700 MHz Lower point of interface (owner 11-26: the 700 POI is required with the 850)", 1, "head end", "Fort Worth ADRF ROM: POI-7L x1; owner 11-26")
-    b.item("ADXV-H-POI-C", "Cellular 850 point of interface (owner 11-26: the 850 POI is required); P/N class per the 7L/P/A pattern", 1, "head end", "owner 11-26")
+    b.item("ADXV-H-POI-S8C", "SMR800 (Commercial) + Cellular 850 point of interface (owner 11-26: the 850 POI is required)", 1, "head end", "ADXV Series datasheet Ver 1.0 (ADXV-H-POI-S8C: SMR800 (Commercial) + Cellular); owner 11-26")
     b.item("ADXV-H-CHC-88-DL-X", "8x8 DL channel combiner (600 MHz to C-Band; the non-X variant covers 600 MHz to BRS)",
            1, "head end", "ADXV Series datasheet; both reference BOMs carry the -X for the Sugar House design")
     b.item("ADXV-H-CHC-88-UL-X", "8x8 UL channel combiner (600 MHz to C-Band)", 1, "head end", "ADXV Series datasheet")
     b.item("ADXV-H-ODU-4-X", "4-port optic donor unit, one strand per remote unit, <=5 dBo; sized to the ROM tool RU count",
            odus, "head end", "ADXV Series datasheet; reference BOMs size 1 ODU-4(-X) per up to 4 RUs")
     slots = 2 * CARRIERS + 2 + odus + 2
-    b.note("NMS slots: 3 POI-P + 3 POI-A + 1 POI-7L + 1 POI-C + %d ODU-4-X + 2 CHC-88-X = %d of the 12 standard "
+    b.note("NMS slots: 3 POI-P + 3 POI-A + 1 POI-7L + 1 POI-S8C + %d ODU-4-X + 2 CHC-88-X = %d of the 12 standard "
            "modules; per-carrier low-band POIs beyond these would need an ADXV-H-RACK (2 ODU/CHC slots each, up to 8 racks)"
            % (odus, slots))
     b.item("Donor antenna pair (AD-PA)", "AD-PA-617-960-D (low band, 15.5/16.8 dBi) + AD-PA-1900-2600-DIN-X (19.1 dBi, "
@@ -293,9 +293,6 @@ def kit_adxv(row, design, floors_bldg, sectors, family):
     kit["remote_basis"] = rb
     kit["constraints"].append("The ADRF chain is not Part 20 sector-capped: parts are listed per sector and scale "
                               "by the sector_count parameter (%d here)" % sectors)
-    kit["open_items"].append("Exact ADX V POI-7L and POI-C (Cellular 850) part numbers: the reference BOMs carry POI-7L "
-                             "only; the kit names the 850 card POI-C per the 7L/P/A suffix pattern - confirm both P/Ns "
-                             "with ADRF")
     kit["covered_floors"] = min(remotes * 1, floors_bldg) if remotes else 0
     return kit
 
@@ -316,7 +313,7 @@ def kit_adxv_lpr(row, design, floors_bldg, sectors):
     b.item("ADXV-H-POI-P", "PCS point of interface, one per carrier (non-DFE mode only; DFE mode removes these)", CARRIERS, "head end", "ADXV Series datasheet", variant="non-DFE only")
     b.item("ADXV-H-POI-A", "AWS point of interface, one per carrier (non-DFE mode only)", CARRIERS, "head end", "ADXV Series datasheet", variant="non-DFE only")
     b.item("ADXV-H-POI-7L", "700 MHz Lower point of interface (owner 11-26: required with the 850; non-DFE mode only)", 1, "head end", "Fort Worth ADRF ROM: POI-7L x1; owner 11-26", variant="non-DFE only")
-    b.item("ADXV-H-POI-C", "Cellular 850 point of interface (owner 11-26: required; P/N per the 7L/P/A pattern; non-DFE mode only)", 1, "head end", "owner 11-26", variant="non-DFE only")
+    b.item("ADXV-H-POI-S8C", "SMR800 (Commercial) + Cellular 850 point of interface (owner 11-26: required; non-DFE mode only)", 1, "head end", "ADXV Series datasheet Ver 1.0 (ADXV-H-POI-S8C: SMR800 (Commercial) + Cellular); owner 11-26", variant="non-DFE only")
     b.item("SDRC front end", "SDRC-CHA-5 + SDRC-CHA-1 chassis, SDRC-PSU-5, per-carrier modules SDRC-17-A x3 + SDRC-17-P x3 "
            "(BDA/DFE modes per band), SDR-CHC-V donor x3 + server x3 - one kit, full detail in the SDRC front end block "
            "of the JSON", 1, "donor front end", "%s floor 8: CHA-5 x1 + CHA-1 x1 + PSU-5 x1 + 17-A x3 + 17-P x3 + CHC-V donor x3 + server x3" % BILIBOM)
@@ -443,7 +440,7 @@ def kit_sdrc_only(floors_bldg):
     b.note("Low-carrier routing (owner 11-26): the SDR-CHC-V quad carries the Cellular 850 port, so 700 and 850 ride "
            "the channel combiners alongside PCS and AWS; neither reference the design reports carry a separate 7F/C SDRC module "
            "or POIs in this front end")
-    b.open_item("Exact POI part numbers if the carrier plan wants POIs ahead of the front end (POI-7L and POI-C): "
+    b.open_item("If the carrier plan wants POIs ahead of the front end (ADXV-H-POI-7L and ADXV-H-POI-S8C per the ADXV Series datasheet): "
                 "confirm with ADRF")
     return kit
 

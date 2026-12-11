@@ -260,7 +260,7 @@ PS_CODE_TABLE = [
      "enforcement": "design side; the uplink check in the comparison runs"},
     {"topic": "Cable and survivability", "ifc": "510.4 via NFPA 1225", "nfpa": "18.12.3.1, 18.12.3.3, 18.12.3.4",
      "requirement": "plenum or riser cable per Article 820; backbone fire rating only in nonsprinklered, partially sprinklered or high-rise buildings.",
-     "enforcement": "the coax parts (plenum riser in the kits) and the sprinkler-status switch at the ROM inputs"},
+     "enforcement": "the coax parts (plenum riser in the kits); the backbone fire rating is NOT automated (no sprinkler-status input yet): set it by hand from the sprinkler status, high-rise status and structural frame rating"},
     {"topic": "Lightning protection", "ifc": "via NFPA 1225", "nfpa": "18.4 (NFPA 70 Article 820, UL 497C)",
      "requirement": "listed antenna discharge units on the donor feed.",
      "enforcement": "the arrestor parts (Polyphaser IS-50NX-C2 class per the ROM precedent)"},

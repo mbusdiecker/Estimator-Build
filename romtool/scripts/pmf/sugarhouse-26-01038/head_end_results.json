@@ -243,12 +243,12 @@
      "source": "Fort Worth ADRF ROM: POI-7L x1; owner 11-26"
     },
     {
-     "part": "ADXV-H-POI-C",
-     "label": "Cellular 850 point of interface (owner 11-26: the 850 POI is required); P/N class per the 7L/P/A pattern",
+     "part": "ADXV-H-POI-S8C",
+     "label": "SMR800 (Commercial) + Cellular 850 point of interface (owner 11-26: the 850 POI is required)",
      "qty": 1,
      "role": "head end",
      "unit_price": null,
-     "source": "owner 11-26"
+     "source": "ADXV Series datasheet Ver 1.0 (ADXV-H-POI-S8C: SMR800 (Commercial) + Cellular); owner 11-26"
     },
     {
      "part": "ADXV-H-CHC-88-DL-X",
@@ -324,13 +324,11 @@
     }
    ],
    "constraints": [
-    "NMS slots: 3 POI-P + 3 POI-A + 1 POI-7L + 1 POI-C + 2 ODU-4-X + 2 CHC-88-X = 12 of the 12 standard modules; per-carrier low-band POIs beyond these would need an ADXV-H-RACK (2 ODU/CHC slots each, up to 8 racks)",
+    "NMS slots: 3 POI-P + 3 POI-A + 1 POI-7L + 1 POI-S8C + 2 ODU-4-X + 2 CHC-88-X = 12 of the 12 standard modules; per-carrier low-band POIs beyond these would need an ADXV-H-RACK (2 ODU/CHC slots each, up to 8 racks)",
     "Head end sizing rule: optic donor units = ceil(RUs / 4); 8 RUs -> 2 ODU-4-X",
     "The ADRF chain is not Part 20 sector-capped: parts are listed per sector and scale by the sector_count parameter (1 here)"
    ],
-   "open_items": [
-    "Exact ADX V POI-7L and POI-C (Cellular 850) part numbers: the reference BOMs carry POI-7L only; the kit names the 850 card POI-C per the 7L/P/A suffix pattern - confirm both P/Ns with ADRF"
-   ],
+   "open_items": [],
    "sources": [],
    "sector_count": 1,
    "remote_basis": {
@@ -376,12 +374,12 @@
      "source": "Fort Worth ADRF ROM: POI-7L x1; owner 11-26"
     },
     {
-     "part": "ADXV-H-POI-C",
-     "label": "Cellular 850 point of interface (owner 11-26: the 850 POI is required); P/N class per the 7L/P/A pattern",
+     "part": "ADXV-H-POI-S8C",
+     "label": "SMR800 (Commercial) + Cellular 850 point of interface (owner 11-26: the 850 POI is required)",
      "qty": 1,
      "role": "head end",
      "unit_price": null,
-     "source": "owner 11-26"
+     "source": "ADXV Series datasheet Ver 1.0 (ADXV-H-POI-S8C: SMR800 (Commercial) + Cellular); owner 11-26"
     },
     {
      "part": "ADXV-H-CHC-88-DL-X",
@@ -457,13 +455,11 @@
     }
    ],
    "constraints": [
-    "NMS slots: 3 POI-P + 3 POI-A + 1 POI-7L + 1 POI-C + 2 ODU-4-X + 2 CHC-88-X = 12 of the 12 standard modules; per-carrier low-band POIs beyond these would need an ADXV-H-RACK (2 ODU/CHC slots each, up to 8 racks)",
+    "NMS slots: 3 POI-P + 3 POI-A + 1 POI-7L + 1 POI-S8C + 2 ODU-4-X + 2 CHC-88-X = 12 of the 12 standard modules; per-carrier low-band POIs beyond these would need an ADXV-H-RACK (2 ODU/CHC slots each, up to 8 racks)",
     "Head end sizing rule: optic donor units = ceil(RUs / 4); 5 RUs -> 2 ODU-4-X",
     "The ADRF chain is not Part 20 sector-capped: parts are listed per sector and scale by the sector_count parameter (1 here)"
    ],
-   "open_items": [
-    "Exact ADX V POI-7L and POI-C (Cellular 850) part numbers: the reference BOMs carry POI-7L only; the kit names the 850 card POI-C per the 7L/P/A suffix pattern - confirm both P/Ns with ADRF"
-   ],
+   "open_items": [],
    "sources": [],
    "sector_count": 1,
    "remote_basis": {
@@ -520,12 +516,12 @@
      "variant": "non-DFE only"
     },
     {
-     "part": "ADXV-H-POI-C",
-     "label": "Cellular 850 point of interface (owner 11-26: required; P/N per the 7L/P/A pattern; non-DFE mode only)",
+     "part": "ADXV-H-POI-S8C",
+     "label": "SMR800 (Commercial) + Cellular 850 point of interface (owner 11-26: required; non-DFE mode only)",
      "qty": 1,
      "role": "head end",
      "unit_price": null,
-     "source": "owner 11-26",
+     "source": "ADXV Series datasheet Ver 1.0 (ADXV-H-POI-S8C: SMR800 (Commercial) + Cellular); owner 11-26",
      "variant": "non-DFE only"
     },
     {
@@ -922,7 +918,7 @@
     "Low-carrier routing (owner 11-26): the SDR-CHC-V quad carries the Cellular 850 port, so 700 and 850 ride the channel combiners alongside PCS and AWS; neither reference the design reports carry a separate 7F/C SDRC module or POIs in this front end"
    ],
    "open_items": [
-    "Exact POI part numbers if the carrier plan wants POIs ahead of the front end (POI-7L and POI-C): confirm with ADRF"
+    "If the carrier plan wants POIs ahead of the front end (ADXV-H-POI-7L and ADXV-H-POI-S8C per the ADXV Series datasheet): confirm with ADRF"
    ],
    "sources": [],
    "sector_count": 1

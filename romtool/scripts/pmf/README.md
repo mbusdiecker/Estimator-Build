@@ -263,9 +263,9 @@ band modules, ADXV-R-CHC-U) moved into remote_basis with the ROM tool owning the
 11-18 design reports show fewer units on their layouts than the comparison tool's whole-building runs
 (8 CUs vs 12, 2 SignalMax RUs vs 4, 1 MRU and 1 FOU vs 6 and 2, 1 T19AWE vs 5 links); those references stay
 flagged in the kit constraints and the kits carry the ROM tool counts. Owner closes (2026-11-26): the 850 POI is required with the 700 POI, and the SDR-CHC-V quad carries the
-Cellular 850 port for the front end routing, so the kits now carry POI-7L x1 and POI-C x1 (slots at 12 of 12
+Cellular 850 port for the front end routing, so the kits now carry POI-7L x1 and POI-S8C x1 (ADXV Series datasheet: SMR800 + Cellular) (slots at 12 of 12
 exactly, no expansion rack) and the SDRC front end routes 700 and 850 through the CHC-V quads with no
-separate 7F/C module. Remaining kit opens: the exact POI-7L/POI-C part numbers with ADRF, and the
+separate 7F/C module. Remaining kit opens: the
 TAPOI-AWSE-F-4 replacement (marked discontinued in the design). The floor-BOM versus tool-count
 deltas stay flagged in the kit constraints: the kits carry the ROM tool counts, and the design reports are
 the same tool's output for its own (subset) floor BOMs, so no reconciliation action is pending. Day 2 requests
@@ -293,8 +293,8 @@ AD-PA pair + 2 arrestors + 2 TSX-NFF/BFN + fiber kit + 8 remote site kits; JMA 5
 suite passes: 457 passed, 17 skipped, 0 failures (with pytest, httpx, starlette, pytest-asyncio, openpyxl,
 pillow, numpy, defusedxml, cryptography added for the run; the API tests need the httpx stack). The
 head_end_check.py comparison builder stays as the comparison artifact; the estimator source of truth is
-now the tool's own expansion. Open items travel with the kits in oem_specs.json (POI-7L/POI-C exact P/Ns,
-TAPOI-AWSE-F-4 replacement). Day 2: the public safety ROM phase and the pricing phase (fresh ask) remain
+now the tool's own expansion. Open items travel with the kits in oem_specs.json (TAPOI-AWSE-F-4
+replacement). Day 2: the public safety ROM phase and the pricing phase (fresh ask) remain
 held.
 
 ## Public safety ROM per OEM and frequency (2026-11-26)
