@@ -55,8 +55,8 @@ survivability) enforced by the tool rather than remembered.
 ## Code requirements and where they live (pulled/verified 11/24, restated)
 
 - NFPA 1225 (2022) chapter 18 is the ERCES chapter (web text at
-  https://oci.georgia.gov/document/document/nfpa-1225-chapter-18/download; no
-  local PDF on disk). Requirements: 99 percent of critical areas and 95 percent
+  https://oci.georgia.gov/document/document/nfpa-1225-chapter-18/download; the
+  local copy is codes/NFPA-1225-2022-Chapter-18.pdf). Requirements: 99 percent of critical areas and 95 percent
   of general areas (18.8.3/18.8.4), DAQ 3.0 uplink and downlink (18.9), UL 2524
   listed components (18.12.1.3), booster enclosures NEMA 4 or 4X (18.3.1.2),
   batteries NEMA 3R (18.3.1.1), oscillation detection with a supervisory signal
@@ -64,9 +64,13 @@ survivability) enforced by the tool rather than remembered.
   percent on a dedicated battery, or 2 h battery plus a generator carrying 12 h
   (18.13.2), fire alarm supervision with a dedicated annunciator in the fire
   command center (18.14), and AHJ plus license-holder approval before
-  installation and activation (18.2.1, 18.7.2). Backbone cable needs a 1 h or 2 h
-  rating only in non-sprinklered, partly sprinklered or high-rise buildings, and
-  none in a fully NFPA 13 sprinklered building (18.12.3.3/18.12.3.4).
+  installation and activation (18.2.1, 18.7.2). Backbone cable: a fully NFPA 13
+  sprinklered building needs no fire-resistance rating (18.12.3.3), unless it is a
+  high-rise. Nonsprinklered, partly sprinklered and high-rise buildings (sprinklered
+  or not) need fire protection per 18.12.3.4: a listed fire-rated cable or a rated
+  enclosure, at 2 h where the primary structural frame needs 2 h or more or is heavy
+  timber, 1 h where the frame needs less than 2 h, and no rating where the frame
+  needs none.
 - The -95 dBm figure is IFC 510.4.1.1 (iccsafe.org), which many states do not
   adopt; NFPA 1225 chapter 18 carries no dBm figure. Insist on reading the
   adopted edition per jurisdiction past sessions: Vermont builds on NFPA
@@ -97,7 +101,7 @@ survivability) enforced by the tool rather than remembered.
   BPF-V-1 + BPF-U-1 + BBx battery), adrf_firstnet_b14 (BSF-14 + PSR-78-9533-U1-27 into ADXV-H-POI-7U,
   the Fort Worth pattern). Code table publishing (owner): every PS package emits the
   standards-followed matrix (16 rows: topic, IFC cite, NFPA cite, requirement, enforcement) into the
-  BOM notes; the same table is PS_CODE_TABLE in romtool/oem.py. Suite: 457 passed, 17 skipped.
+  BOM notes; the same table is PS_CODE_TABLE in romtool/oem.py. Suite: 457 passed, 17 skipped on 2026-11-26; 524 passed, 17 skipped on 2026-11-29.
 - Codes on disk: codes/NFPA-1225-2022-Chapter-18.pdf + nfpa1225_ch18_key_sections.md,
   ifc510_2024_sections.md (verbatim from codes.iccsafe.org), codes_sbc_quick_reference.md.
 - Committed per the owner (2026-11-26 'commit'): romtool-public-safety @ 8be481f (this phase, all of it),
@@ -116,7 +120,9 @@ survivability) enforced by the tool rather than remembered.
    against the load), an annunciator line, NEMA 4 enclosure where the BDA
    housing requires it, UL 2524 listing enforced on PS part selection, donor
    isolation and oscillation notes, and a survivability switch (backbone cable
-   rating + cable path) keyed to the building's sprinkler status.
+   rating + cable path) keyed to the building's sprinkler status. Status
+   2026-11-29: the survivability switch is not built. The PS_CODE_TABLE row says
+   the backbone rating is set by hand until it is.
 3. Bands: PS 700 (757-768/776-787 + B14 758-775), 800/SMR (851-869/821-824?),
    UHF (450-470), VHF (150-174); spec sheets per band family on disk.
 4. Open items: ADRF quotes and confirmations (the Melville pricing request
@@ -294,3 +300,11 @@ Implemented in ps_grid's density loop:
   impractical, and the branch-loss/pad lever (about 11 dB in the taps) is the
   design answer, as the owner's coupler observation stated.
 The loop curve is in ps_grid_density.json.
+
+## DL serving-antenna power and radio desense (2026-12-10)
+
+Matt adopted this practice from Rick Rausch (RF/DAS engineer, ERCES AHJ trainer). Portable two-way radios desensitize at -40 dBm received or stronger. With a high-power BDA (his example: 33 dBm out), the first tap should likely be 30 dB, so the first serving antenna's channel power is -41 dBm or weaker. Best practice is -45 to -50 dBm at the serving antennas. The 30 dB and 20 dB taps or couplers near the BDA set that balance and keep the radios from being overdriven. This is design practice, not an NFPA 1225 or IFC 510 requirement.
+
+ps_ul.py checks it per band in `dl_antenna_power` and on a "DL radio" print line. Matt decided on 2026-12-10 that the limits apply at the radio under the nearest antenna (the 1.5 m ring level the near test uses), not at the antenna input. The gate is part of `passes`: the radio level must be below -40 dBm and at or under -41 dBm per channel. The -45 to -50 dBm window is reported as in or out and does not fail a run. The values sit in ps_profiles.py FALLBACKS (`radio_desense_dbm` -40, `ant_input_max_dbm` -41, `ant_input_target_high_dbm` -45, `ant_input_target_low_dbm` -50; the `ant_input` names are kept for profile compatibility). A profile key of the same name, `--radio-desense-dbm` or `--ant-input-max-dbm` overrides them. The radio level is the per-channel port less `--near-chain-db`, `--near-branch-loss-db` and the ring loss. The row also gives the near tap or coupler loss needed to reach the max and the target window.
+
+Smoke run (33 dBm composite, 32 channels, so 17.9 dBm per channel, Sugar House floor 4, placeholder site inputs, PS700): with no near tap the radio reads -15.8 dBm and fails. A 20 dB tap gives -35.8 and still fails. A 30 dB tap gives -45.8, which passes and sits in the target window. The tool asks for 25.2 dB to reach -41 and 29.2 to 34.2 dB for the target, which matches Rick's 30 dB first tap.

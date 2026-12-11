@@ -13,7 +13,17 @@ FALLBACKS = {"arrival_margin_db": 18.0, "noise_rule": "la",
              "near_operating_margin_db": 5.0, "near_damage_margin_db": 10.0,
              "sinr_threshold_db": 18.0, "delay_limit_us": 15.0,
              "composite_cap_dbm": 37.0, "ul_erp_donor_cap_dbm": 24.0,
-             "squelch_offset_db": 5.0}
+             "squelch_offset_db": 5.0,
+             # DL serving-antenna power practice (Matt 2026-12-10, from Rick
+             # Rausch, RF/DAS engineer and ERCES AHJ trainer): portable radios
+             # desensitize at -40 dBm received or stronger; serving antenna
+             # channel power -41 dBm or weaker, -45 to -50 dBm best practice,
+             # reached with 30 dB and 20 dB taps/couplers near the BDA.
+             # Design practice, not a code requirement. A profile key of the
+             # same name overrides it per AHJ.
+             "radio_desense_dbm": -40.0, "ant_input_max_dbm": -41.0,
+             "ant_input_target_high_dbm": -45.0,
+             "ant_input_target_low_dbm": -50.0}
 
 def load_profiles(path=None):
     with open(path or DEFAULT_PATH, encoding="utf-8") as f:

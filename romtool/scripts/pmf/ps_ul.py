@@ -145,6 +145,12 @@ def main():
                     help="tap-chain loss from the nearest antenna's position "
                          "to the BDA input (0 = worst case: the BDA sits at "
                          "the first tap)")
+    ap.add_argument("--radio-desense-dbm", type=float, default=None,
+                    help="DL level at a portable under the nearest antenna at or "
+                         "above which the radio desensitizes (practice: -40)")
+    ap.add_argument("--ant-input-max-dbm", type=float, default=None,
+                    help="max DL channel power into a serving antenna "
+                         "(practice: -41; target window -45 to -50)")
     ap.add_argument("--density-max", type=int, default=24,
                     help="cap on antennas per floor in the density solve")
     ap.add_argument("--load-channels", type=int, default=10)
@@ -167,6 +173,12 @@ def main():
         "near_dmg_margin": ("near_damage_margin_db", "near_damage_margin_db", a.near_dmg_margin),
         "squelch_offset": ("squelch_offset_db", "squelch_offset_db", None),
         "ul_erp_donor_cap": ("ul_erp_donor_cap_dbm", "ul_erp_donor_cap_dbm", None),
+        "radio_desense": ("radio_desense_dbm", "radio_desense_dbm", a.radio_desense_dbm),
+        "ant_input_max": ("ant_input_max_dbm", "ant_input_max_dbm", a.ant_input_max_dbm),
+        "ant_input_target_high": ("ant_input_target_high_dbm",
+                                  "ant_input_target_high_dbm", None),
+        "ant_input_target_low": ("ant_input_target_low_dbm",
+                                 "ant_input_target_low_dbm", None),
     })
     a.arrival_margin = RESOLVED["arrival_margin"]
     a.noise_rule = RESOLVED["noise_rule"]
@@ -371,8 +383,48 @@ def main():
                          "loading_near_request_pass": bool(ld_near_req <= out_cap_loading)})
             if not (pair["loading_far_request_pass"] and pair["loading_near_request_pass"]):
                 pair["class_a_recommended"] = True
+        # DL serving-antenna power and radio desense (Matt 2026-12-10, Rick
+        # Rausch practice, report-only): the nearest antenna's channel input is
+        # the per-channel port less the near chain and the near branch (tap or
+        # coupler) loss; the radio under it sees that less the 1.5 m ring loss
+        # (same ring as the near test). The taps needed are what the first
+        # tap/coupler must take out to reach the max and the target window.
+        # Matt 2026-12-10: the -41 max and the -45 to -50 target apply at the
+        # radio under the nearest antenna (the 1.5 m ring level), not at the
+        # antenna input. Rick's 33 dBm BDA with a 30 dB first tap only closes
+        # under this reading. The gate is part of `passes`.
+        ant_in = a.port - a.near_chain_db - (nb or 0.0)
+        radio_dl = ant_in - fspl_150(f)
+        base = a.port - a.near_chain_db - fspl_150(f)
+        dl_gate = bool(radio_dl < RESOLVED["radio_desense"]
+                       and radio_dl <= RESOLVED["ant_input_max"])
+        dl_power = {
+            "antenna_input_near_dbm": round(ant_in, 2),
+            "radio_dl_near_dbm": round(radio_dl, 2),
+            "radio_desense_dbm": RESOLVED["radio_desense"],
+            "radio_desense_pass": bool(radio_dl < RESOLVED["radio_desense"]),
+            "radio_max_dbm": RESOLVED["ant_input_max"],
+            "radio_max_pass": bool(radio_dl <= RESOLVED["ant_input_max"]),
+            "radio_target_dbm": [RESOLVED["ant_input_target_low"],
+                                 RESOLVED["ant_input_target_high"]],
+            "radio_in_target": bool(RESOLVED["ant_input_target_low"]
+                                    <= radio_dl
+                                    <= RESOLVED["ant_input_target_high"]),
+            "branch_loss_for_max_db": round(max(0.0, base - RESOLVED["ant_input_max"]), 1),
+            "branch_loss_for_target_db": [
+                round(max(0.0, base - RESOLVED["ant_input_target_high"]), 1),
+                round(max(0.0, base - RESOLVED["ant_input_target_low"]), 1)],
+            "branch_loss_specified_db": nb,
+            "gate_pass": dl_gate,
+            "applies_at": "radio under the nearest antenna (1.5 m ring), Matt 2026-12-10",
+            "ref": ("Matt 2026-12-10 from Rick Rausch (RF/DAS engineer, ERCES "
+                    "AHJ trainer): radios desensitize at -40 dBm or stronger; "
+                    "serving antennas at -41 dBm per channel or weaker, -45 to "
+                    "-50 dBm best practice, using 30 dB and 20 dB taps or "
+                    "couplers near the BDA. Design practice, not code.")}
         rows.append({
             "band": bid, "freq_mhz": f,
+            "dl_antenna_power": dl_power,
             "delivered_far_dl_dbm": round(fd, 2),
             "ul_port_far_dbm": round(ul_far_at_bda, 2),
             "near_ring_dl_dbm": round(ring_dl, 2),
@@ -429,7 +481,8 @@ def main():
             "near_far_pair": pair,
             "passes": bool((arrival >= target_arrival and noise_at_site <= noise_limit
                             and not cap_binds and pair["classB_far_pass"])
-                           and (near_ok and near_dmg or branch_ok))})
+                           and (near_ok and near_dmg or branch_ok)
+                           and dl_gate)})
     doc = {"basis": "PS uplink engine (grade E): band-reciprocal chain at the "
                     "design k, AHJ site inputs parameterized. Assumptions: 3 W "
                     "portable, 5 dB hip-height body loss, distribution net UL "
@@ -479,5 +532,19 @@ def main():
                  ("PASS" if r["near_branch_pass"] else "FAIL")
                  if r.get("near_branch_pass") is not None else "n/a",
                  r["near_levers"]["branch_loss_needed_db"]))
+        dp = r["dl_antenna_power"]
+        print("             DL radio under nearest antenna: %.1f dBm/ch (max %.0f "
+              "-> %s, target %.0f to %.0f -> %s, desense %.0f -> %s) | antenna "
+              "input %.1f dBm/ch | near tap/coupler for max %.1f dB, for "
+              "target %.1f to %.1f dB"
+              % (dp["radio_dl_near_dbm"], dp["radio_max_dbm"],
+                 "PASS" if dp["radio_max_pass"] else "FAIL",
+                 dp["radio_target_dbm"][1], dp["radio_target_dbm"][0],
+                 "in" if dp["radio_in_target"] else "out",
+                 dp["radio_desense_dbm"],
+                 "PASS" if dp["radio_desense_pass"] else "FAIL",
+                 dp["antenna_input_near_dbm"],
+                 dp["branch_loss_for_max_db"], dp["branch_loss_for_target_db"][0],
+                 dp["branch_loss_for_target_db"][1]))
 if __name__ == "__main__":
     main()
